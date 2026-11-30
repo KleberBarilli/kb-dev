@@ -12,7 +12,7 @@ import Panel from '../components/Panel.astro';
 import ProjectCover from '../components/ProjectCover.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { displayUrl, getSiblings, hostOf, type Project } from '../lib/content';
+import { displayUrl, getSiblings, hostOf, projectPeriod, type Project } from '../lib/content';
 
 interface Props {
   project: Project;
@@ -44,7 +44,7 @@ const actions = [
 <BaseLayout title={`${p.name} — ${t('site.title')}`} description={p.summary[lang]}>
   <MenuScreen title={p.name} back>
     <Fragment slot="subtitle">
-      {company ? company.data.name : t('menu.sideProjects')}, {p.year}
+      {company ? company.data.name : t('menu.sideProjects')}, {projectPeriod(project, t('time.now'))}
       {p.openSource && <Badge>{t('badge.openSource')}</Badge>}
     </Fragment>
     <MenuList label={t('section.actions')} items={actions} size="medium" />
@@ -57,8 +57,14 @@ const actions = [
       <p>{p.solution[lang]}</p>
       <h3>{t('project.result')}</h3>
       <p>{p.result[lang]}</p>
-      <h3>{t('project.stack')}</h3>
-      <p>{p.stack.join(', ')}</p>
+      {
+        p.stack && (
+          <>
+            <h3>{t('project.stack')}</h3>
+            <p>{p.stack.join(', ')}</p>
+          </>
+        )
+      }
       {
         p.repo && (
           <>

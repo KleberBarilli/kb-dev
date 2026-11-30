@@ -33,7 +33,8 @@ const items = [
           <div data-preview={i} hidden={i !== 0}>
             <h2>{company.data.name}</h2>
             <p class="muted">
-              {company.data.role[lang]}, {period(company)}. {t(`workMode.${company.data.workMode}`)}.
+              {company.data.role[lang]}, {period(company)}.
+              {company.data.workMode && ` ${t(`workMode.${company.data.workMode}`)}.`}
             </p>
             <p>{company.data.summary[lang]}</p>
             {projects[i] && projects[i].length > 0 && (

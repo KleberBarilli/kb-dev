@@ -1,0 +1,14 @@
+# From idealizer.com.br. Role and start year to confirm with Kleber (the first PsicoID repository is from July 2022).
+name: Idealizer
+role:
+  en: Developer
+  pt: Desenvolvedor
+start: 2022
+end: null
+summary:
+  en: >-
+    A digital product studio. I work on PsicoID, a platform for psychologists with an iOS and Android app,
+    a web dashboard and its own API, and on the Revyou apps for iOS and Android.
+  pt: >-
+    Estúdio de produtos digitais. Trabalho no PsicoID, plataforma para psicólogos com app iOS e Android,
+    painel web e API própria, e nos apps do Revyou para iOS e Android.

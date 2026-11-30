@@ -1,0 +1,25 @@
+# From revyouapp.com. Kleber's own product, started in 2025 and still in progress.
+# The iOS and Android apps are published by Idealizer LTDA and have their own page (revyou-app.yaml).
+# Stack still missing: ask Kleber.
+name: Revyou
+year: 2025
+end: null
+demo: https://www.revyouapp.com
+summary:
+  en: A diary for games, films and series, on iOS, Android and the web.
+  pt: Um diário de jogos, filmes e séries, no iOS, no Android e na web.
+problem:
+  en: What you played or watched, what you thought of it and when, ends up scattered or forgotten.
+  pt: O que você jogou ou assistiu, o que achou e quando, acaba espalhado ou esquecido.
+solution:
+  en: >-
+    Log each game finished, film watched or series followed with a note, a rating and the date.
+    One account keeps the same library on the phone and in the browser. Game data comes from IGDB
+    and series metadata from TheTVDB.
+  pt: >-
+    Registre cada jogo zerado, filme visto ou série acompanhada com um texto, uma nota e a data.
+    Uma conta só mantém a mesma biblioteca no celular e no navegador. Os dados de jogos vêm do IGDB
+    e os de séries, do TheTVDB.
+result:
+  en: Free on the App Store, Google Play and the web. Books are coming next.
+  pt: Gratuito na App Store, no Google Play e na web. Livros são os próximos.

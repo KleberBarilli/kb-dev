@@ -7,7 +7,7 @@ import Panel from '../components/Panel.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatPeriod, getCompanyProjects, type Company } from '../lib/content';
+import { formatPeriod, getCompanyProjects, projectPeriod, type Company } from '../lib/content';
 
 interface Props {
   company: Company;
@@ -23,7 +23,7 @@ const items = [
   ...projects.map((project) => ({
     href: getRelativeLocaleUrl(lang, `projects/${project.id}`),
     label: project.data.name,
-    meta: String(project.data.year),
+    meta: projectPeriod(project, t('time.now')),
   })),
   { href: getRelativeLocaleUrl(lang, 'experience'), label: t('action.backToExperience'), back: true },
 ];
@@ -32,7 +32,8 @@ const items = [
 <BaseLayout title={`${c.name} — ${t('site.title')}`} description={c.summary[lang]}>
   <MenuScreen title={c.name} back>
     <Fragment slot="subtitle">
-      {c.role[lang]}, {formatPeriod(c.start, c.end, t('time.now'))}. {t(`workMode.${c.workMode}`)}.
+      {c.role[lang]}, {formatPeriod(c.start, c.end, t('time.now'))}.
+      {c.workMode && ` ${t(`workMode.${c.workMode}`)}.`}
     </Fragment>
     <p class="summary">{c.summary[lang]}</p>
     <MenuList label={c.name} items={items} size="medium" />

@@ -1,0 +1,20 @@
+# From stakemateapp.com. Year confirmed by Kleber. Stack still missing: ask Kleber.
+name: Stake Mate
+year: 2024
+demo: https://www.stakemateapp.com/
+summary:
+  en: A Kelly and expected value calculator for people who compare odds before betting.
+  pt: Calculadora de Kelly e valor esperado para quem compara odds antes de apostar.
+problem:
+  en: Comparing odds and deciding how much to stake by hand is slow and easy to get wrong.
+  pt: Comparar odds e decidir quanto apostar na mão é lento e fácil de errar.
+solution:
+  en: >-
+    Enter the odds and get estimates of fair odds, expected value (EV) and exposure using the Kelly
+    Criterion. It is a calculator: it does not give picks. It also works as a Telegram bot.
+  pt: >-
+    Você informa as odds e recebe estimativas de odd justa, valor esperado (EV) e exposição pelo
+    Critério de Kelly. É uma calculadora: não dá palpites. Também funciona como bot no Telegram.
+result:
+  en: A web app and Telegram bot with a paid Pro plan, plus two free calculators (surebet and juice) that need no account.
+  pt: App web e bot no Telegram com plano Pro pago, além de duas calculadoras gratuitas (surebet e juice) sem cadastro.

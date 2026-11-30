@@ -1,5 +1,5 @@
 ---
-/** Small outlined tag, e.g. "Open source". Takes the color of the text around it. */
+/** Small outlined tag, e.g. "Open source", in the accent color (chosen by the user). */
 ---
 
 <span class="badge"><slot /></span>
@@ -9,6 +9,7 @@
     display: inline-block;
     margin-left: 0.6em;
     padding: 0.05em 0.45em;
+    color: var(--accent);
     border: 1px solid currentColor;
     border-radius: 3px;
     font-family: var(--font-menu);
@@ -18,6 +19,5 @@
     text-transform: none;
     vertical-align: 0.15em;
     white-space: nowrap;
-    opacity: 0.85;
   }
 </style>

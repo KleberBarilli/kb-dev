@@ -1,0 +1,34 @@
+# From idealizer.com.br/apps/psicoid. Still evolving ("evolução contínua" on that page), so it has no end year.
+name: PsicoID
+company: idealizer
+year: 2022
+end: null
+stack: [React Native, Expo, TypeScript, Next.js, React, Tailwind CSS, React Query]
+demo: https://psicoid.com.br
+summary:
+  en: >-
+    A platform for psychologists to run their practice: patients book on their own from the app, and
+    session notes, records and finances live in one place. iOS, Android and web.
+  pt: >-
+    Plataforma para psicólogas e psicólogos organizarem o consultório: o paciente marca sozinho pelo app,
+    e registros de sessão, prontuário e financeiro ficam no mesmo lugar. iOS, Android e web.
+problem:
+  en: >-
+    Much of a practice's work happens outside the session: booking and rebooking by message, reminders,
+    notes and checking who paid. Psychologists end up as their own receptionists.
+  pt: >-
+    Boa parte do trabalho de um consultório acontece fora da sessão: marcar e remarcar por mensagem,
+    lembrar o paciente, anotar o atendimento e conferir quem pagou. A profissional vira a secretária
+    da própria agenda.
+solution:
+  en: >-
+    One React Native and Expo app for both stores, a Next.js web dashboard with public profiles, site and
+    blog, and an API of its own for both. On the web, sessions live in httpOnly cookies behind a server
+    proxy, and users can delete their own account (LGPD).
+  pt: >-
+    Um app em React Native e Expo para as duas lojas, um painel web em Next.js com perfis públicos, site
+    e blog, e uma API própria para os dois. No web, a sessão fica em cookies httpOnly atrás de um proxy
+    no servidor, e o usuário pode excluir a própria conta (LGPD).
+result:
+  en: Live on the App Store, Google Play and the web, free for psychologists.
+  pt: No ar na App Store, no Google Play e na web, gratuito para profissionais.

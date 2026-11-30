@@ -118,6 +118,11 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
     color: color-mix(in srgb, var(--selection-text) 70%, var(--selection-bg));
   }
 
+  /* Orange on the light bar is too faint (about 2.7:1), so the badge follows the bar's text there. */
+  .menu a[data-selected] :global(.badge) {
+    color: var(--selection-text);
+  }
+
   /* The selection bar is the focus indicator; other focused items get the accent outline (R-11). */
   .menu a:focus-visible {
     outline: 2px solid var(--accent);

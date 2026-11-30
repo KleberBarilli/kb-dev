@@ -1,0 +1,20 @@
+# From the App Store page. Published under Idealizer LTDA. Stack still missing: ask Kleber.
+name: Sipcurve
+year: 2026
+demo: https://apps.apple.com/app/sipcurve-water-caffeine/id6823679649
+summary:
+  en: An iPhone app that logs water and caffeine and estimates how each drink's caffeine fades through the day.
+  pt: App de iPhone que registra água e cafeína e estima como a cafeína de cada bebida cai ao longo do dia.
+problem:
+  en: It is hard to know how much caffeine is still in your body at bedtime, or whether you drank enough water.
+  pt: É difícil saber quanta cafeína ainda está no corpo na hora de dormir, ou se você bebeu água suficiente.
+solution:
+  en: >-
+    Each drink feeds a half-life curve that estimates the caffeine left at bedtime, and a streak counts
+    the days that reach the water goal. Drinks stay on the iPhone, with no account.
+  pt: >-
+    Cada bebida alimenta uma curva de meia-vida que estima a cafeína que sobra na hora de dormir, e uma
+    sequência conta os dias em que a meta de água é batida. As bebidas ficam no iPhone, sem conta.
+result:
+  en: On the App Store for iPhone, Apple Watch, Mac and Apple Vision, in English, Portuguese and Spanish, with a Pro plan.
+  pt: Na App Store para iPhone, Apple Watch, Mac e Apple Vision, em inglês, português e espanhol, com plano Pro.

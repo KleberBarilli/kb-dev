@@ -71,7 +71,7 @@ Defined in `src/styles/global.css`. Components use the role tokens, never raw he
 | `--haze` | Fog | `#1E3247` | Background atmosphere (the scene's light) |
 | `--text` | Signal white | `#EAF0F5` | Text |
 | `--text-muted` | Steel | `#8796A6` | Secondary text |
-| `--accent` | Tracer orange | `#F0731E` | Key hints, links and focus only |
+| `--accent` | Tracer orange | `#F0731E` | Key hints, links, focus and the Open source badge only |
 | `--selection-bg` / `--selection-text` | Signal white / Night | | Selected menu item: a light bar with dark text |
 
 - The interface itself is white, like the reference. Orange is a sparse signature, never a fill for large areas or the selection bar.
@@ -137,7 +137,7 @@ Plain labels, **uppercase** (like the reference), and **no "Quit" item**. The or
 | Settings / Configurações | Language (sound later) | `/settings` |
 
 - Any project detail page, company or personal, lives at `/projects/<slug>`. Each company has its own page at `/experience/<company>`.
-- A side project that is open source shows an **"Open source" badge** and a link to its repository.
+- A side project that is open source shows an **"Open source" badge** (outlined in Tracer orange, chosen by the user) and a link to its repository.
 - Every screen uses `MenuScreen` (scene, language toggle, big title, key hints) and `MenuList` (the vertical menu and its keyboard controls). A screen's actions, including "Back to …", are a `MenuList` too (R-01); the item marked `back` answers to Esc.
 
 ### Inner screens (approved by the user)
@@ -146,7 +146,7 @@ The approved mockup is `design/mockups/inner-screens.html`. Title and vertical l
 
 | Screen | URL | List | Panel |
 | --- | --- | --- | --- |
-| Experience | `/experience` | Companies, newest first, period on the right | Preview: role, period, work mode, summary, projects |
+| Experience | `/experience` | Companies, current job first, then newest first, period on the right | Preview: role, period, work mode, summary, projects |
 | Company | `/experience/<company>` | Its projects, newest first, year on the right | Preview of the selected project (`ProjectPreview`) |
 | Side projects | `/side-projects` | Personal projects with the Open source badge | Preview of the selected project |
 | Project | `/projects/<slug>` | Actions that exist: View code, Live demo, Next project, Back | Content, tall: summary, problem, what I did, result, stack, links |
@@ -161,8 +161,8 @@ The approved mockup is `design/mockups/inner-screens.html`. Title and vertical l
 All content lives in `src/content/`, separate from the code, as YAML files with English and Portuguese side by side; the schema rejects an entry missing either language. Everything outside `src/content/` is code. (The user considered a single JSON file; one YAML file per item was kept because long text reads and edits better in YAML.)
 
 - `src/content/profile.yaml`: name, bio, optional photo, facts, email, LinkedIn, GitHub, optional X and résumé. The résumé is a PDF in `public/`, either one path for both languages or one per language (`{ en, pt }`); `null` hides every résumé link, and the build fails if a listed PDF is missing.
-- `src/content/companies/<company>.yaml`: name, role, start and end year (`end: null` for the current job), work mode, summary. The file name is the URL slug.
-- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, stack, `openSource`, `repo`, `demo`, optional `cover` (screenshot), summary, problem, solution, result. The file name is the URL slug.
+- `src/content/companies/<company>.yaml`: name, role, start and end year (`end: null` for the current job), work mode (optional; leave it out when unknown), summary. The file name is the URL slug.
+- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, `end` (leave it out for one year, `null` while ongoing; ongoing projects list first), stack (optional until known), `openSource`, `repo`, `demo`, optional `cover` (screenshot), summary, problem, solution, result. The file name is the URL slug.
 - Images: put them next to the content (`src/content/projects/images/<slug>.png`, `src/content/images/photo.jpg`) and reference them with a relative path. An https URL also works for a project cover; both are downloaded and optimized at build time (`ProjectCover.astro`). Every image needs `alt` text in both languages.
 - Schemas: `src/content.config.ts`. Queries and helpers (`getProfile`, `resumeFor`, `getCompanies`, …): `src/lib/content.ts`.
 - **Sample content**: everything there now is a placeholder marked `sample: true`. Replace or delete every sample entry before the first deploy, and never invent facts about the user to fill a gap: ask.

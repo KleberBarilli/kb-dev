@@ -1,7 +1,7 @@
 ---
 /** Preview of a project in a list screen's panel (company page, Side projects). */
 import { toLang, useTranslations } from '../i18n/ui';
-import { hostOf, type Project } from '../lib/content';
+import { hostOf, projectPeriod, type Project } from '../lib/content';
 import Badge from './Badge.astro';
 import ProjectCover from './ProjectCover.astro';
 
@@ -21,10 +21,16 @@ const p = project.data;
   <h2>{p.name}{p.openSource && <Badge>{t('badge.openSource')}</Badge>}</h2>
   <p>{p.summary[lang]}</p>
   <dl>
-    <dt>{t('project.stack')}</dt>
-    <dd>{p.stack.join(', ')}</dd>
+    {
+      p.stack && (
+        <>
+          <dt>{t('project.stack')}</dt>
+          <dd>{p.stack.join(', ')}</dd>
+        </>
+      )
+    }
     <dt>{t('project.year')}</dt>
-    <dd>{p.year}</dd>
+    <dd>{projectPeriod(project, t('time.now'))}</dd>
     {
       p.repo && (
         <>

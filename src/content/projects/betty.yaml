@@ -1,0 +1,24 @@
+# From the repository's README (github.com/KleberBarilli/betty). Kleber asked to name only Polymarket and Kalshi.
+name: Betty
+year: 2026
+stack: [Rust, Tauri 2, SQLite, JavaScript, HTML, CSS]
+openSource: true
+repo: https://github.com/KleberBarilli/betty
+summary:
+  en: A Windows app that brings positions, history and stats from Polymarket, Kalshi and other platforms into one place.
+  pt: App para Windows que reúne posições, histórico e estatísticas de Polymarket, Kalshi e outras plataformas num lugar só.
+problem:
+  en: Following bets spread across several platforms means opening each one to see where you stand.
+  pt: Acompanhar apostas espalhadas em várias plataformas significa abrir cada uma para saber como está.
+solution:
+  en: >-
+    A desktop app with a Rust back end on Tauri 2 and a local SQLite database. Access is read-only,
+    credentials are encrypted on the machine with AES-256-GCM, and there is no server or telemetry:
+    the app only talks to the platforms' APIs and to public blockchain nodes.
+  pt: >-
+    Um app desktop com back-end em Rust sobre Tauri 2 e banco SQLite local. O acesso é só de leitura,
+    as credenciais ficam criptografadas na máquina com AES-256-GCM e não há servidor nem telemetria:
+    o app só fala com as APIs das plataformas e com nós públicos de blockchain.
+result:
+  en: Open source under the MIT license, with a Windows installer on GitHub Releases, in English and Portuguese.
+  pt: Open source sob a licença MIT, com instalador para Windows no GitHub Releases, em inglês e português.

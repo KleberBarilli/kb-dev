@@ -1,0 +1,23 @@
+# The Revyou iOS and Android apps, published by Idealizer LTDA (Kleber asked to list them under Idealizer).
+# The product as a whole is a side project (revyou.yaml). Stack still missing: ask Kleber.
+name: Revyou app
+company: idealizer
+year: 2025
+end: null
+demo: https://apps.apple.com/app/revyouapp/id6759969254
+summary:
+  en: The iOS and Android apps of Revyou, a diary for games, films and series.
+  pt: Os apps para iOS e Android do Revyou, um diário de jogos, filmes e séries.
+problem:
+  en: People want to log what they play and watch from their phone, right when they finish it.
+  pt: As pessoas querem registrar o que jogam e assistem pelo celular, na hora em que terminam.
+solution:
+  en: >-
+    One app for both stores, with the same account and library as the web version: each game, film
+    or series gets a note, a rating and the date.
+  pt: >-
+    Um app para as duas lojas, com a mesma conta e a mesma biblioteca da versão web: cada jogo, filme
+    ou série ganha um texto, uma nota e a data.
+result:
+  en: Free on the App Store and Google Play.
+  pt: Gratuito na App Store e no Google Play.

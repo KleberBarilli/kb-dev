@@ -6,7 +6,7 @@ import Panel from '../components/Panel.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getSideProjects } from '../lib/content';
+import { getSideProjects, projectPeriod } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
@@ -18,7 +18,7 @@ const items = [
     href: getRelativeLocaleUrl(lang, `projects/${project.id}`),
     label: project.data.name,
     badge: project.data.openSource ? t('badge.openSource') : undefined,
-    meta: String(project.data.year),
+    meta: projectPeriod(project, t('time.now')),
   })),
   { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
 ];

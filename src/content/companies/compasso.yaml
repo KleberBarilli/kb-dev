@@ -1,0 +1,14 @@
+# From LinkedIn (Feb to May 2020, Passo Fundo). Work mode is not on LinkedIn, so it is left out.
+name: Compasso
+role:
+  en: Java developer
+  pt: Desenvolvedor Java
+start: 2020
+end: 2020
+summary:
+  en: >-
+    A Java study track focused on Spring Boot. I refactored an API to a REST architecture
+    and rewrote an HTML client in React.
+  pt: >-
+    Trilha de estudos em Java com foco em Spring Boot. Refatorei uma API para a arquitetura REST
+    e reescrevi um client em HTML com React.

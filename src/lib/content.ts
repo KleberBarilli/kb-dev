@@ -18,11 +18,19 @@ export function resumeFor(profile: Profile, lang: Lang): string | undefined {
   return typeof profile.resume === 'string' ? profile.resume : profile.resume[lang];
 }
 
-const byYearDesc = (a: Project, b: Project) => b.data.year - a.data.year;
+/** The year a project ended: its only year when `end` is left out, infinity while it is ongoing. */
+const projectEnd = (p: Project) => (p.data.end === undefined ? p.data.year : (p.data.end ?? Number.POSITIVE_INFINITY));
 
-/** Companies, newest first. */
+/** Ongoing projects first, then by end year and start year, newest first. */
+const byYearDesc = (a: Project, b: Project) => projectEnd(b) - projectEnd(a) || b.data.year - a.data.year;
+
+const endYear = (company: Company) => company.data.end ?? Number.POSITIVE_INFINITY;
+
+/** Companies like a résumé: the current job first, then by end year and start year, newest first. */
 export async function getCompanies(): Promise<Company[]> {
-  return (await getCollection('companies')).sort((a, b) => b.data.start - a.data.start);
+  return (await getCollection('companies')).sort(
+    (a, b) => endYear(b) - endYear(a) || b.data.start - a.data.start,
+  );
 }
 
 /** Projects built at one company, newest first. */
@@ -40,9 +48,16 @@ export async function getSiblings(project: Project): Promise<Project[]> {
   return project.data.company ? getCompanyProjects(project.data.company.id) : getSideProjects();
 }
 
-/** "2024 – now", "2021 – 2024". */
+/** "2024 – now", "2021 – 2024", or "2020" when it started and ended the same year. */
 export function formatPeriod(start: number, end: number | null, now: string): string {
-  return `${start} – ${end ?? now}`;
+  return start === end ? String(start) : `${start} – ${end ?? now}`;
+}
+
+
+/** "2025 – now", "2022 – 2024" or "2026". */
+export function projectPeriod(project: Project, now: string): string {
+  const { year, end } = project.data;
+  return formatPeriod(year, end === undefined ? year : end, now);
 }
 
 /** Host shown next to an external link: "https://github.com/x/y" -> "github.com". */

@@ -28,7 +28,8 @@ const companies = defineCollection({
     start: z.number().int(),
     /** null while it is the current job. */
     end: z.number().int().nullable(),
-    workMode: z.enum(['remote', 'hybrid', 'onsite']),
+    /** Leave it out when unknown; the screens then skip it. */
+    workMode: z.enum(['remote', 'hybrid', 'onsite']).optional(),
     summary: localized,
   }),
 });
@@ -42,8 +43,12 @@ const projects = defineCollection({
       name: z.string(),
       /** The company it was built at. Leave it out for a side project. */
       company: reference('companies').optional(),
+      /** The year it started (or the only year, when `end` is left out). */
       year: z.number().int(),
-      stack: z.array(z.string()).min(1),
+      /** Leave it out for a one-year project; null while it is still worked on; a year for a range. */
+      end: z.number().int().nullable().optional(),
+      /** Leave it out until it is known; the screens then skip it. */
+      stack: z.array(z.string()).min(1).optional(),
       /** Shows the "Open source" badge (side projects with a public repository). */
       openSource: z.boolean().default(false),
       repo: z.url().optional(),

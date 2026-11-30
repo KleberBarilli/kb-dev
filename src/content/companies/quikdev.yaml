@@ -1,0 +1,19 @@
+# From LinkedIn: two roles (Back-end developer, May 2022 to Jan 2023; Node.js developer, Jan to Apr 2023).
+name: QuikDev
+role:
+  en: Back-end developer (Node.js)
+  pt: Desenvolvedor back-end (Node.js)
+start: 2022
+end: 2023
+workMode: remote
+summary:
+  en: >-
+    Two projects as a back-end developer. For a solar energy fintech, I built APIs and new features,
+    modeled relational and non-relational databases and maintained AWS services (S3, SES, CloudWatch).
+    Then I helped build the MVP of a gamified education platform in TypeScript and NestJS:
+    business rules, unit tests and API documentation with Swagger.
+  pt: >-
+    Dois projetos como desenvolvedor back-end. Numa fintech de energia solar, desenvolvi APIs e novas features,
+    modelei bancos relacionais e não relacionais e mantive serviços da AWS (S3, SES, CloudWatch).
+    Depois, ajudei a criar o MVP de uma plataforma educacional gamificada em TypeScript e NestJS:
+    regras de negócio, testes unitários e documentação da API com Swagger.

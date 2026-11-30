@@ -3,6 +3,7 @@
 import { toLang, useTranslations } from '../i18n/ui';
 import { hostOf, type Project } from '../lib/content';
 import Badge from './Badge.astro';
+import ProjectCover from './ProjectCover.astro';
 
 interface Props {
   project: Project;
@@ -16,6 +17,7 @@ const p = project.data;
 ---
 
 <div data-preview={index} hidden={index !== 0}>
+  {p.cover && <ProjectCover cover={p.cover} alt={p.cover.alt[lang]} sizes="(max-width: 760px) 0px, 40vw" />}
   <h2>{p.name}{p.openSource && <Badge>{t('badge.openSource')}</Badge>}</h2>
   <p>{p.summary[lang]}</p>
   <dl>

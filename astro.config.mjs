@@ -33,6 +33,12 @@ export default defineConfig({
     },
   },
 
+  image: {
+    // Project screenshots may be https links (src/content/projects/*.yaml); they are downloaded
+    // and optimized at build time like local files.
+    remotePatterns: [{ protocol: 'https' }],
+  },
+
   fonts: [
     saira('Saira Condensed', '--font-saira-condensed', ['700']),
     saira('Saira Semi Condensed', '--font-saira-semi-condensed', ['500', '600']),

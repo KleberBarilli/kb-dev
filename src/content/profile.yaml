@@ -1,0 +1,37 @@
+# Profile: everything the About and Contact screens show.
+# Every text has an English (en) and a Portuguese (pt) version.
+sample: true
+name: Kleber Barilli
+
+bio:
+  en: >-
+    Two or three sentences about who you are, what you build and what you are looking for next.
+    Written by you; this is a placeholder.
+  pt: >-
+    Duas ou três frases sobre quem você é, o que você constrói e o que procura agora.
+    Escritas por você; isto é um texto provisório.
+
+# Optional. Put the file in src/content/images/ and uncomment:
+# photo:
+#   src: ./images/photo.jpg
+#   alt:
+#     en: Kleber Barilli
+#     pt: Kleber Barilli
+
+facts:
+  - label: { en: Based in, pt: Mora em }
+    value: { en: 'City, Brazil', pt: 'Cidade, Brasil' }
+  - label: { en: Languages, pt: Idiomas }
+    value: { en: 'Portuguese, English', pt: 'Português, inglês' }
+  - label: { en: Focus, pt: Foco }
+    value: { en: 'Back-end, APIs, performance', pt: 'Back-end, APIs, performance' }
+  - label: { en: Open to, pt: Aberto a }
+    value: { en: Remote or hybrid roles, pt: Vagas remotas ou híbridas }
+
+email: you@example.com
+linkedin: https://www.linkedin.com/in/your-profile
+github: https://github.com/your-user
+
+# Put the PDF in public/ and set one path for both languages ("/resume.pdf")
+# or one per language ({ en: /resume-en.pdf, pt: /resume-pt.pdf }). null hides every résumé link.
+resume: null

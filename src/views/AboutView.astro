@@ -1,19 +1,22 @@
 ---
+import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
 import Panel from '../components/Panel.astro';
-import { profile } from '../data/profile';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile, resumeFor } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const title = t('menu.about');
+const profile = await getProfile();
+const resume = resumeFor(profile, lang);
 
 // Résumé and Contact stay one action away (R-04).
 const items = [
-  ...(profile.resume ? [{ href: profile.resume, label: t('action.downloadResume'), meta: 'PDF' }] : []),
+  ...(resume ? [{ href: resume, label: t('action.downloadResume'), meta: 'PDF' }] : []),
   { href: getRelativeLocaleUrl(lang, 'contact'), label: t('menu.contact') },
   { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
 ];
@@ -23,6 +26,18 @@ const items = [
   <MenuScreen title={title} back>
     <MenuList label={title} items={items} size="medium" />
     <Panel slot="panel" variant="content">
+      {
+        profile.photo && (
+          <Image
+            class="photo"
+            src={profile.photo.src}
+            alt={profile.photo.alt[lang]}
+            widths={[160, 320]}
+            sizes="160px"
+            quality="high"
+          />
+        )
+      }
       <h2>{profile.name}</h2>
       <p>{profile.bio[lang]}</p>
       <dl>
@@ -38,3 +53,13 @@ const items = [
     </Panel>
   </MenuScreen>
 </BaseLayout>
+
+<style>
+  .photo {
+    display: block;
+    width: 160px;
+    height: 160px;
+    margin-bottom: 20px;
+    object-fit: cover;
+  }
+</style>

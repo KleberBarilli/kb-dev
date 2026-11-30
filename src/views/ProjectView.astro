@@ -9,6 +9,7 @@ import Badge from '../components/Badge.astro';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
 import Panel from '../components/Panel.astro';
+import ProjectCover from '../components/ProjectCover.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { displayUrl, getSiblings, hostOf, type Project } from '../lib/content';
@@ -48,6 +49,7 @@ const actions = [
     </Fragment>
     <MenuList label={t('section.actions')} items={actions} size="medium" />
     <Panel slot="panel" variant="content" tall>
+      {p.cover && <ProjectCover cover={p.cover} alt={p.cover.alt[lang]} sizes="(max-width: 760px) 92vw, 50vw" />}
       <p>{p.summary[lang]}</p>
       <h3>{t('project.problem')}</h3>
       <p>{p.problem[lang]}</p>

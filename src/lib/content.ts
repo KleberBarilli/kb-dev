@@ -1,7 +1,22 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/ui';
 
 export type Company = CollectionEntry<'companies'>;
 export type Project = CollectionEntry<'projects'>;
+export type Profile = CollectionEntry<'profile'>['data'];
+
+/** The contents of src/content/profile.yaml. */
+export async function getProfile(): Promise<Profile> {
+  const entry = await getEntry('profile', 'profile');
+  if (!entry) throw new Error('src/content/profile.yaml is missing.');
+  return entry.data;
+}
+
+/** The résumé PDF for a language, or undefined when there is none (every résumé link then stays hidden). */
+export function resumeFor(profile: Profile, lang: Lang): string | undefined {
+  if (profile.resume === null) return undefined;
+  return typeof profile.resume === 'string' ? profile.resume : profile.resume[lang];
+}
 
 const byYearDesc = (a: Project, b: Project) => b.data.year - a.data.year;
 

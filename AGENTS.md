@@ -157,12 +157,13 @@ The approved mockup is `design/mockups/inner-screens.html`. Title and vertical l
 
 ## Content
 
-All content lives in files an agent can edit, with English and Portuguese side by side; the schema rejects an entry missing either language.
+All content lives in `src/content/`, separate from the code, as YAML files with English and Portuguese side by side; the schema rejects an entry missing either language. Everything outside `src/content/` is code. (The user considered a single JSON file; one YAML file per item was kept because long text reads and edits better in YAML.)
 
+- `src/content/profile.yaml`: name, bio, optional photo, facts, email, LinkedIn, GitHub and résumé. The résumé is a PDF in `public/`, either one path for both languages or one per language (`{ en, pt }`); `null` hides every résumé link, and the build fails if a listed PDF is missing.
 - `src/content/companies/<company>.yaml`: name, role, start and end year (`end: null` for the current job), work mode, summary. The file name is the URL slug.
-- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, stack, `openSource`, `repo`, `demo`, summary, problem, solution, result. The file name is the URL slug.
-- `src/data/profile.ts`: bio, facts, email, LinkedIn, GitHub and the résumé path (`resume: null` hides every résumé link; the PDF goes in `public/`).
-- Schemas: `src/content.config.ts`. Queries and helpers: `src/lib/content.ts`.
+- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, stack, `openSource`, `repo`, `demo`, optional `cover` (screenshot), summary, problem, solution, result. The file name is the URL slug.
+- Images: put them next to the content (`src/content/projects/images/<slug>.png`, `src/content/images/photo.jpg`) and reference them with a relative path. An https URL also works for a project cover; both are downloaded and optimized at build time (`ProjectCover.astro`). Every image needs `alt` text in both languages.
+- Schemas: `src/content.config.ts`. Queries and helpers (`getProfile`, `resumeFor`, `getCompanies`, …): `src/lib/content.ts`.
 - **Sample content**: everything there now is a placeholder marked `sample: true`. Replace or delete every sample entry before the first deploy, and never invent facts about the user to fill a gap: ask.
 
 ## Code layout
@@ -173,7 +174,7 @@ All content lives in files an agent can edit, with English and Portuguese side b
 - `src/layouts/BaseLayout.astro` builds the `<head>`: SEO, hreflang and the language redirect (R-08).
 - `src/styles/global.css` holds the design tokens (palette and font roles) and the few global base styles.
 - `src/navigation.ts` defines the main menu: order, keys and English slugs.
-- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `IntroSplash.astro` (home opening splash), `KeyHints.astro` and `SceneBackground.astro`.
+- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `ProjectCover.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `IntroSplash.astro` (home opening splash), `KeyHints.astro` and `SceneBackground.astro`.
 - Dynamic routes (`src/pages/experience/[company].astro`, `src/pages/projects/[slug].astro` and their `/pt/` twins) only call `companyPaths()` / `projectPaths()` and render the view. `src/assets/` holds images that go through Astro's image pipeline.
 - `design/` holds throwaway explorations (mockups, palette options). They are not the source of truth.
 

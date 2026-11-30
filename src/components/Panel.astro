@@ -92,6 +92,22 @@ const { variant = 'preview', tall = false } = Astro.props;
     margin: 0;
   }
 
+  /* Project screenshot (ProjectCover): 16:9 in content panels, shorter in previews. */
+  .panel :global(.cover) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    margin-bottom: 18px;
+    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  }
+
+  .preview :global(.cover) {
+    aspect-ratio: auto;
+    height: 170px;
+  }
+
   .panel :global(.hint) {
     margin-top: 22px;
     font-size: 14px;

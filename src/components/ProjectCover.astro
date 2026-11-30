@@ -1,0 +1,26 @@
+---
+/**
+ * A project's screenshot. Local files and https URLs both go through Astro's image pipeline
+ * (downloaded and optimized at build time), so visitors always get small AVIF/WebP files.
+ */
+import { Image } from 'astro:assets';
+import type { Project } from '../lib/content';
+
+interface Props {
+  cover: NonNullable<Project['data']['cover']>;
+  alt: string;
+  /** How wide the image is shown, for the browser to pick a size. */
+  sizes: string;
+}
+
+const { cover, alt, sizes } = Astro.props;
+const widths = [480, 960, 1440];
+---
+
+{
+  typeof cover.src === 'string' ? (
+    <Image class="cover" src={cover.src} alt={alt} inferSize widths={widths} sizes={sizes} quality="high" />
+  ) : (
+    <Image class="cover" src={cover.src} alt={alt} widths={widths} sizes={sizes} quality="high" />
+  )
+}

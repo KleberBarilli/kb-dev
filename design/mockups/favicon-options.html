@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favicon options — kb-dev</title>
+<style>
+:root{--page:#161616;--ink:#e8e8e8;--ink2:#a3a3a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,sans-serif;padding:48px 32px 96px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:28px;font-weight:600;margin-bottom:12px}
+h2{font-size:20px;font-weight:600;margin:44px 0 12px}
+.doc p{color:var(--ink2);font-size:16px;line-height:1.6;max-width:72ch}
+.doc p+p{margin-top:10px}
+/* Fake browser tab strips, at real size */
+.strip{display:flex;gap:2px;padding:8px 8px 0;border-radius:8px 8px 0 0;margin-bottom:14px;overflow-x:auto}
+.strip.dark{background:#202124}
+.strip.light{background:#dee1e6}
+.tab{display:flex;align-items:center;gap:8px;min-width:190px;height:34px;padding:0 12px;border-radius:8px 8px 0 0;font:12px "Segoe UI",system-ui,sans-serif;white-space:nowrap}
+.dark .tab{color:#e8eaed}
+.dark .tab.active{background:#35363a}
+.light .tab{color:#3c4043}
+.light .tab.active{background:#fff}
+.tab img{width:16px;height:16px;flex:none}
+.tab b{font-weight:600;width:14px;color:#9aa0a6}
+.zoom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:8px}
+.zoom figure{background:#202124;border-radius:6px;padding:16px;text-align:center}
+.zoom img{width:128px;height:128px;image-rendering:pixelated}
+.zoom figcaption{margin-top:10px;font-size:14px;color:var(--ink)}
+.zoom figcaption span{display:block;color:var(--ink2);font-size:13px;margin-top:4px;line-height:1.5}
+@media (max-width:900px){.zoom{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="doc">
+    <h1>Favicon options</h1>
+    <p>The logo stays as it is on the site; only the tab icon changes. At 16 px, two letters plus the cut is too much detail. These candidates are drawn per size with the font's own hinting, so the stems land on whole pixels. They would ship as PNG/ICO at exact sizes (16, 32, 48) instead of a scaled-down SVG.</p>
+    <p>Each tab shows the 16 px icon, and the 32 px one on high-density screens. Letters on the tabs: <b>·</b> current, <b>A</b> KB with bar, <b>B</b> K cut, <b>C</b> K with bar, <b>D</b> KB on orange.</p>
+  </div>
+
+  <h2>Dark browser</h2>
+  <div class="strip dark" id="dark"></div>
+  <h2>Light browser</h2>
+  <div class="strip light" id="light"></div>
+
+  <h2>16 px, enlarged 8×</h2>
+  <div class="zoom" id="zoom"></div>
+</div>
+<script>
+const BASE='../brand/favicon-options/';
+const OPTIONS=[
+ {id:'current',key:'·',name:'Current',note:'The full logo scaled down. The cut removes the middle of the B.'},
+ {id:'a-kb-bar',key:'A',name:'A. KB with bar',note:'Both letters intact; the trail becomes a bar underneath.'},
+ {id:'b-k-cut',key:'B',name:'B. K cut',note:'One letter, bigger, cut like the logo. The cut splits the K.'},
+ {id:'c-k-bar',key:'C',name:'C. K with bar',note:'One letter, intact, short bar. The cleanest at 16 px.'},
+ {id:'d-kb-orange',key:'D',name:'D. KB on orange',note:'Stands out most in a row of tabs, but needs an exception to the palette rule.'}
+];
+const tab=(o,i)=>`<div class="tab${i===1?' active':''}"><img src="${BASE}${o.id}-16.png" srcset="${BASE}${o.id}-16.png 1x, ${BASE}${o.id}-32.png 2x" alt=""><b>${o.key}</b>Kleber Barilli</div>`;
+document.getElementById('dark').innerHTML=OPTIONS.map(tab).join('');
+document.getElementById('light').innerHTML=OPTIONS.map(tab).join('');
+document.getElementById('zoom').innerHTML=OPTIONS.map(o=>`<figure><img src="${BASE}${o.id}-16.png" alt=""><figcaption>${o.name}<span>${o.note}</span></figcaption></figure>`).join('');
+</script>
+</body>
+</html>

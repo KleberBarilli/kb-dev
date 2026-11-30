@@ -24,9 +24,9 @@ const locales = Object.keys(languages) as Lang[];
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#070b11" />
-    <!-- Icons come from design/brand/build_logo.py (logo A). -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Icons come from design/brand/build_logo.py. No SVG favicon on purpose: browsers would prefer it
+         over the pixel-fitted ICO and blur it at tab size. -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <!-- Preload only what the first screen shows: the name (700), the menu (600) and body text (400). -->

@@ -6,9 +6,13 @@ transparent, so the logo works on any background).
 
 Outputs:
   src/assets/brand/kb-logo.svg   inline logo: letters use currentColor, the trail uses --accent
-  public/favicon.svg             tab icon: the logo on a Night tile, with a thicker cut for small sizes
-  public/favicon.ico             16, 32 and 48 px raster fallback
-  public/apple-touch-icon.png    180 px home screen icon
+  public/favicon.ico             tab icon (favicon A, chosen by the user): KB intact with the orange
+                                 trail as a bar underneath, drawn per size (16, 32, 48 px) with the
+                                 font's hinting so stems land on whole pixels. There is deliberately no
+                                 SVG favicon: browsers prefer it and scale it down into a blur.
+  public/apple-touch-icon.png    180 px home screen icon: the full logo, which reads fine at that size
+
+Candidates for the tab icon are compared in design/mockups/favicon-options.html.
 
 Run from the repo root after `pnpm build` (it reads the font file Astro downloaded into dist/):
   python -I design/brand/build_logo.py
@@ -16,6 +20,7 @@ Run from the repo root after `pnpm build` (it reads the font file Astro download
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 from fontTools.misc.transform import Transform
@@ -24,7 +29,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -43,7 +48,7 @@ TRAIL_LEFT = 0.12  # how far the trail starts before K
 TRAIL_RIGHT = 0.18  # how far it runs past B
 TRAIL_FADE = 0.18  # the tail fades in over the first 18% of the trail
 
-# Favicon: same idea, bolder cut so it survives 16 px.
+# Home screen icon (180 px): the full logo on a Night tile, with a bolder cut.
 ICON_VIEW = 64
 ICON_RADIUS = 12
 ICON_LETTERS_WIDTH = 46
@@ -126,7 +131,7 @@ def build_logo() -> str:
 """
 
 
-# ---------------------------------------------------------------- favicon geometry
+# ---------------------------------------------------------------- home screen icon geometry
 def icon_geometry(size: float):
     """Transform and cut/trail boxes for a square tile `size` units wide."""
     scale = size / ICON_VIEW * ICON_LETTERS_WIDTH / ink_width
@@ -141,25 +146,35 @@ def icon_geometry(size: float):
     return transform, cut_y, cut_h, trail_h, margin
 
 
-def build_favicon() -> str:
-    size = ICON_VIEW
-    transform, cut_y, cut_h, trail_h, margin = icon_geometry(size)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">
-  <defs>
-    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="{size}" height="{size}">
-      <rect width="{size}" height="{size}" fill="#fff"/>
-      <rect y="{fmt(cut_y - cut_h / 2)}" width="{size}" height="{fmt(cut_h)}" fill="#000"/>
-    </mask>
-    <linearGradient id="trail" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="{TRACER_ORANGE}" stop-opacity="0"/>
-      <stop offset="{TRAIL_FADE}" stop-color="{TRACER_ORANGE}"/>
-    </linearGradient>
-  </defs>
-  <rect width="{size}" height="{size}" rx="{ICON_RADIUS}" fill="{NIGHT}"/>
-  <path fill="{SIGNAL_WHITE}" mask="url(#cut)" d="{svg_path(transform)}"/>
-  <rect x="{fmt(margin)}" y="{fmt(cut_y - trail_h / 2)}" width="{fmt(size - 2 * margin)}" height="{fmt(trail_h)}" fill="url(#trail)"/>
-</svg>
-"""
+# ---------------------------------------------------------------- tab icon (favicon A)
+def hinted_font_file() -> str:
+    """The same font as a TTF, so FreeType can hint it at small pixel sizes."""
+    ttf = TTFont(find_font())
+    ttf.flavor = None
+    path = Path(tempfile.gettempdir()) / "kb-saira-condensed-700.ttf"
+    ttf.save(path)
+    return str(path)
+
+
+def tab_icon(size: int, font_path: str) -> Image.Image:
+    """KB intact on a Night tile, the orange trail as a solid bar under the letters.
+
+    Proportions are in 16 px units and rounded per size, so every edge lands on a whole pixel.
+    """
+    s = size / 16
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle([0, 0, size - 1, size - 1], radius=round(3 * s), fill=NIGHT)
+
+    cap_px, gap, bar = round(9 * s), round(1.5 * s), max(2, round(2 * s))
+    font = ImageFont.truetype(font_path, round(cap_px / (cap / 1000)))
+    top = round((size - (cap_px + gap + bar)) / 2)
+    baseline = top + cap_px
+    left, _, right, _ = draw.textbbox((0, 0), "KB", font=font, anchor="ls")
+    x = round((size - (right - left)) / 2 - left)
+    draw.text((x, baseline), "KB", font=font, fill=SIGNAL_WHITE, anchor="ls")
+    draw.rectangle([x + left, baseline + gap, x + right - 1, baseline + gap + bar - 1], fill=TRACER_ORANGE)
+    return image
 
 
 # ---------------------------------------------------------------- raster icons
@@ -241,12 +256,15 @@ def main() -> None:
     logo_file = ROOT / "src" / "assets" / "brand" / "kb-logo.svg"
     logo_file.parent.mkdir(parents=True, exist_ok=True)
     logo_file.write_text(build_logo(), encoding="utf-8")
-    (ROOT / "public" / "favicon.svg").write_text(build_favicon(), encoding="utf-8")
-    icons = {size: render_icon(size, rounded=True) for size in (48, 32, 16)}
+
+    font_path = hinted_font_file()
+    icons = {size: tab_icon(size, font_path) for size in (48, 32, 16)}
     icons[48].save(ROOT / "public" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[icons[32], icons[16]])
+    (ROOT / "public" / "favicon.svg").unlink(missing_ok=True)  # no SVG favicon on purpose (see the docstring)
+
     render_icon(180, rounded=False).convert("RGB").save(ROOT / "public" / "apple-touch-icon.png")
     print(f"font: {font['name'].getDebugName(4)}; ink {ink_width:.0f}x{y_max - y_min:.0f} units")
-    for path in (logo_file, ROOT / "public/favicon.svg", ROOT / "public/favicon.ico", ROOT / "public/apple-touch-icon.png"):
+    for path in (logo_file, ROOT / "public/favicon.ico", ROOT / "public/apple-touch-icon.png"):
         print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size} bytes)")
 
 

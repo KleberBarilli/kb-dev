@@ -98,9 +98,10 @@ Three widths of one family, self-hosted through Astro's fonts API (`fonts` in `a
 
 The initials in Saira Condensed 700, cut through the middle by the orange light trail from the background scene. The cut is a real transparent gap, so the logo works on any background.
 
-- Built from code: `design/brand/build_logo.py` converts the real glyph outlines to paths and writes `src/assets/brand/kb-logo.svg` (letters use `currentColor`, the trail `--accent`), `public/favicon.svg`, `public/favicon.ico` (16, 32, 48 px) and `public/apple-touch-icon.png` (180 px). Run it after `pnpm build` with `python -I design/brand/build_logo.py`; never hand-edit those files.
-- The favicon uses a bolder cut so it survives 16 px.
-- The comparison of logos and animations is kept in `design/mockups/logo-intro.html`.
+- Built from code: `design/brand/build_logo.py` converts the real glyph outlines to paths and writes `src/assets/brand/kb-logo.svg` (letters use `currentColor`, the trail `--accent`), `public/favicon.ico` and `public/apple-touch-icon.png`. Run it after `pnpm build` with `python -I design/brand/build_logo.py`, then build again so `dist/` picks up the new icons; never hand-edit those files.
+- **Tab icon (favicon A, chosen by the user):** at 16 px the cut logo was unreadable, so the tab icon is "KB" intact with the orange trail as a solid bar underneath, drawn per size (16, 32, 48 px in `favicon.ico`) with the font's hinting so stems land on whole pixels. There is deliberately **no SVG favicon**: browsers prefer it over the ICO and scale it down into a blur.
+- The home screen icon (180 px) keeps the full cut logo, which reads fine at that size.
+- Comparisons are kept in `design/mockups/logo-intro.html` (logos and animations) and `design/mockups/favicon-options.html` (tab icons).
 
 ### Opening splash: "Tracer" (chosen by the user)
 

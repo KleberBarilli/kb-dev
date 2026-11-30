@@ -30,6 +30,10 @@ const en = {
   'keys.back': 'Back',
   'hint.open': 'Open',
 
+  'intro.anyKey': 'Any key',
+  'intro.skip': 'Skip',
+  'intro.tapToSkip': 'Tap to skip',
+
   'section.actions': 'Actions',
 
   'action.backTo': 'Back to {name}',
@@ -94,6 +98,10 @@ export const ui: Record<Lang, Record<UiKey, string>> = {
     'keys.select': 'Selecionar',
     'keys.back': 'Voltar',
     'hint.open': 'Abrir',
+
+    'intro.anyKey': 'Qualquer tecla',
+    'intro.skip': 'Pular',
+    'intro.tapToSkip': 'Toque para pular',
 
     'section.actions': 'Ações',
 

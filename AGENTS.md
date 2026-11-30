@@ -49,7 +49,7 @@ Before handing over any change: `pnpm check` and `pnpm build` pass, and the page
 - **R-01 Vertical menus.** All navigation is a vertical list: main menu, project lists, and actions inside a page. No horizontal tab bars. The only horizontal control is the two-option EN / PT language toggle in the corner (R-08), which is a setting, not navigation.
 - **R-02 Game and web controls.** Keyboard (↑↓ or W/S to move, Enter to select, Esc to go back), mouse and touch. Every menu item is a real link (`<a href>`).
 - **R-03 Labels anyone understands.** No niche jargon (the RPG theme was dropped for this reason). A label may have a game flavor, but its purpose must be obvious.
-- **R-04 No blocking intro screen.** The menu shows right away. Contact and résumé are at most one action away from the home page.
+- **R-04 No blocking intro screen.** The menu is reachable right away. The one exception is the opening splash approved by the user (`IntroSplash.astro`): about 1.5 s; any key, click or tap skips it; once per browser session; only when the session starts on the home page (`BaseLayout` marks other entry pages); none under reduced motion; never without JavaScript, with the menu already in the HTML underneath. Contact and résumé are at most one action away from the home page.
 - **R-05 One page per project.** Every project has its own screen and URL: `/projects/<slug>`.
 - **R-06 URLs are always English**, in kebab-case. Never use Portuguese slugs.
 - **R-07 Two languages.** English at the root (`/`). Portuguese under the `/pt/` prefix with the same English slugs (`/pt/projects/<slug>`). Every page exists in both languages, and every visible text has a PT and an EN version.
@@ -93,6 +93,18 @@ Three widths of one family, self-hosted through Astro's fonts API (`fonts` in `a
 - `BaseLayout` preloads only what the first screen shows (700 display, 600 menu, 400 body).
 - The title and the menu are uppercase (`text-transform`), chosen by the user. Body text is never uppercase.
 - The option comparison is kept in `design/fonts/options.html`.
+
+### Logo: "KB" cut by the tracer trail (logo A, chosen by the user)
+
+The initials in Saira Condensed 700, cut through the middle by the orange light trail from the background scene. The cut is a real transparent gap, so the logo works on any background.
+
+- Built from code: `design/brand/build_logo.py` converts the real glyph outlines to paths and writes `src/assets/brand/kb-logo.svg` (letters use `currentColor`, the trail `--accent`), `public/favicon.svg`, `public/favicon.ico` (16, 32, 48 px) and `public/apple-touch-icon.png` (180 px). Run it after `pnpm build` with `python -I design/brand/build_logo.py`; never hand-edit those files.
+- The favicon uses a bolder cut so it survives 16 px.
+- The comparison of logos and animations is kept in `design/mockups/logo-intro.html`.
+
+### Opening splash: "Tracer" (chosen by the user)
+
+`src/components/IntroSplash.astro`, rendered first on the home page. On a Night screen, the trail crosses from left to right along the logo's cut and reveals the logo as its head passes; the logo holds, then the splash fades into the menu while the scene settles (about 1.5 s). The rules are in R-04.
 
 ### Home background: data center scene (approved by the user)
 
@@ -161,7 +173,7 @@ All content lives in files an agent can edit, with English and Portuguese side b
 - `src/layouts/BaseLayout.astro` builds the `<head>`: SEO, hreflang and the language redirect (R-08).
 - `src/styles/global.css` holds the design tokens (palette and font roles) and the few global base styles.
 - `src/navigation.ts` defines the main menu: order, keys and English slugs.
-- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `KeyHints.astro` and `SceneBackground.astro`.
+- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `IntroSplash.astro` (home opening splash), `KeyHints.astro` and `SceneBackground.astro`.
 - Dynamic routes (`src/pages/experience/[company].astro`, `src/pages/projects/[slug].astro` and their `/pt/` twins) only call `companyPaths()` / `projectPaths()` and render the view. `src/assets/` holds images that go through Astro's image pipeline.
 - `design/` holds throwaway explorations (mockups, palette options). They are not the source of truth.
 

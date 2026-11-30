@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 688" role="img" aria-label="KB">
+  <defs>
+    <mask id="kb-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1206" height="688">
+      <rect width="1206" height="688" fill="#fff"/>
+      <rect y="306.5" width="1206" height="75" fill="#000"/>
+    </mask>
+    <linearGradient id="kb-trail" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color:var(--accent, #F0731E);stop-opacity:0"/>
+      <stop offset="0.18" style="stop-color:var(--accent, #F0731E)"/>
+    </linearGradient>
+  </defs>
+  <path fill="currentColor" mask="url(#kb-cut)" d="M404 688 296 401H258V688H120V0H258V277H296L407 0H549L406 329L552 688ZM622 0H858Q939 0 979.5 43Q1020 86 1020 173Q1020 246 998 284.5Q976 323 929 335V339Q981 352 1003.5 389Q1026 426 1026 504Q1026 595 987 641.5Q948 688 858 688H622ZM885 201Q885 165 880 148.5Q875 132 862 126.5Q849 121 821 121H758V281H821Q847 281 860.5 275Q874 269 879.5 252Q885 235 885 201ZM888 484Q888 447 883 429.5Q878 412 864.5 406Q851 400 824 400H758V567H824Q852 567 865 561Q878 555 883 538Q888 521 888 484Z"/>
+  <rect y="328" width="1206" height="32" fill="url(#kb-trail)"/>
+</svg>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo and opening animation — kb-dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700&family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b11;--haze:#1e3247;--text:#eaf0f5;--text-muted:#8796a6;--accent:#f0731e;--sel-bg:#eaf0f5;--sel-text:#070b11;
+  --font-display:'Saira Condensed',sans-serif;--font-menu:'Saira Semi Condensed',sans-serif;--font-body:'Saira',sans-serif;
+  --page:#161616;--ink:#e8e8e8;--ink2:#a3a3a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,sans-serif;padding:48px 32px 96px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto}
+.doc{max-width:72ch;margin-bottom:40px}
+h1{font-size:28px;font-weight:600;margin-bottom:12px}
+h2{font-size:22px;font-weight:600;margin:56px 0 8px}
+.doc p,.lead{color:var(--ink2);font-size:16px;line-height:1.6}
+.doc p+p{margin-top:10px}
+.lead{max-width:80ch;margin-bottom:18px}
+
+/* ---------- logos (sized by font-size of their wrapper) ---------- */
+.logo{position:relative;display:inline-block;font-family:var(--font-display);font-weight:700;line-height:.8;color:var(--text);letter-spacing:.01em}
+.logo-a .kb{display:block}
+.logo-a .slit{position:absolute;left:-.12em;right:-.18em;top:52%;height:.075em;transform:translateY(-50%);background:var(--bg)}
+.logo-a .slit::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(1px,.032em);transform:translateY(-50%);background:linear-gradient(90deg,transparent 0%,var(--accent) 18%,var(--accent) 100%)}
+.logo-b{width:1.5em;height:1.5em}
+.logo-b svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.logo-b .kb{position:absolute;inset:0;display:grid;place-items:center;font-size:.66em;padding-top:.06em}
+.logo-c span{display:block;font-size:.6em;line-height:.84;letter-spacing:.015em}
+.logo-c .trail{display:block;height:max(1px,.035em);margin-top:.1em;width:125%;background:linear-gradient(90deg,transparent 0%,var(--accent) 35%,var(--accent) 100%)}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--bg);border-radius:6px;padding:28px 24px 22px;display:flex;flex-direction:column;gap:18px}
+.card .stage{height:170px;display:grid;place-items:center;font-size:110px}
+.card .stage.c{font-size:150px}
+.card h3{font-size:17px;font-weight:600;color:var(--text)}
+.card p{font-size:14px;line-height:1.55;color:var(--text-muted)}
+.fav{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--text-muted)}
+.fav .tab{display:flex;align-items:center;gap:8px;background:#1d232c;border-radius:6px 6px 0 0;padding:6px 12px;color:var(--text);font-size:12px}
+.fav .ico{width:16px;height:16px;display:grid;place-items:center;overflow:hidden}
+.fav .ico.big{width:32px;height:32px}
+
+/* ---------- player ---------- */
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin:4px 0 16px;font-size:15px}
+.controls fieldset{border:0;display:flex;gap:6px;align-items:center}
+.controls legend{float:left;margin-right:8px;color:var(--ink2)}
+.controls label{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #3a3a3a;border-radius:4px;cursor:pointer}
+.controls input{accent-color:var(--accent)}
+.controls label:has(input:checked){border-color:var(--accent)}
+.controls button{font:inherit;color:var(--ink);background:none;border:1px solid var(--accent);border-radius:4px;padding:7px 16px;cursor:pointer}
+
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:var(--bg);color:var(--text);container-type:inline-size;cursor:pointer;user-select:none}
+.home .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.home .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,17,.7) 0%,transparent 55%)}
+.home .main{position:absolute;left:14cqw;top:0;bottom:6cqw;display:flex;flex-direction:column;justify-content:center}
+.home .title{font-family:var(--font-display);font-weight:700;font-size:5.6cqw;line-height:.95;text-transform:uppercase;margin:0 0 1.4cqw .3cqw}
+.home ul{list-style:none;width:32cqw}
+.home li{padding:.35cqw .9cqw;font-family:var(--font-menu);font-weight:600;font-size:2.3cqw;line-height:1.2;text-transform:uppercase;letter-spacing:.02em}
+.home li.sel{background:var(--sel-bg);color:var(--sel-text)}
+.home .lang{position:absolute;top:2cqw;right:2.8cqw;font-family:var(--font-menu);font-weight:600;font-size:1.25cqw;letter-spacing:.06em;color:var(--text-muted)}
+.home .lang b{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.35em}
+
+.splash{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;visibility:hidden}
+.splash .mark{font-size:11cqw}
+.splash .mark.c{font-size:15cqw}
+.tracer{position:absolute;top:calc(50% + 1cqw);left:0;width:34cqw;height:.22cqw;margin-top:-.11cqw;background:linear-gradient(90deg,transparent,var(--accent));transform:translateX(-36cqw);opacity:0}
+.skip{position:absolute;right:2.6cqw;bottom:2.2cqw;font-family:var(--font-body);font-size:1.1cqw;color:var(--text-muted)}
+.skip kbd{font:inherit;color:var(--text);border:1px solid var(--accent);border-radius:3px;padding:0 .5em;margin-right:.5em}
+
+/* Tracer: an orange trail crosses the screen and reveals the logo, then the menu fades in. */
+.frame.tracer-play .splash{visibility:visible;animation:splash-out .4s ease 1.1s forwards}
+.frame.tracer-play .tracer{animation:tracer-move .6s linear .1s forwards}
+.frame.tracer-play .mark{clip-path:inset(0 100% 0 0);animation:reveal .14s linear .3s forwards}
+.frame.tracer-play .home .bg{animation:settle 1.6s ease-out forwards}
+@keyframes tracer-move{0%{opacity:1;transform:translateX(-36cqw)}90%{opacity:1}100%{opacity:0;transform:translateX(110cqw)}}
+@keyframes reveal{to{clip-path:inset(0 0 0 0)}}
+@keyframes settle{from{transform:scale(1.05)}to{transform:scale(1)}}
+
+/* Power on: the logo flickers on like a status light, then the data center lights up behind the menu. */
+.frame.power-play .splash{visibility:visible;animation:splash-out .4s ease 1.1s forwards}
+.frame.power-play .mark{opacity:0;animation:flicker .8s linear .1s forwards}
+.frame.power-play .home .bg{animation:power-up 1.7s ease-out forwards}
+@keyframes flicker{0%{opacity:0}8%{opacity:.7}12%{opacity:.05}20%{opacity:.9}25%{opacity:.25}34%,100%{opacity:1}}
+@keyframes power-up{0%,62%{filter:brightness(.15)}100%{filter:brightness(1)}}
+
+@keyframes splash-out{to{opacity:0;visibility:hidden}}
+.frame.skipped .splash{animation:splash-out .15s ease forwards!important}
+.notes{margin-top:14px;font-size:14px;color:var(--ink2);line-height:1.6;max-width:90ch}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="doc">
+    <h1>Logo and opening animation</h1>
+    <p>A game-style studio splash before the menu, like the one every AAA game shows. To keep R-04 (no blocking intro) in spirit, the proposal is: at most 1.5 s; any key, click or tap skips it; once per browser session; only when entering through the home page, never on a direct link; none under reduced motion; and the menu is already in the HTML underneath, so Google and AI tools never see the splash.</p>
+    <p>On the real site the chosen logo becomes an SVG with the letters converted to outlines, so it never depends on the font loading, and it doubles as the favicon.</p>
+  </div>
+
+  <h2>Logo options</h2>
+  <p class="lead">Each one on the Night background, with how it reads as a browser tab icon.</p>
+  <div class="cards" id="cards"></div>
+
+  <h2>Opening animation</h2>
+  <p class="lead">Pick a logo and an animation, then press Replay. Click the frame or press any key during the splash to skip it.</p>
+  <div class="controls">
+    <fieldset id="pick-logo"><legend>Logo</legend></fieldset>
+    <fieldset id="pick-anim"><legend>Animation</legend>
+      <label><input type="radio" name="anim" value="tracer" checked> Tracer</label>
+      <label><input type="radio" name="anim" value="power"> Power on</label>
+    </fieldset>
+    <button id="replay">Replay</button>
+  </div>
+  <div class="frame" id="frame">
+    <div class="home">
+      <img class="bg" src="../../src/assets/backgrounds/datacenter.png" alt="">
+      <div class="shade"></div>
+      <div class="lang"><b>EN</b> / PT</div>
+      <div class="main"><div class="title">Kleber Barilli</div>
+        <ul><li class="sel">Experience</li><li>Side projects</li><li>About</li><li>Contact</li><li>Settings</li></ul></div>
+    </div>
+    <div class="splash"><i class="tracer"></i><div class="mark" id="mark"></div><div class="skip"><kbd>Any key</kbd>Skip</div></div>
+  </div>
+  <p class="notes"><b>Tracer</b> reuses the orange light trail from the background scene: it crosses the screen, cuts the logo in, and the scene settles behind the menu. <b>Power on</b> plays on the data center: the logo flickers on like a status light, then the room lights up.</p>
+</div>
+
+<script>
+const LOGOS={
+ a:{name:'A. KB with tracer cut',desc:'The initials, cut by the orange light trail from the scene. Compact, works as a favicon, and the trail ties it to the background.',
+    html:'<div class="logo logo-a"><span class="kb">KB</span><i class="slit"></i></div>'},
+ b:{name:'B. KB in a frame',desc:'The initials in a square frame with one corner cut, like a game badge or a rack label. The orange edge is the only accent. The strongest favicon of the three.',
+    html:'<div class="logo logo-b"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M3 3 H72 L97 28 V97 H3 Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M72 3 L97 28" stroke="#f0731e" stroke-width="5"/></svg><span class="kb">KB</span></div>'},
+ c:{name:'C. Stacked name',desc:'The full name in two tight lines with the trail underneath. The most direct for a recruiter, but too long for a tab icon, so the favicon would fall back to the initials.',
+    html:'<div class="logo logo-c"><span>Kleber</span><span>Barilli</span><i class="trail"></i></div>',fav:'<div class="logo" style="font-size:inherit">KB</div>'}
+};
+document.getElementById('cards').innerHTML=Object.entries(LOGOS).map(([k,l])=>`<div class="card"><div class="stage ${k}">${l.html}</div><h3>${l.name}</h3><p>${l.desc}</p>
+ <div class="fav"><div class="tab"><span class="ico" style="font-size:${k==='b'?10:13}px">${l.fav||l.html}</span>Kleber Barilli</div><span class="ico big" style="font-size:${k==='b'?21:26}px">${l.fav||l.html}</span></div></div>`).join('');
+document.getElementById('pick-logo').insertAdjacentHTML('beforeend',Object.keys(LOGOS).map((k,i)=>`<label><input type="radio" name="logo" value="${k}" ${i?'':'checked'}> ${k.toUpperCase()}</label>`).join(''));
+
+const frame=document.getElementById('frame'),mark=document.getElementById('mark');
+let timer;
+function play(){
+ const logo=document.querySelector('input[name=logo]:checked').value;
+ const anim=document.querySelector('input[name=anim]:checked').value;
+ mark.className='mark '+logo;mark.innerHTML=LOGOS[logo].html;
+ frame.classList.remove('tracer-play','power-play','skipped');
+ void frame.offsetWidth;
+ frame.classList.add(anim+'-play');
+ clearTimeout(timer);timer=setTimeout(()=>frame.classList.add('skipped'),1600);
+}
+function skip(){if(frame.matches('.tracer-play,.power-play')&&!frame.classList.contains('skipped'))frame.classList.add('skipped')}
+document.getElementById('replay').addEventListener('click',play);
+document.querySelectorAll('.controls input').forEach(i=>i.addEventListener('change',play));
+frame.addEventListener('click',skip);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.controls'))return;skip()});
+document.fonts.ready.then(play);
+</script>
+</body>
+</html>

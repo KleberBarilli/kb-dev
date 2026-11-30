@@ -24,8 +24,10 @@ const locales = Object.keys(languages) as Lang[];
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#070b11" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <!-- Icons come from design/brand/build_logo.py (logo A). -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <!-- Preload only what the first screen shows: the name (700), the menu (600) and body text (400). -->
     <Font cssVariable="--font-saira-condensed" preload />
@@ -59,6 +61,12 @@ const locales = Object.keys(languages) as Lang[];
           location.replace((target === 'pt' ? '/pt' + rest : rest) + search + hash);
         } catch {}
       })();
+
+      // R-04: the opening splash only plays when a session starts on the home page.
+      // Landing anywhere else first marks it as seen, so a later visit to the menu goes straight in.
+      try {
+        if (!/^\/(pt\/?)?$/.test(location.pathname)) sessionStorage.setItem('intro', 'seen');
+      } catch {}
 
       // Any link marked data-lang (the corner switch, Settings) saves the choice when followed.
       document.addEventListener('click', (event) => {

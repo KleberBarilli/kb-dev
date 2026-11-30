@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import IntroSplash from '../components/IntroSplash.astro';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
 import { toLang, useTranslations } from '../i18n/ui';
@@ -15,6 +16,7 @@ const items = sections.map((section) => ({
 ---
 
 <BaseLayout title={t('site.title')} description={t('site.description')}>
+  <IntroSplash />
   <MenuScreen title={t('site.title')}>
     <MenuList label={t('menu.label')} items={items} />
   </MenuScreen>

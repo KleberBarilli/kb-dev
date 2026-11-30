@@ -1,0 +1,44 @@
+---
+/**
+ * Settings: the manual language switch (R-08). Each language link points to this same
+ * screen in that language and saves the choice, so the browser-based redirect stops guessing.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import { languages, toLang, useTranslations, type Lang } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sectionPath } from '../navigation';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const title = t('menu.settings');
+const items = [
+  // Language names stay in their own language, so anyone can find theirs.
+  ...(Object.entries(languages) as [Lang, string][]).map(([code, name]) => ({
+    href: getRelativeLocaleUrl(code, sectionPath('settings')),
+    label: name,
+    lang: code,
+    current: code === lang,
+    selected: code === lang,
+  })),
+  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
+];
+---
+
+<BaseLayout title={`${title} — ${t('site.title')}`} description={t('settings.description')}>
+  <MenuScreen title={title} back>
+    <h2>{t('settings.language')}</h2>
+    <MenuList label={t('settings.language')} items={items} size="small" />
+  </MenuScreen>
+</BaseLayout>
+
+<style>
+  h2 {
+    margin: 0 0 8px 0.45em;
+    font-family: var(--font-menu);
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+</style>

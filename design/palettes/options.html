@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette options — kb-dev</title>
+<style>
+:root{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--page:#161616;--ink:#e8e8e8;--ink2:#a3a3a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);padding:48px 32px 96px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto}
+.doc{max-width:68ch;margin-bottom:56px}
+.doc h1{font-size:28px;font-weight:600;margin-bottom:12px}
+.doc p{color:var(--ink2);font-size:16px;line-height:1.6}
+.opt{margin-bottom:80px}
+.opt h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.opt .why{color:var(--ink2);font-size:15px;line-height:1.6;max-width:72ch;margin-bottom:18px}
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:var(--bg);color:var(--text);display:grid;grid-template-rows:1fr auto}
+.haze{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 50% at 68% 82%,color-mix(in srgb,var(--haze) 90%,transparent) 0%,transparent 70%),linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--haze) 40%,transparent) 100%)}
+.stage{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 0 4% 22%}
+.title{font-size:clamp(22px,3.6vw,42px);font-weight:700;letter-spacing:.01em;margin:0 0 12px 12px}
+.menu{list-style:none;width:min(48%,400px)}
+.menu a{display:block;padding:5px 12px;font-size:clamp(15px,2.1vw,25px);font-weight:600;color:var(--text);text-decoration:none}
+.menu a.sel{background:var(--select);color:var(--bg)}
+.menu a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:relative;display:flex;justify-content:space-between;gap:16px;padding:12px 24px;font-size:13px;color:var(--muted);border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.bar kbd{font:inherit;font-weight:600;color:var(--text);border:1px solid var(--accent);border-radius:3px;padding:0 6px;margin:0 6px 0 14px}
+.bar kbd:first-child{margin-left:0}
+.bar .link{color:var(--accent)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:18px}
+.chip{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center}
+.chip i{width:38px;height:38px;border-radius:4px;border:1px solid rgba(255,255,255,.14)}
+.chip b{display:block;font-size:14px;font-weight:600}
+.chip span{display:block;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.contrast{margin-top:14px;font-size:13px;color:var(--ink2)}
+@media (max-width:700px){body{padding:28px 16px 64px}.stage{padding-left:8%}.menu{width:80%}.bar span:last-child{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="doc">
+    <h1>Palette options</h1>
+    <p>Three directions taken from the Battlefield 3 main menu you sent. Only color changes between them. The font is still the system font, and the haze in each frame only stands in for the background scene, which is still an open decision. Mixing is fine, for example the base of A with the orange of C.</p>
+  </div>
+  <div id="options"></div>
+</div>
+<script>
+const OPTIONS=[
+ {key:'A',name:'Night operation',why:'Closest to the reference: blue-black night, steel-blue fog, white interface, and orange used sparingly, the way the light trails appear in the BF3 scene.',
+  c:{bg:['#070B11','Night','Background'],haze:['#1E3247','Fog','Background atmosphere'],text:['#EAF0F5','Signal white','Text and selection bar'],muted:['#8796A6','Steel','Secondary text'],accent:['#F0731E','Tracer orange','Key hints, links, focus']}},
+ {key:'B',name:'Cold front',why:'Blue only. The interface stays white and the accent is a pale ice blue, so nothing competes with the background scene. The most sober of the three.',
+  c:{bg:['#0A0F15','Midnight','Background'],haze:['#2B3E52','Fog','Background atmosphere'],text:['#E3EAF0','Frost','Text and selection bar'],muted:['#7F8E9C','Slate','Secondary text'],accent:['#A9C8E2','Ice','Key hints, links, focus']}},
+ {key:'C',name:'Firefight',why:'Warm lead. Smoky near-black and an ember haze, with orange as the main accent. More energy, and further from the blue of the reference.',
+  c:{bg:['#0C0907','Smoke','Background'],haze:['#3A2416','Ember','Background atmosphere'],text:['#F3EEE8','Ash white','Text and selection bar'],muted:['#9E9186','Ash','Secondary text'],accent:['#FF8A26','Flare','Key hints, links, focus']}}
+];
+const MENU=['Experience','Side projects','About','Contact','Settings'];
+function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)}
+function ratio(a,b){const x=lum(a),y=lum(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)}
+document.getElementById('options').innerHTML=OPTIONS.map(o=>{const c=o.c;const vars=`--bg:${c.bg[0]};--haze:${c.haze[0]};--text:${c.text[0]};--muted:${c.muted[0]};--accent:${c.accent[0]};--select:${c.text[0]}`;
+ return `<section class="opt"><h2>${o.key}. ${o.name}</h2><p class="why">${o.why}</p>
+ <div class="frame" style="${vars}"><div class="haze"></div>
+  <div class="stage"><div class="title">Kleber Barilli</div><ul class="menu">${MENU.map((m,i)=>`<li><a href="#" class="${i?'':'sel'}">${m}</a></li>`).join('')}</ul></div>
+  <div class="bar"><span><kbd>↑↓</kbd>Navigate<kbd>Enter</kbd>Select</span><span class="link">Download résumé</span></div></div>
+ <div class="sw">${Object.values(c).map(([hex,name,role])=>`<div class="chip"><i style="background:${hex}"></i><div><b>${name}</b><span>${hex}<br>${role}</span></div></div>`).join('')}</div>
+ <p class="contrast">Contrast on the background: text ${ratio(c.text[0],c.bg[0])}:1, secondary text ${ratio(c.muted[0],c.bg[0])}:1, accent ${ratio(c.accent[0],c.bg[0])}:1. The minimum for body text is 4.5:1.</p></section>`}).join('');
+document.querySelectorAll('.menu').forEach(menu=>{const links=[...menu.querySelectorAll('a')];links.forEach(a=>{a.addEventListener('mouseenter',()=>{links.forEach(l=>l.classList.toggle('sel',l===a))});a.addEventListener('focus',()=>{links.forEach(l=>l.classList.toggle('sel',l===a))});a.addEventListener('click',e=>e.preventDefault())})});
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font options — kb-dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700&family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b11;--haze:#1e3247;--text:#eaf0f5;--muted:#8796a6;--accent:#f0731e;--page:#161616;--ink:#e8e8e8;--ink2:#a3a3a3;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);padding:48px 32px 96px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto}
+.doc{max-width:68ch;margin-bottom:28px}
+.doc h1{font-size:28px;font-weight:600;margin-bottom:12px}
+.doc p{color:var(--ink2);font-size:16px;line-height:1.6}
+.doc p+p{margin-top:10px}
+.case{display:flex;align-items:center;gap:10px;margin-bottom:56px;font-size:15px;cursor:pointer;width:max-content}
+.case input{width:18px;height:18px;accent-color:var(--accent)}
+.opt{margin-bottom:80px}
+.opt h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.opt .why{color:var(--ink2);font-size:15px;line-height:1.6;max-width:72ch;margin-bottom:18px}
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:var(--bg);color:var(--text);display:grid;grid-template-rows:1fr auto}
+.haze{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 50% at 68% 82%,color-mix(in srgb,var(--haze) 90%,transparent) 0%,transparent 70%),linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--haze) 40%,transparent) 100%)}
+.stage{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 0 4% 22%}
+.title{font-family:var(--f-title);font-weight:var(--w-title);font-size:clamp(26px,4.4vw,52px);line-height:1;margin:0 0 14px 12px}
+.menu{list-style:none;width:min(48%,420px)}
+.menu a{display:block;padding:4px 12px;font-family:var(--f-menu);font-weight:var(--w-menu);font-size:clamp(17px,2.4vw,28px);line-height:1.25;color:var(--text);text-decoration:none}
+.menu a.sel{background:var(--text);color:var(--bg)}
+.menu a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:relative;display:flex;justify-content:space-between;gap:16px;padding:12px 24px;font-family:var(--f-body);font-size:13px;color:var(--muted);border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.bar kbd{font:inherit;font-weight:600;color:var(--text);border:1px solid var(--accent);border-radius:3px;padding:0 6px;margin:0 6px 0 14px}
+.bar kbd:first-child{margin-left:0}
+.bar .link{color:var(--accent)}
+body.upper .title,body.upper .menu a,body.upper .caps{text-transform:uppercase;letter-spacing:.02em}
+.sample{background:var(--bg);color:var(--text);border-radius:6px;margin-top:14px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.sample h3{font-family:var(--f-menu);font-weight:var(--w-menu);font-size:26px;line-height:1.15;margin-bottom:10px}
+.sample p{font-family:var(--f-body);font-size:16px;line-height:1.6;color:var(--text);max-width:60ch}
+.sample p.muted{color:var(--muted);font-size:14px;margin-top:10px}
+.caps{font-family:var(--f-menu);font-weight:var(--w-menu);font-size:22px;line-height:1.5}
+.meta{margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.6}
+.f-saira{--f-title:'Saira Condensed',sans-serif;--w-title:700;--f-menu:'Saira Semi Condensed',sans-serif;--w-menu:600;--f-body:'Saira',sans-serif}
+.f-chakra{--f-title:'Chakra Petch',sans-serif;--w-title:700;--f-menu:'Chakra Petch',sans-serif;--w-menu:600;--f-body:'Chakra Petch',sans-serif}
+.f-barlow{--f-title:'Barlow Condensed',sans-serif;--w-title:700;--f-menu:'Barlow Condensed',sans-serif;--w-menu:600;--f-body:'Barlow',sans-serif}
+@media (max-width:760px){body{padding:28px 16px 64px}.stage{padding-left:8%}.menu{width:80%}.bar span:last-child{display:none}.sample{grid-template-columns:1fr;padding:22px}}
+</style>
+</head>
+<body class="upper">
+<div class="wrap">
+  <div class="doc">
+    <h1>Font options</h1>
+    <p>The BF3 menu uses a commercial typeface, so these are free families (SIL Open Font License) with a similar squared, condensed feel. Each option is one family that covers the menu and the body text, shown on palette A.</p>
+    <p>On the real site the chosen font is downloaded at build time and served from our own domain through Astro's fonts API, so visitors never load anything from Google.</p>
+  </div>
+  <label class="case"><input type="checkbox" id="upper" checked> Menu in uppercase, like the reference</label>
+  <div id="options"></div>
+</div>
+<script>
+const OPTIONS=[
+ {cls:'f-saira',key:'A',name:'Saira',why:'The closest to the reference: squared letters with soft corners, in three widths of the same family. Condensed for the name, semi condensed for the menu, regular width for reading. Technical without looking like science fiction.',meta:'Name: Saira Condensed 700. Menu: Saira Semi Condensed 600. Body: Saira 400.'},
+ {cls:'f-chakra',key:'B',name:'Chakra Petch',why:'Angular, with cut corners: the most military of the three. Strong in the menu and in short titles; long body text reads a bit heavier than A or C.',meta:'Name and menu: Chakra Petch 700 and 600. Body: Chakra Petch 400.'},
+ {cls:'f-barlow',key:'C',name:'Barlow',why:'Inspired by highway signs: clean, narrow and very readable. The least "gamey" of the three and the safest for long project pages.',meta:'Name and menu: Barlow Condensed 700 and 600. Body: Barlow 400.'}
+];
+const MENU=['Experience','Side projects','About','Contact','Settings'];
+document.getElementById('options').innerHTML=OPTIONS.map(o=>`<section class="opt ${o.cls}"><h2>${o.key}. ${o.name}</h2><p class="why">${o.why}</p>
+ <div class="frame"><div class="haze"></div>
+  <div class="stage"><div class="title">Kleber Barilli</div><ul class="menu">${MENU.map((m,i)=>`<li><a href="#" class="${i?'':'sel'}">${m}</a></li>`).join('')}</ul></div>
+  <div class="bar"><span><kbd>↑↓</kbd>Navigate<kbd>Enter</kbd>Select</span><span class="link">Download résumé</span></div></div>
+ <div class="sample"><div><h3>Fast Checkout</h3><p>Rewrite of the payment flow to reduce checkout drop-off on slow mobile connections. The flow was split into smaller steps and validation moved to the server.</p><p class="muted">Sample text. Body size 16 px.</p></div>
+  <div><div class="caps">Experiência</div><div class="caps">Configurações</div><div class="caps">Ações 2019–2025</div></div></div>
+ <p class="meta">${o.meta} License: SIL Open Font License.</p></section>`).join('');
+document.getElementById('upper').addEventListener('change',e=>document.body.classList.toggle('upper',e.target.checked));
+document.querySelectorAll('.menu').forEach(menu=>{const links=[...menu.querySelectorAll('a')];links.forEach(a=>{const pick=()=>links.forEach(l=>l.classList.toggle('sel',l===a));a.addEventListener('mouseenter',pick);a.addEventListener('focus',pick);a.addEventListener('click',e=>e.preventDefault())})});
+</script>
+</body>
+</html>

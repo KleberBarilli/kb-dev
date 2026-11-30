@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "astro-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev"],
+      "port": 4321
+    },
+    {
+      "name": "cloudflare-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["cf:preview", "--port", "8787"],
+      "port": 8787
+    },
+    {
+      "name": "design-files",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4400", "--directory", "."],
+      "port": 4400
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+---
+import { toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  /** Show the Esc hint (pages that have a "Back to menu" item). */
+  back?: boolean;
+}
+
+const { back = false } = Astro.props;
+const t = useTranslations(toLang(Astro.currentLocale));
+---
+
+<footer class="hints">
+  <span><kbd>↑↓</kbd>{t('keys.navigate')}</span>
+  <span><kbd>Enter</kbd>{t('keys.select')}</span>
+  {
+    back && (
+      <span>
+        <kbd>Esc</kbd>
+        {t('keys.back')}
+      </span>
+    )
+  }
+</footer>
+
+<style>
+  .hints {
+    display: flex;
+    gap: 22px;
+    padding: 16px 4vw;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  kbd {
+    font: inherit;
+    font-weight: 500;
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 0 7px;
+    margin-right: 7px;
+  }
+
+  /* Touch screens have no keyboard to hint at. */
+  @media (hover: none) {
+    .hints {
+      visibility: hidden;
+    }
+  }
+</style>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home prototype: data center background — kb-dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700&family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b11;--haze:#1e3247;--text:#eaf0f5;--text-muted:#8796a6;--accent:#f0731e;--selection-bg:#eaf0f5;--selection-text:#070b11;
+  --font-display:'Saira Condensed',sans-serif;--font-menu:'Saira Semi Condensed',sans-serif;--font-body:'Saira',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+.scene{position:fixed;inset:0;overflow:hidden}
+.scene img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:62% 50%;animation:drift 48s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.035) translate(-1.2%,-.6%)}}
+.fog{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+.fog i{position:absolute;border-radius:50%;filter:blur(60px);background:radial-gradient(closest-side,color-mix(in srgb,var(--haze) 85%,transparent),transparent)}
+.fog i:nth-child(1){width:60vw;height:34vh;left:45%;top:52%;animation:fog-a 38s ease-in-out infinite alternate}
+.fog i:nth-child(2){width:46vw;height:26vh;left:58%;top:30%;animation:fog-b 52s ease-in-out infinite alternate}
+@keyframes fog-a{to{transform:translate(-14vw,-3vh)}}
+@keyframes fog-b{to{transform:translate(10vw,4vh)}}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 70%,transparent) 0%,transparent 55%)}
+
+.app{position:relative;height:100%;display:grid;grid-template-rows:1fr auto}
+main{display:flex;flex-direction:column;justify-content:center;padding:0 0 6vh 14vw}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(40px,6vw,84px);line-height:.95;text-transform:uppercase;letter-spacing:.01em;margin:0 0 18px 14px}
+nav ul{list-style:none;width:min(440px,70vw)}
+nav a{display:block;padding:6px 14px;font-family:var(--font-menu);font-weight:600;font-size:clamp(22px,2.6vw,34px);line-height:1.2;text-transform:uppercase;letter-spacing:.02em;color:var(--text);text-decoration:none}
+nav a[aria-current=true]{background:var(--selection-bg);color:var(--selection-text)}
+nav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav a[aria-current=true]:focus-visible{outline:none}
+
+footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 4vw;font-size:14px;color:var(--text-muted)}
+kbd{font:inherit;font-weight:500;color:var(--text);border:1px solid var(--accent);border-radius:3px;padding:0 7px;margin:0 7px 0 18px}
+kbd:first-child{margin-left:0}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+@media (max-width:760px){
+  .scene img{object-position:66% 50%}
+  .shade{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 80%,transparent) 0%,transparent 70%)}
+  main{justify-content:flex-end;padding:0 6vw 4vh}
+  h1{margin-left:14px}
+  nav ul{width:100%}
+  footer .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){.scene img,.fog i{animation:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <img src="../../src/assets/backgrounds/datacenter.png" alt="">
+  <div class="fog"><i></i><i></i></div>
+  <div class="shade"></div>
+</div>
+<div class="app">
+  <main>
+    <h1>Kleber Barilli</h1>
+    <nav aria-label="Main menu">
+      <ul id="menu">
+        <li><a href="#" aria-current="true">Experience</a></li>
+        <li><a href="#">Side projects</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+  </main>
+  <footer>
+    <span class="keys"><kbd>↑↓</kbd>Navigate<kbd>Enter</kbd>Select</span>
+    <a href="#">Download résumé</a>
+  </footer>
+</div>
+<script>
+const links=[...document.querySelectorAll('#menu a')];let i=0;
+const select=n=>{i=(n+links.length)%links.length;links.forEach((a,j)=>a.setAttribute('aria-current',j===i))};
+links.forEach((a,j)=>{a.addEventListener('mousemove',()=>j!==i&&select(j));a.addEventListener('focus',()=>select(j));a.addEventListener('click',e=>e.preventDefault())});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowdown'||k==='s'){select(i+1);links[i].focus();e.preventDefault()}else if(k==='arrowup'||k==='w'){select(i-1);links[i].focus();e.preventDefault()}});
+</script>
+</body>
+</html>

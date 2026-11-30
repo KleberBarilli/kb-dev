@@ -1,0 +1,49 @@
+/*
+ * Palette A "Night operation", chosen by the user on 2026-11-30.
+ * Components use the role tokens below, never the raw colors.
+ */
+:root {
+  --color-night: #070b11;
+  --color-fog: #1e3247;
+  --color-signal-white: #eaf0f5;
+  --color-steel: #8796a6;
+  --color-tracer-orange: #f0731e;
+
+  /* Roles */
+  --bg: var(--color-night);
+  --haze: var(--color-fog);
+  --text: var(--color-signal-white);
+  --text-muted: var(--color-steel);
+  --accent: var(--color-tracer-orange);
+  --selection-bg: var(--color-signal-white);
+  --selection-text: var(--color-night);
+
+  /*
+   * Font: Saira, chosen by the user on 2026-11-30. The --font-saira-* variables
+   * come from the `fonts` config in astro.config.mjs (self-hosted, with fallbacks).
+   */
+  --font-display: var(--font-saira-condensed); /* name and big titles, 700 */
+  --font-menu: var(--font-saira-semi-condensed); /* menu items and headings, 500-600 */
+  --font-body: var(--font-saira); /* reading text, 400-500 */
+
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

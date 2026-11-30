@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup v2 — kb-dev</title>
+<style>
+:root{--bg:#1e1e1e;--fg:#ececec;--text:#cfcfcf;--dim:#9a9a9a;--faint:#5e5e5e;--line:#343434;--sel-bg:#ececec;--sel-fg:#1e1e1e;--sel-dim:#555;font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);display:grid;grid-template-rows:auto 1fr auto;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:32px 56px 0}
+.name{font-size:17px;font-weight:600}
+.role{font-size:14px;color:var(--dim);margin-top:3px}
+.lang{display:flex;gap:2px;font-size:14px}
+.lang button{padding:4px 8px;color:var(--dim)}
+.lang button[aria-pressed=true]{color:var(--fg);text-decoration:underline;text-underline-offset:5px}
+main{display:grid;grid-template-columns:minmax(280px,430px) minmax(0,580px);gap:clamp(32px,6vw,88px);padding:24px 56px 40px;align-items:end;overflow:auto}
+.left h1{font-size:40px;font-weight:600;line-height:1.1;padding:0 16px 20px}
+.list{list-style:none}
+.group{font-size:13px;color:var(--dim);padding:20px 16px 6px}
+.group:first-child{padding-top:0}
+.item{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;padding:9px 16px}
+.item .t{display:block;font-size:30px;font-weight:600;line-height:1.15}
+.item .c{display:block;font-size:13px;color:var(--dim);margin-top:3px}
+.item .y{font-size:14px;color:var(--dim)}
+.small .item .t{font-size:21px}
+.item[aria-current=true]{background:var(--sel-bg);color:var(--sel-fg)}
+.item[aria-current=true] .c,.item[aria-current=true] .y{color:var(--sel-dim)}
+.item:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.right{padding-bottom:10px}
+.right h2{font-size:26px;font-weight:600;margin-bottom:10px}
+.right h3{font-size:15px;font-weight:600;margin:22px 0 6px}
+.right h3:first-child{margin-top:0}
+.right p{font-size:16px;line-height:1.6;color:var(--text);max-width:62ch}
+.right p+p{margin-top:10px}
+.shot{aspect-ratio:16/9;border:1px dashed var(--faint);display:grid;place-items:center;color:var(--faint);font-size:13px;margin-bottom:22px}
+dl{display:grid;grid-template-columns:120px 1fr;gap:9px 16px;font-size:15px;margin-top:14px}
+dt{color:var(--dim)}
+dd{color:var(--text)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:15px 56px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.keys{display:flex;gap:22px;flex-wrap:wrap}
+kbd{font:inherit;font-weight:600;color:var(--fg);border:1px solid var(--faint);border-radius:3px;padding:1px 6px;margin-right:7px}
+.url{color:var(--fg)}
+.meta{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){
+  header{padding:22px 20px 0}
+  main{grid-template-columns:1fr;gap:28px;padding:20px 4px 24px;align-items:start}
+  .item .t{font-size:24px}
+  [data-screen=menu] .right,[data-screen=projects] .right{display:none}
+  .right{padding:0 16px}
+  footer{padding:12px 20px}
+  .keys{display:none}
+}
+</style>
+</head>
+<body data-screen="menu">
+<header>
+  <div><div class="name">Kleber Barilli</div><div class="role" id="role"></div></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="pt">PT</button><button data-lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="left" id="left"></section>
+  <section class="right" id="right" aria-live="polite"></section>
+</main>
+
+<footer>
+  <div class="keys" id="keys"></div>
+  <div class="meta"><span id="detected"></span><span>URL <span class="url" id="url">/</span></span></div>
+</footer>
+
+<script>
+const T={
+ en:{role:'Software developer',
+  menu:[
+   ['Continue','Where I am now','/now'],
+   ['Campaign','Work experience','/experience'],
+   ['Projects','Company and open source work','/projects'],
+   ['Loadout','Skills and tools','/skills'],
+   ['Profile','About me','/about'],
+   ['Recruit','Contact and résumé','/contact'],
+   ['Options','Language and settings','']],
+  prev:[
+   ['Right now','<p>Software developer at Company A since 2024, working on payment APIs.</p><p>Open to new opportunities, remote or hybrid.</p>'],
+   ['Experience','<dl><dt>2024 – today</dt><dd>Company A</dd><dt>2021 – 2024</dt><dd>Company B</dd><dt>2019 – 2021</dt><dd>Company C</dd></dl>'],
+   ['Projects','<p>Six projects: three built at companies and three open source. Each one has its own page.</p>'],
+   ['Skills and tools','<dl><dt>Every day</dt><dd>TypeScript, Node.js</dd><dt>Also</dt><dd>Go, Python</dd><dt>Data</dt><dd>PostgreSQL, Redis, Kafka</dd><dt>Infra</dt><dd>Docker, AWS, Cloudflare</dd></dl>'],
+   ['About me','<p>Back-end developer who cares about fast systems and clear interfaces. Placeholder bio — two or three sentences in your own words go here.</p>'],
+   ['Contact','<dl><dt>Email</dt><dd>you@example.com</dd><dt>LinkedIn</dt><dd>/in/your-profile</dd><dt>GitHub</dt><dd>@your-user</dd><dt>Résumé</dt><dd>PDF, one page</dd></dl>'],
+   ['Options','<p>The language follows your browser. You can switch between Portuguese and English at the top right.</p>']],
+  groups:['At companies','Open source'],
+  dl:{org:'Company',role:'Role',stack:'Stack',year:'Year'},
+  sec:['The problem','What I did','Result'],
+  actions:['View code','Live demo','Next project','Back to projects'],
+  keys:{nav:'Navigate',sel:'Select',back:'Back'},
+  shot:'Screenshot',
+  detected:l=>'Browser language: '+l},
+ pt:{role:'Desenvolvedor de software',
+  menu:[
+   ['Continuar','Onde estou agora','/now'],
+   ['Campanha','Experiência profissional','/experience'],
+   ['Projetos','Trabalhos em empresas e open source','/projects'],
+   ['Arsenal','Habilidades e ferramentas','/skills'],
+   ['Perfil','Sobre mim','/about'],
+   ['Recrutar','Contato e currículo','/contact'],
+   ['Opções','Idioma e ajustes','']],
+  prev:[
+   ['Agora','<p>Desenvolvedor de software na Empresa A desde 2024, trabalhando com APIs de pagamento.</p><p>Aberto a novas oportunidades, remoto ou híbrido.</p>'],
+   ['Experiência','<dl><dt>2024 – hoje</dt><dd>Empresa A</dd><dt>2021 – 2024</dt><dd>Empresa B</dd><dt>2019 – 2021</dt><dd>Empresa C</dd></dl>'],
+   ['Projetos','<p>Seis projetos: três feitos em empresas e três open source. Cada um tem sua própria página.</p>'],
+   ['Habilidades e ferramentas','<dl><dt>Todo dia</dt><dd>TypeScript, Node.js</dd><dt>Também</dt><dd>Go, Python</dd><dt>Dados</dt><dd>PostgreSQL, Redis, Kafka</dd><dt>Infra</dt><dd>Docker, AWS, Cloudflare</dd></dl>'],
+   ['Sobre mim','<p>Desenvolvedor back-end que gosta de sistemas rápidos e interfaces claras. Bio provisória — aqui entram duas ou três frases com as suas palavras.</p>'],
+   ['Contato','<dl><dt>E-mail</dt><dd>voce@exemplo.com</dd><dt>LinkedIn</dt><dd>/in/seu-perfil</dd><dt>GitHub</dt><dd>@seu-usuario</dd><dt>Currículo</dt><dd>PDF, uma página</dd></dl>'],
+   ['Opções','<p>O idioma segue o seu navegador. Dá para trocar entre português e inglês no canto superior direito.</p>']],
+  groups:['Em empresas','Open source'],
+  dl:{org:'Empresa',role:'Papel',stack:'Stack',year:'Ano'},
+  sec:['O problema','O que eu fiz','Resultado'],
+  actions:['Ver código','Ver demo','Próximo projeto','Voltar aos projetos'],
+  keys:{nav:'Navegar',sel:'Selecionar',back:'Voltar'},
+  shot:'Screenshot',
+  detected:l=>'Idioma do navegador: '+l}
+};
+const P=[
+ {s:'fast-checkout',n:'Fast Checkout',g:0,y:2025,org:'Company A',stack:'TypeScript, Node.js, PostgreSQL, Kafka',
+  en:{l:'Rewrite of the payment flow to reduce checkout drop-off.',r:'Tech lead of the payments squad',p:'Customers were abandoning the checkout on slow mobile connections.',d:'Split the flow into smaller steps, moved validation to the server and added retries to the payment provider calls.',x:'Checkout drop-off fell 32% in three months.'},
+  pt:{l:'Reescrita do fluxo de pagamento para reduzir o abandono no checkout.',r:'Tech lead do squad de pagamentos',p:'Clientes abandonavam o checkout em conexões móveis lentas.',d:'Dividi o fluxo em etapas menores, levei a validação para o servidor e adicionei novas tentativas nas chamadas ao provedor de pagamento.',x:'O abandono no checkout caiu 32% em três meses.'}},
+ {s:'operations-dashboard',n:'Operations Dashboard',g:0,y:2023,org:'Company B',stack:'React, WebSocket, Go',
+  en:{l:'Real-time dashboard for the operations team to follow orders.',r:'Front-end and event integration',p:'Operations learned about stuck orders from customer complaints.',d:'Built a live view of every order backed by back-end events.',x:'Incident response time dropped by 40%.'},
+  pt:{l:'Painel em tempo real para o time de operações acompanhar pedidos.',r:'Front-end e integração de eventos',p:'Operações descobria pedidos travados pelas reclamações de clientes.',d:'Construí uma visão ao vivo de cada pedido alimentada por eventos do back-end.',x:'O tempo de resposta a incidentes caiu 40%.'}},
+ {s:'api-gateway',n:'API Gateway',g:0,y:2022,org:'Company B',stack:'Go, Redis, Kubernetes',
+  en:{l:'Single authentication and rate-limit layer for 30 services.',r:'Solution design and migration',p:'Each service implemented its own authentication, with different bugs.',d:'Designed a shared gateway and migrated the services one at a time.',x:'30 services migrated with no incidents.'},
+  pt:{l:'Camada única de autenticação e limite de uso para 30 serviços.',r:'Desenho da solução e migração',p:'Cada serviço implementava sua própria autenticação, com bugs diferentes.',d:'Desenhei um gateway compartilhado e migrei os serviços um por vez.',x:'30 serviços migrados sem nenhum incidente.'}},
+ {s:'deploy-kit',n:'deploy-kit',g:1,y:2024,org:'GitHub',stack:'TypeScript, Cloudflare Workers',
+  en:{l:'CLI that ships apps to Cloudflare with one command.',r:'Author and maintainer',p:'Deploying small apps took a dozen manual steps.',d:'Wrapped the steps in a CLI with sensible defaults.',x:'Used by other developers; contributions from the community.'},
+  pt:{l:'CLI que publica apps na Cloudflare com um único comando.',r:'Autor e mantenedor',p:'Publicar apps pequenos exigia uma dúzia de passos manuais.',d:'Juntei os passos numa CLI com padrões sensatos.',x:'Usada por outros desenvolvedores, com contribuições da comunidade.'}},
+ {s:'lint-rules-br',n:'lint-rules-br',g:1,y:2023,org:'GitHub',stack:'ESLint, TypeScript',
+  en:{l:'Lint rules for projects written in Portuguese.',r:'Author',p:'Generic rules flagged valid Portuguese identifiers.',d:'Wrote a rule set that understands accents and common naming.',x:'Adopted by a few teams.'},
+  pt:{l:'Regras de lint para projetos escritos em português.',r:'Autor',p:'Regras genéricas marcavam como erro identificadores válidos em português.',d:'Escrevi um conjunto de regras que entende acentos e nomes comuns.',x:'Adotado por alguns times.'}},
+ {s:'match-bot',n:'Match Bot',g:1,y:2021,org:'GitHub',stack:'Python, PostgreSQL',
+  en:{l:'Bot that organizes matches and stats for gaming communities.',r:'Personal project',p:'Communities tracked matches in spreadsheets.',d:'Built a chat bot that schedules matches and keeps the stats.',x:'Ran for two years in several communities.'},
+  pt:{l:'Bot que organiza partidas e estatísticas para comunidades de jogos.',r:'Projeto pessoal',p:'Comunidades controlavam partidas em planilhas.',d:'Criei um bot de chat que agenda partidas e guarda as estatísticas.',x:'Funcionou por dois anos em várias comunidades.'}}
+];
+
+const $=s=>document.querySelector(s);
+const navLang=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
+let lang=navLang.toLowerCase().startsWith('pt')?'pt':'en';
+let screen='menu',mi=0,pi=0,ai=0;
+
+function t(){return T[lang]}
+function itemsCount(){return screen==='menu'?7:screen==='projects'?P.length:4}
+function idx(){return screen==='menu'?mi:screen==='projects'?pi:ai}
+function setIdx(i){i=Math.max(0,Math.min(itemsCount()-1,i));if(screen==='menu')mi=i;else if(screen==='projects')pi=i;else ai=i;paint()}
+
+function render(){
+ document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+ document.body.dataset.screen=screen;
+ $('#role').textContent=t().role;
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ $('#detected').textContent=t().detected(navLang);
+ const k=t().keys;
+ $('#keys').innerHTML=`<span><kbd>↑↓</kbd>${k.nav}</span><span><kbd>Enter</kbd>${k.sel}</span>`+(screen==='menu'?'':`<span><kbd>Esc</kbd>${k.back}</span>`);
+ let L='';
+ if(screen==='menu'){
+  L=`<ul class="list">${t().menu.map((m,i)=>`<li><button class="item" data-i="${i}"><span><span class="t">${m[0]}</span><span class="c">${m[1]}</span></span></button></li>`).join('')}</ul>`;
+ }else if(screen==='projects'){
+  L=`<h1>${t().menu[2][0]}</h1><ul class="list small">`;
+  t().groups.forEach((g,gi)=>{L+=`<li class="group">${g}</li>`+P.map((p,i)=>p.g!==gi?'':`<li><button class="item" data-i="${i}"><span class="t">${p.n}</span><span class="y">${p.y}</span></button></li>`).join('')});
+  L+='</ul>';
+ }else{
+  const p=P[pi];
+  L=`<h1>${p.n}</h1><ul class="list small">${t().actions.map((a,i)=>`<li><button class="item" data-i="${i}"><span class="t">${a}</span></button></li>`).join('')}</ul>`;
+ }
+ $('#left').innerHTML=L;
+ paint();
+}
+
+function paint(){
+ document.querySelectorAll('#left .item').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===idx()));
+ let R='',url='/';
+ if(screen==='menu'){
+  const pv=t().prev[mi];R=`<h2>${pv[0]}</h2>${pv[1]}`;url=t().menu[mi][2]||'—';
+ }else if(screen==='projects'){
+  const p=P[pi],c=p[lang],d=t().dl;
+  R=`<div class="shot">${t().shot}</div><h2>${p.n}</h2><p>${c.l}</p><dl><dt>${d.org}</dt><dd>${p.org}</dd><dt>${d.role}</dt><dd>${c.r}</dd><dt>${d.stack}</dt><dd>${p.stack}</dd></dl>`;
+  url='/projects/'+p.s;
+ }else{
+  const p=P[pi],c=p[lang],s=t().sec,d=t().dl;
+  R=`<h3>${s[0]}</h3><p>${c.p}</p><h3>${s[1]}</h3><p>${c.d}</p><h3>${s[2]}</h3><p>${c.x}</p><dl><dt>${d.role}</dt><dd>${c.r}</dd><dt>${d.stack}</dt><dd>${p.stack}</dd><dt>${d.year}</dt><dd>${p.y}</dd></dl>`;
+  url=['github.com/your-user/'+p.s,p.s+'.example.com','/projects/'+P[(pi+1)%P.length].s,'/projects'][ai];
+ }
+ $('#right').innerHTML=R;$('#url').textContent=url;
+}
+
+function select(){
+ if(screen==='menu'){if(mi===2){screen='projects';render()}return}
+ if(screen==='projects'){screen='project';ai=0;render();return}
+ if(ai===2){pi=(pi+1)%P.length;render()}else if(ai===3){back()}
+}
+function back(){if(screen==='project'){screen='projects';render()}else if(screen==='projects'){screen='menu';render()}}
+
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowdown'||k==='s'){setIdx(idx()+1);e.preventDefault()}
+ else if(k==='arrowup'||k==='w'){setIdx(idx()-1);e.preventDefault()}
+ else if(k==='enter'||k===' '){select();e.preventDefault()}
+ else if(k==='escape'||k==='backspace'){back();e.preventDefault()}});
+document.addEventListener('mousemove',e=>{const b=e.target.closest('#left .item');if(b&&+b.dataset.i!==idx())setIdx(+b.dataset.i)});
+document.addEventListener('click',e=>{const b=e.target.closest('#left .item');if(b){setIdx(+b.dataset.i);select();return}const l=e.target.closest('.lang button');if(l){lang=l.dataset.lang;render()}});
+render();
+</script>
+</body>
+</html>

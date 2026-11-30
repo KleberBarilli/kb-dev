@@ -1,0 +1,122 @@
+---
+import { Picture } from 'astro:assets';
+import datacenter from '../assets/backgrounds/datacenter.png';
+---
+
+<!--
+  Home scene: the pre-rendered data center aisle (design/background/datacenter.py),
+  with a slow camera drift and fog drifting over it. Purely decorative.
+  All motion stops under prefers-reduced-motion (R-11, R-12).
+-->
+<div class="scene" aria-hidden="true">
+  <Picture
+    src={datacenter}
+    alt=""
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={[640, 960, 1280, 1600, 1920]}
+    sizes="(max-aspect-ratio: 16/9) 189vh, 106vw"
+    quality="high"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div class="fog"><i></i><i></i></div>
+  <div class="shade"></div>
+</div>
+
+<style>
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* 106% plus a -3% inset leaves room for the drift without showing the edges. */
+  .scene :global(img) {
+    position: absolute;
+    inset: -3%;
+    width: 106%;
+    height: 106%;
+    object-fit: cover;
+    object-position: 62% 50%;
+    animation: drift 48s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from {
+      transform: scale(1) translate(0, 0);
+    }
+    to {
+      transform: scale(1.035) translate(-1.2%, -0.6%);
+    }
+  }
+
+  .fog {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.55;
+  }
+
+  .fog i {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--haze) 85%, transparent), transparent);
+  }
+
+  .fog i:nth-child(1) {
+    width: 60vw;
+    height: 34vh;
+    left: 45%;
+    top: 52%;
+    animation: fog-a 38s ease-in-out infinite alternate;
+  }
+
+  .fog i:nth-child(2) {
+    width: 46vw;
+    height: 26vh;
+    left: 58%;
+    top: 30%;
+    animation: fog-b 52s ease-in-out infinite alternate;
+  }
+
+  @keyframes fog-a {
+    to {
+      transform: translate(-14vw, -3vh);
+    }
+  }
+
+  @keyframes fog-b {
+    to {
+      transform: translate(10vw, 4vh);
+    }
+  }
+
+  /* Keeps the menu side readable: darker on the left, or at the bottom on phones. */
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 55%);
+  }
+
+  @media (max-width: 760px) {
+    .scene :global(img) {
+      object-position: 66% 50%;
+    }
+
+    .shade {
+      background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, transparent 70%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene :global(img),
+    .fog i {
+      animation: none;
+    }
+  }
+</style>

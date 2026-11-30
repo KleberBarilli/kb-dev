@@ -1,0 +1,74 @@
+---
+/**
+ * Quick language switch in the top right corner of every screen, chosen by the user.
+ * Real links to this same page in each language, so it works without JavaScript.
+ * Clicking saves the choice through the `a[data-lang]` listener in BaseLayout (R-08).
+ * This two-option toggle is the one horizontal control allowed by R-01: it is not navigation.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { htmlLang, languages, pathWithoutLocale, toLang, useTranslations, type Lang } from '../i18n/ui';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const path = pathWithoutLocale(Astro.url.pathname);
+const codes = Object.keys(languages) as Lang[];
+---
+
+<nav class="language" aria-label={t('settings.language')}>
+  {
+    codes.map((code, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true">/</span>}
+        <a
+          href={getRelativeLocaleUrl(code, path)}
+          data-lang={code}
+          hreflang={htmlLang[code]}
+          lang={htmlLang[code]}
+          aria-label={languages[code]}
+          aria-current={code === lang ? 'true' : undefined}
+        >
+          {code.toUpperCase()}
+        </a>
+      </>
+    ))
+  }
+</nav>
+
+<style>
+  .language {
+    position: absolute;
+    top: max(12px, 2.4vh);
+    right: max(12px, 2.6vw);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-menu);
+    font-weight: 600;
+    font-size: clamp(15px, 1.2vw, 18px);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  /* Small text, but a 44 px hit area for touch. */
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+
+  a[aria-current] {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+</style>

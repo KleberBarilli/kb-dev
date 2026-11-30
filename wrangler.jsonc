@@ -1,0 +1,10 @@
+{
+  // Static site on Cloudflare Workers (static assets only, no Worker script).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kb-dev",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

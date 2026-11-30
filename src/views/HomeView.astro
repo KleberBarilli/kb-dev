@@ -1,0 +1,21 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sections } from '../navigation';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const items = sections.map((section) => ({
+  href: getRelativeLocaleUrl(lang, section.path),
+  label: t(`menu.${section.key}`),
+}));
+---
+
+<BaseLayout title={t('site.title')} description={t('site.description')}>
+  <MenuScreen title={t('site.title')}>
+    <MenuList label={t('menu.label')} items={items} />
+  </MenuScreen>
+</BaseLayout>

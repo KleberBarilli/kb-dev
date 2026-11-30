@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language switcher options — kb-dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700&family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b11;--haze:#1e3247;--text:#eaf0f5;--text-muted:#8796a6;--accent:#f0731e;--sel-bg:#eaf0f5;--sel-text:#070b11;
+  --font-display:'Saira Condensed',sans-serif;--font-menu:'Saira Semi Condensed',sans-serif;--font-body:'Saira',sans-serif;
+  --page:#161616;--ink:#e8e8e8;--ink2:#a3a3a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,sans-serif;padding:48px 32px 96px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto}
+.doc{max-width:70ch;margin-bottom:56px}
+.doc h1{font-size:28px;font-weight:600;margin-bottom:12px}
+.doc p{color:var(--ink2);font-size:16px;line-height:1.6}
+.doc p+p{margin-top:10px}
+.opt{margin-bottom:80px}
+.opt h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.opt .why{color:var(--ink2);font-size:15px;line-height:1.6;max-width:80ch;margin-bottom:18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.frame{position:relative;overflow:hidden;border-radius:6px;background:var(--bg);color:var(--text);font-family:var(--font-body);container-type:inline-size}
+.frame.desktop{aspect-ratio:16/9}
+.frame.phone{aspect-ratio:9/19.5;border-radius:22px;outline:6px solid #2a2a2a}
+.frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.phone>img{object-position:66% 50%}
+.frame .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,17,.7) 0%,transparent 55%)}
+.phone .shade{background:linear-gradient(0deg,rgba(7,11,17,.85) 0%,transparent 70%)}
+.screen{position:relative;height:100%;display:grid;grid-template-rows:1fr auto}
+.main{display:flex;flex-direction:column;justify-content:center;padding:0 0 4cqw 14cqw}
+.phone .main{justify-content:flex-end;padding:0 7cqw 8cqw}
+.title{font-family:var(--font-display);font-weight:700;font-size:5.6cqw;line-height:.95;text-transform:uppercase;margin:0 0 1.4cqw .3cqw}
+.phone .title{font-size:11cqw;margin-bottom:4cqw}
+.menu{list-style:none;width:32cqw}
+.phone .menu{width:100%}
+.menu li{padding:.35cqw .9cqw;font-family:var(--font-menu);font-weight:600;font-size:2.3cqw;line-height:1.2;text-transform:uppercase;letter-spacing:.02em}
+.phone .menu li{font-size:6.4cqw;padding:1cqw 2.4cqw}
+.menu li.sel{background:var(--sel-bg);color:var(--sel-text)}
+.hints{display:flex;justify-content:space-between;align-items:center;gap:2cqw;padding:1.3cqw 3cqw;font-size:1.15cqw;color:var(--text-muted)}
+.phone .hints{padding:3cqw 7cqw 6cqw;font-size:4cqw;min-height:12cqw}
+.hints .keys{display:flex;gap:2cqw}
+.phone .hints .keys{display:none}
+kbd{font:inherit;font-weight:500;color:var(--text);border:1px solid var(--accent);border-radius:3px;padding:0 .5em;margin-right:.6em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* A. Corner toggle */
+.sw-corner{position:absolute;top:2.2cqw;right:3cqw;display:flex;align-items:center;gap:.6cqw;font-family:var(--font-menu);font-weight:600;font-size:1.35cqw;letter-spacing:.06em;color:var(--text-muted)}
+.phone .sw-corner{top:6cqw;right:6cqw;font-size:4.6cqw;gap:2cqw}
+.sw-corner button{padding:.2em .25em;color:var(--text-muted)}
+.sw-corner button[aria-pressed=true]{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.35em;text-decoration-thickness:2px}
+.sw-corner button:hover{color:var(--text)}
+
+/* B. Key prompt in the footer */
+.sw-key{display:flex;align-items:center;color:var(--text-muted)}
+.sw-key:hover{color:var(--text)}
+.phone .sw-key{margin-left:auto;border:1px solid var(--accent);border-radius:3px;padding:1cqw 3.2cqw;color:var(--text);font-family:var(--font-menu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.phone .sw-key kbd{display:none}
+
+/* C. Globe menu */
+.sw-globe{position:absolute;top:2.2cqw;right:3cqw;font-family:var(--font-menu);font-weight:600;font-size:1.35cqw;letter-spacing:.06em}
+.phone .sw-globe{top:6cqw;right:6cqw;font-size:4.6cqw}
+.sw-globe>button{display:flex;align-items:center;gap:.5em;padding:.3em .5em;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 22%,transparent);border-radius:3px}
+.sw-globe>button:hover{border-color:var(--accent)}
+.sw-globe svg{width:1.15em;height:1.15em}
+.sw-globe ul{list-style:none;position:absolute;right:0;top:calc(100% + .4em);min-width:9em;background:rgba(7,11,17,.92);border:1px solid color-mix(in srgb,var(--text) 18%,transparent);padding:.3em;display:none}
+.sw-globe.open ul{display:block}
+.sw-globe li button{display:block;width:100%;text-align:left;padding:.3em .6em;text-transform:uppercase;color:var(--text)}
+.sw-globe li button[aria-current=true],.sw-globe li button:hover{background:var(--sel-bg);color:var(--sel-text)}
+
+.notes{margin-top:14px;font-size:14px;color:var(--ink2);line-height:1.6;max-width:90ch}
+@media (max-width:900px){.pair{grid-template-columns:1fr}.frame.phone{max-width:260px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="doc">
+    <h1>Language switcher options</h1>
+    <p>A quick way to switch between English and Portuguese, always on screen, without flags: a flag stands for a country, not a language. Settings keeps the full switch. Each option is shown on desktop and on a phone.</p>
+    <p>Click the switcher in any frame to try it. On the real site, switching also saves the choice, so the browser-based redirect stops guessing (R-08).</p>
+  </div>
+  <div id="options"></div>
+</div>
+
+<template id="frame">
+  <img src="../../src/assets/backgrounds/datacenter.png" alt="">
+  <div class="shade"></div>
+  <div class="screen">
+    <div class="main"><div class="title">Kleber Barilli</div><ul class="menu"></ul></div>
+    <div class="hints"><span class="keys"></span></div>
+  </div>
+</template>
+
+<script>
+const T={
+ en:{menu:['Experience','Side projects','About','Contact','Settings'],nav:'Navigate',sel:'Select',other:'Português',lang:'Language'},
+ pt:{menu:['Experiência','Projetos pessoais','Sobre','Contato','Configurações'],nav:'Navegar',sel:'Selecionar',other:'English',lang:'Idioma'}
+};
+const GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>';
+const OPTIONS=[
+ {kind:'corner',name:'A. Corner toggle',why:'"EN / PT" in the top right corner, the current language underlined in orange. It is where people look for a language switch on any website, so a recruiter finds it without thinking. It never competes with the menu.'},
+ {kind:'key',name:'B. Key prompt in the footer',why:'A game-style prompt next to the other key hints: press L, or click it. It names the other language in that language ("Português" / "English"), so anyone finds theirs. On phones it becomes a small button in the same place, because touch screens hide the key hints.'},
+ {kind:'globe',name:'C. Globe menu',why:'A globe icon with the current code in the corner, opening a short vertical list. The most recognizable symbol for "language" and the only one that scales to a third language, but it takes two clicks instead of one.'}
+];
+
+function switcher(kind,lang){
+ const t=T[lang];
+ if(kind==='corner') return `<div class="sw-corner" role="group" aria-label="${t.lang}"><button data-to="en" aria-pressed="${lang==='en'}">EN</button><span aria-hidden="true">/</span><button data-to="pt" aria-pressed="${lang==='pt'}">PT</button></div>`;
+ if(kind==='key') return `<button class="sw-key" data-to="${lang==='en'?'pt':'en'}" lang="${lang==='en'?'pt-BR':'en'}"><kbd>L</kbd>${t.other}</button>`;
+ return `<div class="sw-globe"><button data-open aria-expanded="false" aria-label="${t.lang}">${GLOBE}${lang.toUpperCase()}</button><ul><li><button data-to="en" aria-current="${lang==='en'}">English</button></li><li><button data-to="pt" aria-current="${lang==='pt'}">Português</button></li></ul></div>`;
+}
+
+function render(frame,kind,lang){
+ const t=T[lang];
+ frame.querySelector('.menu').innerHTML=t.menu.map((m,i)=>`<li class="${i?'':'sel'}">${m}</li>`).join('');
+ frame.querySelector('.keys').innerHTML=`<span><kbd>↑↓</kbd>${t.nav}</span><span><kbd>Enter</kbd>${t.sel}</span>`;
+ frame.querySelectorAll('.sw-corner,.sw-key,.sw-globe').forEach(el=>el.remove());
+ const html=switcher(kind,lang);
+ if(kind==='key') frame.querySelector('.hints').insertAdjacentHTML('beforeend',html);
+ else frame.querySelector('.screen').insertAdjacentHTML('beforeend',html);
+}
+
+const tpl=document.getElementById('frame');
+document.getElementById('options').innerHTML=OPTIONS.map(o=>`<section class="opt" data-kind="${o.kind}"><h2>${o.name}</h2><p class="why">${o.why}</p><div class="pair"><div class="frame desktop"></div><div class="frame phone"></div></div></section>`).join('');
+document.querySelectorAll('.opt').forEach(sec=>{
+ const kind=sec.dataset.kind;
+ const frames=[...sec.querySelectorAll('.frame')];
+ frames.forEach(f=>f.appendChild(tpl.content.cloneNode(true)));
+ const setLang=lang=>frames.forEach(f=>render(f,kind,lang));
+ setLang('en');
+ sec.addEventListener('click',e=>{
+  const open=e.target.closest('[data-open]');
+  if(open){const g=open.parentElement;g.classList.toggle('open');open.setAttribute('aria-expanded',g.classList.contains('open'));return}
+  const to=e.target.closest('[data-to]');
+  if(to) setLang(to.dataset.to);
+ });
+});
+document.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='l'||e.ctrlKey||e.metaKey||e.altKey) return;
+ const sec=document.querySelector('.opt[data-kind="key"]');
+ sec.querySelector('.desktop .sw-key')?.click();
+});
+</script>
+</body>
+</html>

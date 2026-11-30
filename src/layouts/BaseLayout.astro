@@ -1,0 +1,76 @@
+---
+import { Font } from 'astro:assets';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { htmlLang, languages, pathWithoutLocale, toLang, type Lang } from '../i18n/ui';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const path = pathWithoutLocale(Astro.url.pathname);
+const hasSite = Astro.site !== undefined;
+const locales = Object.keys(languages) as Lang[];
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#070b11" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <!-- Preload only what the first screen shows: the name (700), the menu (600) and body text (400). -->
+    <Font cssVariable="--font-saira-condensed" preload />
+    <Font cssVariable="--font-saira-semi-condensed" preload={[{ weight: '600' }]} />
+    <Font cssVariable="--font-saira" preload={[{ weight: '400' }]} />
+    {
+      hasSite && (
+        <>
+          <link rel="canonical" href={getAbsoluteLocaleUrl(lang, path)} />
+          {locales.map((l) => (
+            <link rel="alternate" hreflang={htmlLang[l]} href={getAbsoluteLocaleUrl(l, path)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en', path)} />
+        </>
+      )
+    }
+    <script is:inline>
+      // Language rule R-08 (AGENTS.md). Runs before paint to avoid a flash of the wrong language.
+      // A saved choice always wins. Without one, a Portuguese browser on an English page goes to /pt/.
+      // /pt/ pages never redirect to English on their own: crawlers browse as en-US and must see them.
+      (() => {
+        try {
+          const page = document.documentElement.lang.startsWith('pt') ? 'pt' : 'en';
+          const saved = localStorage.getItem('lang');
+          const browserLang = (navigator.languages?.[0] || navigator.language || '').toLowerCase();
+          const browser = browserLang.startsWith('pt') ? 'pt' : 'en';
+          const target = saved === 'pt' || saved === 'en' ? saved : page === 'en' ? browser : page;
+          if (target === page) return;
+          const { pathname, search, hash } = location;
+          const rest = page === 'pt' ? pathname.replace(/^\/pt(?=\/|$)/, '') || '/' : pathname;
+          location.replace((target === 'pt' ? '/pt' + rest : rest) + search + hash);
+        } catch {}
+      })();
+
+      // Any link marked data-lang (the corner switch, Settings) saves the choice when followed.
+      document.addEventListener('click', (event) => {
+        const link = event.target instanceof Element ? event.target.closest('a[data-lang]') : null;
+        if (!link) return;
+        try {
+          localStorage.setItem('lang', link.getAttribute('data-lang'));
+        } catch {}
+      });
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

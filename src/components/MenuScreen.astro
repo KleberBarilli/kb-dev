@@ -1,0 +1,62 @@
+---
+/**
+ * The frame every screen shares: the data center scene, a big uppercase title,
+ * the screen's content (usually a MenuList) and the key hints at the bottom.
+ */
+import KeyHints from './KeyHints.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import SceneBackground from './SceneBackground.astro';
+
+interface Props {
+  title: string;
+  /** The screen has a "Back to menu" item, so Esc works. */
+  back?: boolean;
+}
+
+const { title, back = false } = Astro.props;
+---
+
+<SceneBackground />
+<div class="screen">
+  <LanguageSwitch />
+  <main>
+    <h1>{title}</h1>
+    <slot />
+  </main>
+  <KeyHints back={back} />
+</div>
+
+<style>
+  .screen {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6vh 4vw 6vh 14vw;
+  }
+
+  h1 {
+    margin: 0 0 18px 0.2em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(40px, 6vw, 84px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  /* Phones: the menu sits low, near the thumb; the scene stays above it. */
+  @media (max-width: 760px) {
+    main {
+      justify-content: flex-end;
+      padding: 6vh 6vw 4vh;
+    }
+  }
+</style>

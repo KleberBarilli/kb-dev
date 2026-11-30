@@ -1,0 +1,58 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import Panel from '../components/Panel.astro';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getCompanies, getCompanyProjects, type Company } from '../lib/content';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const title = t('menu.experience');
+const companies = await getCompanies();
+const projects = await Promise.all(companies.map((company) => getCompanyProjects(company.id)));
+const period = (company: Company) => formatPeriod(company.data.start, company.data.end, t('time.now'));
+
+const items = [
+  ...companies.map((company) => ({
+    href: getRelativeLocaleUrl(lang, `experience/${company.id}`),
+    label: company.data.name,
+    meta: period(company),
+  })),
+  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
+];
+---
+
+<BaseLayout title={`${title} — ${t('site.title')}`} description={t('experience.description')}>
+  <MenuScreen title={title} back>
+    <MenuList label={title} items={items} size="medium" />
+    <Panel slot="panel">
+      {
+        companies.map((company, i) => (
+          <div data-preview={i} hidden={i !== 0}>
+            <h2>{company.data.name}</h2>
+            <p class="muted">
+              {company.data.role[lang]}, {period(company)}. {t(`workMode.${company.data.workMode}`)}.
+            </p>
+            <p>{company.data.summary[lang]}</p>
+            {projects[i] && projects[i].length > 0 && (
+              <>
+                <h3>{t('experience.projects')}</h3>
+                <ul>
+                  {projects[i].map((project) => (
+                    <li>{project.data.name}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p class="hint">
+              <kbd>Enter</kbd>
+              {t('hint.open')}
+            </p>
+          </div>
+        ))
+      }
+    </Panel>
+  </MenuScreen>
+</BaseLayout>

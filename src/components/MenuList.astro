@@ -3,11 +3,20 @@
  * A vertical game-style menu (R-01, R-02). Every item is a real link, so it works without JavaScript.
  * The selected item is a light bar (--selection-bg). The script adds the game controls:
  * ↑↓ or W/S move the selection, Enter opens it, Esc follows the item marked `back`.
+ * When the page has preview panels ([data-preview="<index>"]), the selection also picks which one shows.
  */
+import Badge from './Badge.astro';
+
 interface Item {
   href: string;
   label: string;
-  /** Esc activates this item. */
+  /** Short text on the right of the line, such as a year or a period. */
+  meta?: string;
+  /** Small outlined tag after the label, such as "Open source". */
+  badge?: string;
+  /** Opens in a new tab (code, live demo, social profiles). */
+  external?: boolean;
+  /** Esc activates this item. It sits a little apart from the others. */
   back?: boolean;
   /** Marks the item for the page you are on. */
   current?: boolean;
@@ -20,7 +29,7 @@ interface Item {
 interface Props {
   items: Item[];
   label: string;
-  size?: 'large' | 'small';
+  size?: 'large' | 'medium' | 'small';
 }
 
 const { items, label, size = 'large' } = Astro.props;
@@ -31,15 +40,21 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
   <ul class:list={['menu', size]} data-menu>
     {
       items.map((item, i) => (
-        <li>
+        <li class:list={{ back: item.back }}>
           <a
             href={item.href}
             data-selected={i === selectedIndex ? '' : undefined}
             data-back={item.back ? '' : undefined}
             data-lang={item.lang}
             aria-current={item.current ? 'page' : undefined}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
           >
-            {item.label}
+            <span>
+              {item.label}
+              {item.badge && <Badge>{item.badge}</Badge>}
+            </span>
+            {item.meta && <span class="meta">{item.meta}</span>}
           </a>
         </li>
       ))
@@ -56,7 +71,10 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
   }
 
   .menu a {
-    display: block;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
     padding: 0.2em 0.45em;
     font-family: var(--font-menu);
     font-weight: 600;
@@ -71,13 +89,33 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
     font-size: clamp(22px, 2.6vw, 34px);
   }
 
+  .medium a {
+    font-size: clamp(19px, 1.9vw, 26px);
+  }
+
   .small a {
     font-size: clamp(18px, 1.8vw, 24px);
+  }
+
+  .meta {
+    font-size: 0.7em;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .back {
+    margin-top: 0.8em;
   }
 
   .menu a[data-selected] {
     background: var(--selection-bg);
     color: var(--selection-text);
+  }
+
+  .menu a[data-selected] .meta {
+    color: color-mix(in srgb, var(--selection-text) 70%, var(--selection-bg));
   }
 
   /* The selection bar is the focus indicator; other focused items get the accent outline (R-11). */
@@ -96,11 +134,25 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
 
   if (menu) {
     const links = [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+    const previews = [...document.querySelectorAll<HTMLElement>('[data-preview]')];
+    const previewPanel = document.querySelector<HTMLElement>('[data-preview-panel]');
     let index = Math.max(0, links.findIndex((link) => link.hasAttribute('data-selected')));
+
+    const syncPreview = () => {
+      if (!previews.length) return;
+      let shown = false;
+      for (const preview of previews) {
+        const match = preview.dataset.preview === String(index);
+        preview.hidden = !match;
+        shown ||= match;
+      }
+      if (previewPanel) previewPanel.hidden = !shown;
+    };
 
     const select = (next: number, focus = false) => {
       index = (next + links.length) % links.length;
       links.forEach((link, i) => link.toggleAttribute('data-selected', i === index));
+      syncPreview();
       if (focus) links[index]?.focus();
     };
 
@@ -108,6 +160,8 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
       link.addEventListener('pointermove', () => i !== index && select(i));
       link.addEventListener('focus', () => i !== index && select(i));
     });
+
+    syncPreview();
 
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;

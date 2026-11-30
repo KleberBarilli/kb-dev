@@ -1,0 +1,58 @@
+---
+/** One company (/experience/<company>): its projects are the list, the panel previews the selected one. */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import Panel from '../components/Panel.astro';
+import ProjectPreview from '../components/ProjectPreview.astro';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPeriod, getCompanyProjects, type Company } from '../lib/content';
+
+interface Props {
+  company: Company;
+}
+
+const { company } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const c = company.data;
+const projects = await getCompanyProjects(company.id);
+
+const items = [
+  ...projects.map((project) => ({
+    href: getRelativeLocaleUrl(lang, `projects/${project.id}`),
+    label: project.data.name,
+    meta: String(project.data.year),
+  })),
+  { href: getRelativeLocaleUrl(lang, 'experience'), label: t('action.backToExperience'), back: true },
+];
+---
+
+<BaseLayout title={`${c.name} — ${t('site.title')}`} description={c.summary[lang]}>
+  <MenuScreen title={c.name} back>
+    <Fragment slot="subtitle">
+      {c.role[lang]}, {formatPeriod(c.start, c.end, t('time.now'))}. {t(`workMode.${c.workMode}`)}.
+    </Fragment>
+    <p class="summary">{c.summary[lang]}</p>
+    <MenuList label={c.name} items={items} size="medium" />
+    {
+      projects.length > 0 && (
+        <Panel slot="panel">
+          {projects.map((project, i) => (
+            <ProjectPreview project={project} index={i} />
+          ))}
+        </Panel>
+      )
+    }
+  </MenuScreen>
+</BaseLayout>
+
+<style>
+  .summary {
+    margin: -10px 0 8px 0.45em;
+    max-width: 44ch;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+</style>

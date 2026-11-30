@@ -1,0 +1,11 @@
+sample: true
+name: Company B
+role:
+  en: Software engineer
+  pt: Engenheiro de software
+start: 2021
+end: 2024
+workMode: hybrid
+summary:
+  en: Logistics marketplace. I built internal tools and the API layer shared by its services.
+  pt: Marketplace de logística. Construí ferramentas internas e a camada de API compartilhada pelos serviços.

@@ -32,16 +32,6 @@ const t = useTranslations(toLang(Astro.currentLocale));
     color: var(--text-muted);
   }
 
-  kbd {
-    font: inherit;
-    font-weight: 500;
-    color: var(--text);
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    padding: 0 7px;
-    margin-right: 7px;
-  }
-
   /* Touch screens have no keyboard to hint at. */
   @media (hover: none) {
     .hints {

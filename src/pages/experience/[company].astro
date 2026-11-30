@@ -1,0 +1,16 @@
+---
+import { companyPaths, type Company } from '../../lib/content';
+import CompanyView from '../../views/CompanyView.astro';
+
+export async function getStaticPaths() {
+  return companyPaths();
+}
+
+interface Props {
+  company: Company;
+}
+
+const { company } = Astro.props;
+---
+
+<CompanyView company={company} />

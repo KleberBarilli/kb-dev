@@ -10,7 +10,7 @@ The concept is a **single-player game main menu**, inspired by the feel of the B
 
 Audience: recruiters (including non-technical ones), engineering teams, and AI tools that recruiters use to research candidates.
 
-Status: the shell is built. Palette, font, home background and main menu are approved and live; every menu section exists in both languages, but Experience, Side projects, About and Contact still show a placeholder. Real content is next.
+Status: every screen is built and approved (home, Experience, company, Side projects, project, About, Contact, Settings), in both languages. All content is **sample content** (`sample: true`); the real content is next.
 
 ## Language
 
@@ -123,10 +123,35 @@ Plain labels, **uppercase** (like the reference), and **no "Quit" item**. The or
 | Contact / Contato | Email, LinkedIn, GitHub and résumé PDF | `/contact` |
 | Settings / Configurações | Language (sound later) | `/settings` |
 
-- Any project detail page, company or personal, lives at `/projects/<slug>`.
+- Any project detail page, company or personal, lives at `/projects/<slug>`. Each company has its own page at `/experience/<company>`.
 - A side project that is open source shows an **"Open source" badge** and a link to its repository.
-- Every screen uses `MenuScreen` (scene, language toggle, big title, key hints) and `MenuList` (the vertical menu and its keyboard controls). A screen's actions, including "Back to menu", are a `MenuList` too (R-01); the item marked `back` answers to Esc.
-- Experience, Side projects, About and Contact still use the placeholder `SectionView`; replace it with each section's own view when its content arrives.
+- Every screen uses `MenuScreen` (scene, language toggle, big title, key hints) and `MenuList` (the vertical menu and its keyboard controls). A screen's actions, including "Back to …", are a `MenuList` too (R-01); the item marked `back` answers to Esc.
+
+### Inner screens (approved by the user)
+
+The approved mockup is `design/mockups/inner-screens.html`. Title and vertical list on the left; a translucent `Panel` on the right.
+
+| Screen | URL | List | Panel |
+| --- | --- | --- | --- |
+| Experience | `/experience` | Companies, newest first, period on the right | Preview: role, period, work mode, summary, projects |
+| Company | `/experience/<company>` | Its projects, newest first, year on the right | Preview of the selected project (`ProjectPreview`) |
+| Side projects | `/side-projects` | Personal projects with the Open source badge | Preview of the selected project |
+| Project | `/projects/<slug>` | Actions that exist: View code, Live demo, Next project, Back | Content, tall: summary, problem, what I did, result, stack, links |
+| About | `/about` | Download résumé (when the PDF exists), Contact, Back | Content: name, bio, facts |
+| Contact | `/contact` | Email, LinkedIn, GitHub, Résumé (when the PDF exists), Back | Preview: the address, so it can be read or copied |
+
+- Preview panels: every preview is in the HTML; `MenuList` shows the one whose `data-preview` matches the selected index. Previews are hidden on phones; content panels stay, below the list.
+- Never show a dead link: actions and résumé items only appear when their target exists.
+
+## Content
+
+All content lives in files an agent can edit, with English and Portuguese side by side; the schema rejects an entry missing either language.
+
+- `src/content/companies/<company>.yaml`: name, role, start and end year (`end: null` for the current job), work mode, summary. The file name is the URL slug.
+- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, stack, `openSource`, `repo`, `demo`, summary, problem, solution, result. The file name is the URL slug.
+- `src/data/profile.ts`: bio, facts, email, LinkedIn, GitHub and the résumé path (`resume: null` hides every résumé link; the PDF goes in `public/`).
+- Schemas: `src/content.config.ts`. Queries and helpers: `src/lib/content.ts`.
+- **Sample content**: everything there now is a placeholder marked `sample: true`. Replace or delete every sample entry before the first deploy, and never invent facts about the user to fill a gap: ask.
 
 ## Code layout
 
@@ -136,7 +161,8 @@ Plain labels, **uppercase** (like the reference), and **no "Quit" item**. The or
 - `src/layouts/BaseLayout.astro` builds the `<head>`: SEO, hreflang and the language redirect (R-08).
 - `src/styles/global.css` holds the design tokens (palette and font roles) and the few global base styles.
 - `src/navigation.ts` defines the main menu: order, keys and English slugs.
-- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen), `MenuList.astro` (vertical menu plus keyboard script), `LanguageSwitch.astro` (EN / PT corner toggle), `KeyHints.astro` and `SceneBackground.astro`. `src/assets/` holds images that go through Astro's image pipeline.
+- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `KeyHints.astro` and `SceneBackground.astro`.
+- Dynamic routes (`src/pages/experience/[company].astro`, `src/pages/projects/[slug].astro` and their `/pt/` twins) only call `companyPaths()` / `projectPaths()` and render the view. `src/assets/` holds images that go through Astro's image pipeline.
 - `design/` holds throwaway explorations (mockups, palette options). They are not the source of truth.
 
 ## Open decisions

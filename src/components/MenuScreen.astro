@@ -1,7 +1,8 @@
 ---
 /**
- * The frame every screen shares: the data center scene, a big uppercase title,
- * the screen's content (usually a MenuList) and the key hints at the bottom.
+ * The frame every screen shares: the data center scene, the language toggle, a big uppercase title,
+ * the screen's left column (usually a MenuList) and the key hints at the bottom.
+ * Inner screens add a right-hand panel through the "panel" slot (approved layouts, design/mockups/inner-screens.html).
  */
 import KeyHints from './KeyHints.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
@@ -9,19 +10,36 @@ import SceneBackground from './SceneBackground.astro';
 
 interface Props {
   title: string;
-  /** The screen has a "Back to menu" item, so Esc works. */
+  /** The screen has a "Back to …" item, so Esc works. */
   back?: boolean;
 }
 
 const { title, back = false } = Astro.props;
+const hasPanel = Astro.slots.has('panel');
 ---
 
 <SceneBackground />
 <div class="screen">
   <LanguageSwitch />
-  <main>
-    <h1>{title}</h1>
-    <slot />
+  <main class:list={{ 'has-panel': hasPanel }}>
+    <div class="column">
+      <h1>{title}</h1>
+      {
+        Astro.slots.has('subtitle') && (
+          <p class="subtitle">
+            <slot name="subtitle" />
+          </p>
+        )
+      }
+      <slot />
+    </div>
+    {
+      hasPanel && (
+        <div class="panel-area">
+          <slot name="panel" />
+        </div>
+      )
+    }
   </main>
   <KeyHints back={back} />
 </div>
@@ -42,6 +60,20 @@ const { title, back = false } = Astro.props;
     padding: 6vh 4vw 6vh 14vw;
   }
 
+  /* Inner screens: list on the left, panel on the right, like a game submenu. */
+  main.has-panel {
+    display: grid;
+    grid-template-columns: minmax(280px, 30vw) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 4vw;
+    padding: 9vh 5vw 4vh 8vw;
+  }
+
+  .panel-area {
+    min-width: 0;
+    max-width: 860px;
+  }
+
   h1 {
     margin: 0 0 18px 0.2em;
     font-family: var(--font-display);
@@ -52,11 +84,34 @@ const { title, back = false } = Astro.props;
     letter-spacing: 0.01em;
   }
 
-  /* Phones: the menu sits low, near the thumb; the scene stays above it. */
+  .has-panel h1 {
+    margin-bottom: 8px;
+    font-size: clamp(36px, 4.4vw, 64px);
+  }
+
+  .subtitle {
+    margin: 0 0 22px 0.45em;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .has-panel .column > :global(nav) {
+    margin-top: 14px;
+  }
+
+  /* Phones: the menu sits low, near the thumb; inner screens stack the list over their content. */
   @media (max-width: 760px) {
     main {
       justify-content: flex-end;
       padding: 6vh 6vw 4vh;
+    }
+
+    main.has-panel {
+      display: flex;
+      justify-content: flex-start;
+      padding: 76px 6vw 4vh;
+      gap: 28px;
     }
   }
 </style>

@@ -43,6 +43,17 @@ a {
   color: var(--accent);
 }
 
+/* Key prompts, like a game's button hints: footer hints and panel hints. */
+kbd {
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 0 7px;
+  margin-right: 7px;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

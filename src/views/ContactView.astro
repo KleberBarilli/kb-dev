@@ -1,0 +1,74 @@
+---
+/** One line per channel. Enter opens it; the panel shows the address so it can be read or copied. */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import Panel from '../components/Panel.astro';
+import { profile } from '../data/profile';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { displayUrl } from '../lib/content';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const title = t('menu.contact');
+
+interface Channel {
+  key: 'email' | 'linkedin' | 'github' | 'resume';
+  href: string;
+  value: string;
+  external: boolean;
+}
+
+const channels: Channel[] = [
+  { key: 'email', href: `mailto:${profile.email}`, value: profile.email, external: false },
+  { key: 'linkedin', href: profile.linkedin, value: displayUrl(profile.linkedin), external: true },
+  { key: 'github', href: profile.github, value: displayUrl(profile.github), external: true },
+  ...(profile.resume ? [{ key: 'resume' as const, href: profile.resume, value: 'PDF', external: false }] : []),
+];
+
+const items = [
+  ...channels.map((channel) => ({
+    href: channel.href,
+    label: t(`contact.${channel.key}`),
+    external: channel.external,
+  })),
+  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
+];
+---
+
+<BaseLayout title={`${title} — ${t('site.title')}`} description={t('contact.description')}>
+  <MenuScreen title={title} back>
+    <MenuList label={title} items={items} size="medium" />
+    <Panel slot="panel">
+      {
+        channels.map((channel, i) => (
+          <div data-preview={i} hidden={i !== 0}>
+            <h2>{t(`contact.${channel.key}`)}</h2>
+            <p class="value">
+              <a
+                href={channel.href}
+                target={channel.external ? '_blank' : undefined}
+                rel={channel.external ? 'noopener noreferrer' : undefined}
+              >
+                {channel.value}
+              </a>
+            </p>
+            <p class="muted">{t(`contact.${channel.key}Note`)}</p>
+            <p class="hint">
+              <kbd>Enter</kbd>
+              {t('hint.open')}
+            </p>
+          </div>
+        ))
+      }
+    </Panel>
+  </MenuScreen>
+</BaseLayout>
+
+<style>
+  .value {
+    margin: 10px 0 8px;
+    font-size: clamp(18px, 1.6vw, 24px);
+  }
+</style>

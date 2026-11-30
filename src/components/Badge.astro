@@ -1,0 +1,23 @@
+---
+/** Small outlined tag, e.g. "Open source". Takes the color of the text around it. */
+---
+
+<span class="badge"><slot /></span>
+
+<style>
+  .badge {
+    display: inline-block;
+    margin-left: 0.6em;
+    padding: 0.05em 0.45em;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-family: var(--font-menu);
+    font-weight: 500;
+    font-size: 0.62em;
+    letter-spacing: 0.03em;
+    text-transform: none;
+    vertical-align: 0.15em;
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+</style>

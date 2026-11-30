@@ -1,0 +1,40 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import Panel from '../components/Panel.astro';
+import { profile } from '../data/profile';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const title = t('menu.about');
+
+// Résumé and Contact stay one action away (R-04).
+const items = [
+  ...(profile.resume ? [{ href: profile.resume, label: t('action.downloadResume'), meta: 'PDF' }] : []),
+  { href: getRelativeLocaleUrl(lang, 'contact'), label: t('menu.contact') },
+  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
+];
+---
+
+<BaseLayout title={`${title} — ${t('site.title')}`} description={t('about.description')}>
+  <MenuScreen title={title} back>
+    <MenuList label={title} items={items} size="medium" />
+    <Panel slot="panel" variant="content">
+      <h2>{profile.name}</h2>
+      <p>{profile.bio[lang]}</p>
+      <dl>
+        {
+          profile.facts.map((fact) => (
+            <>
+              <dt>{fact.label[lang]}</dt>
+              <dd>{fact.value[lang]}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Panel>
+  </MenuScreen>
+</BaseLayout>

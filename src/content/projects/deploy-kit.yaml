@@ -1,0 +1,18 @@
+sample: true
+name: deploy-kit
+year: 2024
+stack: [TypeScript, Cloudflare Workers]
+openSource: true
+repo: https://github.com/your-user/deploy-kit
+summary:
+  en: CLI that ships apps to Cloudflare with one command.
+  pt: CLI que publica apps na Cloudflare com um único comando.
+problem:
+  en: Shipping a small app to Cloudflare took a dozen manual steps.
+  pt: Publicar um app pequeno na Cloudflare exigia uma dúzia de passos manuais.
+solution:
+  en: Wrapped the steps in a CLI with sensible defaults. It detects the framework, builds and deploys.
+  pt: Juntei os passos numa CLI com padrões sensatos. Ela detecta o framework, faz o build e publica.
+result:
+  en: Sample text. The real result goes here, in a sentence.
+  pt: Texto de exemplo. O resultado real entra aqui, numa frase.

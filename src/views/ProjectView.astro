@@ -1,0 +1,86 @@
+---
+/**
+ * The project "briefing" (/projects/<slug>): actions on the left, content in a tall panel on the right.
+ * Only actions that exist are listed: no "View code" without a public repository.
+ */
+import { getEntry } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Badge from '../components/Badge.astro';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import Panel from '../components/Panel.astro';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { displayUrl, getSiblings, hostOf, type Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const p = project.data;
+const company = p.company ? await getEntry(p.company) : undefined;
+const siblings = await getSiblings(project);
+const next =
+  siblings.length > 1 ? siblings[(siblings.findIndex((s) => s.id === project.id) + 1) % siblings.length] : undefined;
+
+const actions = [
+  ...(p.repo ? [{ href: p.repo, label: t('action.viewCode'), meta: hostOf(p.repo), external: true }] : []),
+  ...(p.demo ? [{ href: p.demo, label: t('action.liveDemo'), meta: hostOf(p.demo), external: true }] : []),
+  ...(next ? [{ href: getRelativeLocaleUrl(lang, `projects/${next.id}`), label: t('action.nextProject') }] : []),
+  company
+    ? {
+        href: getRelativeLocaleUrl(lang, `experience/${company.id}`),
+        label: t('action.backTo', { name: company.data.name }),
+        back: true,
+      }
+    : { href: getRelativeLocaleUrl(lang, 'side-projects'), label: t('action.backToSideProjects'), back: true },
+];
+---
+
+<BaseLayout title={`${p.name} — ${t('site.title')}`} description={p.summary[lang]}>
+  <MenuScreen title={p.name} back>
+    <Fragment slot="subtitle">
+      {company ? company.data.name : t('menu.sideProjects')}, {p.year}
+      {p.openSource && <Badge>{t('badge.openSource')}</Badge>}
+    </Fragment>
+    <MenuList label={t('section.actions')} items={actions} size="medium" />
+    <Panel slot="panel" variant="content" tall>
+      <p>{p.summary[lang]}</p>
+      <h3>{t('project.problem')}</h3>
+      <p>{p.problem[lang]}</p>
+      <h3>{t('project.solution')}</h3>
+      <p>{p.solution[lang]}</p>
+      <h3>{t('project.result')}</h3>
+      <p>{p.result[lang]}</p>
+      <h3>{t('project.stack')}</h3>
+      <p>{p.stack.join(', ')}</p>
+      {
+        p.repo && (
+          <>
+            <h3>{t('project.code')}</h3>
+            <p>
+              <a href={p.repo} target="_blank" rel="noopener noreferrer">
+                {displayUrl(p.repo)}
+              </a>
+            </p>
+          </>
+        )
+      }
+      {
+        p.demo && (
+          <>
+            <h3>{t('project.demo')}</h3>
+            <p>
+              <a href={p.demo} target="_blank" rel="noopener noreferrer">
+                {displayUrl(p.demo)}
+              </a>
+            </p>
+          </>
+        )
+      }
+    </Panel>
+  </MenuScreen>
+</BaseLayout>

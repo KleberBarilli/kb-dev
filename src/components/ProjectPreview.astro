@@ -1,0 +1,52 @@
+---
+/** Preview of a project in a list screen's panel (company page, Side projects). */
+import { toLang, useTranslations } from '../i18n/ui';
+import { hostOf, type Project } from '../lib/content';
+import Badge from './Badge.astro';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const p = project.data;
+---
+
+<div data-preview={index} hidden={index !== 0}>
+  <h2>{p.name}{p.openSource && <Badge>{t('badge.openSource')}</Badge>}</h2>
+  <p>{p.summary[lang]}</p>
+  <dl>
+    <dt>{t('project.stack')}</dt>
+    <dd>{p.stack.join(', ')}</dd>
+    <dt>{t('project.year')}</dt>
+    <dd>{p.year}</dd>
+    {
+      p.repo && (
+        <>
+          <dt>{t('project.code')}</dt>
+          <dd>
+            <a href={p.repo} target="_blank" rel="noopener noreferrer">
+              {hostOf(p.repo)}
+            </a>
+          </dd>
+        </>
+      )
+    }
+    {
+      p.demo && (
+        <>
+          <dt>{t('project.demo')}</dt>
+          <dd>
+            <a href={p.demo} target="_blank" rel="noopener noreferrer">
+              {hostOf(p.demo)}
+            </a>
+          </dd>
+        </>
+      )
+    }
+  </dl>
+  <p class="hint"><kbd>Enter</kbd>{t('hint.open')}</p>
+</div>

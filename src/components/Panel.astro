@@ -1,0 +1,118 @@
+---
+/**
+ * The translucent panel on the right of inner screens.
+ * - "preview": shows the selected list item. Every preview is in the HTML (R-09); MenuList shows the one
+ *   whose data-preview matches the selected index and hides the panel when none matches. Hidden on phones.
+ * - "content": the screen's own content (project page, About). Stays visible on phones, below the list.
+ * `tall` fills the screen height and scrolls inside (long content such as a project page).
+ */
+interface Props {
+  variant?: 'preview' | 'content';
+  tall?: boolean;
+}
+
+const { variant = 'preview', tall = false } = Astro.props;
+---
+
+<section class:list={['panel', variant, { tall }]} data-preview-panel={variant === 'preview' ? '' : undefined}>
+  <slot />
+</section>
+
+<style>
+  .panel {
+    max-height: 72vh;
+    overflow: auto;
+    padding: 28px 32px;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+    backdrop-filter: blur(8px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-muted) transparent;
+  }
+
+  .tall {
+    max-height: calc(100dvh - 9vh - 4vh - 60px);
+  }
+
+  .panel :global(h2) {
+    margin: 0 0 6px;
+    font-family: var(--font-menu);
+    font-weight: 600;
+    font-size: clamp(22px, 2vw, 30px);
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .panel :global(h3) {
+    margin: 24px 0 6px;
+    font-family: var(--font-menu);
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--text-muted);
+  }
+
+  .panel :global(p) {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 64ch;
+  }
+
+  .panel :global(p + p) {
+    margin-top: 12px;
+  }
+
+  .panel :global(.muted) {
+    color: var(--text-muted);
+  }
+
+  .panel :global(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .panel :global(dl) {
+    display: grid;
+    grid-template-columns: minmax(90px, 140px) 1fr;
+    gap: 6px 18px;
+    margin: 18px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .panel :global(dt) {
+    color: var(--text-muted);
+  }
+
+  .panel :global(dd) {
+    margin: 0;
+  }
+
+  .panel :global(.hint) {
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  @media (hover: none) {
+    .panel :global(.hint) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .preview {
+      display: none;
+    }
+
+    .panel {
+      max-height: none;
+      overflow: visible;
+      padding: 22px 20px;
+    }
+  }
+</style>

@@ -28,16 +28,49 @@ const en = {
   'keys.navigate': 'Navigate',
   'keys.select': 'Select',
   'keys.back': 'Back',
+  'hint.open': 'Open',
 
   'section.actions': 'Actions',
-  'section.placeholder': 'This section is under construction.',
+
+  'action.backTo': 'Back to {name}',
+  'action.backToExperience': 'Back to experience',
+  'action.backToSideProjects': 'Back to side projects',
+  'action.viewCode': 'View code',
+  'action.liveDemo': 'Live demo',
+  'action.nextProject': 'Next project',
+  'action.downloadResume': 'Download résumé',
+
+  'time.now': 'now',
+  'workMode.remote': 'Remote',
+  'workMode.hybrid': 'Hybrid',
+  'workMode.onsite': 'On site',
+
+  'badge.openSource': 'Open source',
 
   'experience.description': 'Work experience of Kleber Barilli.',
+  'experience.projects': 'Projects',
   'sideProjects.description': 'Side projects by Kleber Barilli.',
   'about.description': 'About Kleber Barilli.',
   'contact.description': 'How to contact Kleber Barilli.',
   'settings.description': 'Language settings for Kleber Barilli’s portfolio.',
   'settings.language': 'Language',
+
+  'project.problem': 'The problem',
+  'project.solution': 'What I did',
+  'project.result': 'Result',
+  'project.stack': 'Stack',
+  'project.year': 'Year',
+  'project.code': 'Code',
+  'project.demo': 'Live',
+
+  'contact.email': 'Email',
+  'contact.linkedin': 'LinkedIn',
+  'contact.github': 'GitHub',
+  'contact.resume': 'Résumé',
+  'contact.emailNote': 'Best for job opportunities.',
+  'contact.linkedinNote': 'Career history and recommendations.',
+  'contact.githubNote': 'Open source work and side projects.',
+  'contact.resumeNote': 'One page, ready to print or forward.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -60,16 +93,49 @@ export const ui: Record<Lang, Record<UiKey, string>> = {
     'keys.navigate': 'Navegar',
     'keys.select': 'Selecionar',
     'keys.back': 'Voltar',
+    'hint.open': 'Abrir',
 
     'section.actions': 'Ações',
-    'section.placeholder': 'Esta seção está em construção.',
+
+    'action.backTo': 'Voltar para {name}',
+    'action.backToExperience': 'Voltar para experiência',
+    'action.backToSideProjects': 'Voltar para projetos pessoais',
+    'action.viewCode': 'Ver código',
+    'action.liveDemo': 'Ver demo',
+    'action.nextProject': 'Próximo projeto',
+    'action.downloadResume': 'Baixar currículo',
+
+    'time.now': 'atual',
+    'workMode.remote': 'Remoto',
+    'workMode.hybrid': 'Híbrido',
+    'workMode.onsite': 'Presencial',
+
+    'badge.openSource': 'Open source',
 
     'experience.description': 'Experiência profissional de Kleber Barilli.',
+    'experience.projects': 'Projetos',
     'sideProjects.description': 'Projetos pessoais de Kleber Barilli.',
     'about.description': 'Sobre Kleber Barilli.',
     'contact.description': 'Como entrar em contato com Kleber Barilli.',
     'settings.description': 'Configurações de idioma do portfólio de Kleber Barilli.',
     'settings.language': 'Idioma',
+
+    'project.problem': 'O problema',
+    'project.solution': 'O que eu fiz',
+    'project.result': 'Resultado',
+    'project.stack': 'Stack',
+    'project.year': 'Ano',
+    'project.code': 'Código',
+    'project.demo': 'Online',
+
+    'contact.email': 'E-mail',
+    'contact.linkedin': 'LinkedIn',
+    'contact.github': 'GitHub',
+    'contact.resume': 'Currículo',
+    'contact.emailNote': 'O melhor canal para oportunidades de trabalho.',
+    'contact.linkedinNote': 'Histórico profissional e recomendações.',
+    'contact.githubNote': 'Trabalhos open source e projetos pessoais.',
+    'contact.resumeNote': 'Uma página, pronta para imprimir ou encaminhar.',
   },
 };
 
@@ -78,7 +144,8 @@ export function toLang(value: string | undefined): Lang {
 }
 
 export function useTranslations(lang: Lang) {
-  return (key: UiKey) => ui[lang][key];
+  return (key: UiKey, values: Record<string, string> = {}) =>
+    ui[lang][key].replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
 }
 
 /** "/pt/projects/x/" -> "projects/x/", "/projects/x/" -> "projects/x/". */

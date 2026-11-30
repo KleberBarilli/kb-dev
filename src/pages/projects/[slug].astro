@@ -1,0 +1,16 @@
+---
+import { projectPaths, type Project } from '../../lib/content';
+import ProjectView from '../../views/ProjectView.astro';
+
+export async function getStaticPaths() {
+  return projectPaths();
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectView project={project} />

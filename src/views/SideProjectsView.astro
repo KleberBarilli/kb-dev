@@ -1,0 +1,40 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import MenuList from '../components/MenuList.astro';
+import MenuScreen from '../components/MenuScreen.astro';
+import Panel from '../components/Panel.astro';
+import ProjectPreview from '../components/ProjectPreview.astro';
+import { toLang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSideProjects } from '../lib/content';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const title = t('menu.sideProjects');
+const projects = await getSideProjects();
+
+const items = [
+  ...projects.map((project) => ({
+    href: getRelativeLocaleUrl(lang, `projects/${project.id}`),
+    label: project.data.name,
+    badge: project.data.openSource ? t('badge.openSource') : undefined,
+    meta: String(project.data.year),
+  })),
+  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
+];
+---
+
+<BaseLayout title={`${title} — ${t('site.title')}`} description={t('sideProjects.description')}>
+  <MenuScreen title={title} back>
+    <MenuList label={title} items={items} size="medium" />
+    {
+      projects.length > 0 && (
+        <Panel slot="panel">
+          {projects.map((project, i) => (
+            <ProjectPreview project={project} index={i} />
+          ))}
+        </Panel>
+      )
+    }
+  </MenuScreen>
+</BaseLayout>

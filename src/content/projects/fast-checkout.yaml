@@ -1,0 +1,17 @@
+sample: true
+name: Fast Checkout
+company: company-a
+year: 2025
+stack: [TypeScript, Node.js, PostgreSQL, Kafka]
+summary:
+  en: Rewrite of the payment flow to reduce checkout drop-off.
+  pt: Reescrita do fluxo de pagamento para reduzir o abandono no checkout.
+problem:
+  en: Customers abandoned the checkout on slow mobile connections.
+  pt: Clientes abandonavam o checkout em conexões móveis lentas.
+solution:
+  en: Split the flow into smaller steps, moved validation to the server and added retries to the payment provider calls.
+  pt: Dividi o fluxo em etapas menores, levei a validação para o servidor e adicionei novas tentativas nas chamadas ao provedor de pagamento.
+result:
+  en: Sample text. The real result goes here, in a sentence.
+  pt: Texto de exemplo. O resultado real entra aqui, numa frase.

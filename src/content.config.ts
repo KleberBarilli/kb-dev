@@ -75,6 +75,8 @@ const profile = defineCollection({
       email: z.email(),
       linkedin: z.url(),
       github: z.url(),
+      /** Optional X (Twitter) profile. */
+      x: z.url().optional(),
       /**
        * Résumé PDF in public/: one path for both languages, or one per language.
        * null hides every résumé link.

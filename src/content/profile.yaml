@@ -28,9 +28,12 @@ facts:
   - label: { en: Open to, pt: Aberto a }
     value: { en: Remote or hybrid roles, pt: Vagas remotas ou híbridas }
 
-email: you@example.com
-linkedin: https://www.linkedin.com/in/your-profile
-github: https://github.com/your-user
+# Contact links are real. The bio and facts above are still placeholders.
+email: kleber.barilli73@gmail.com
+linkedin: https://www.linkedin.com/in/kleber-barilli/
+github: https://github.com/KleberBarilli
+# Optional. Leave it out to hide X from the Contact screen.
+x: https://x.com/kleber_barilli
 
 # Put the PDF in public/ and set one path for both languages ("/resume.pdf")
 # or one per language ({ en: /resume-en.pdf, pt: /resume-pt.pdf }). null hides every résumé link.

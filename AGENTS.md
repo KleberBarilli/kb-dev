@@ -133,7 +133,7 @@ Plain labels, **uppercase** (like the reference), and **no "Quit" item**. The or
 | Experience / Experiência | Companies and the projects built there | `/experience` |
 | Side projects / Projetos pessoais | Personal projects | `/side-projects` |
 | About / Sobre | Who Kleber is | `/about` |
-| Contact / Contato | Email, LinkedIn, GitHub and résumé PDF | `/contact` |
+| Contact / Contato | Email, LinkedIn, GitHub, X and résumé PDF | `/contact` |
 | Settings / Configurações | Language (sound later) | `/settings` |
 
 - Any project detail page, company or personal, lives at `/projects/<slug>`. Each company has its own page at `/experience/<company>`.
@@ -151,7 +151,7 @@ The approved mockup is `design/mockups/inner-screens.html`. Title and vertical l
 | Side projects | `/side-projects` | Personal projects with the Open source badge | Preview of the selected project |
 | Project | `/projects/<slug>` | Actions that exist: View code, Live demo, Next project, Back | Content, tall: summary, problem, what I did, result, stack, links |
 | About | `/about` | Download résumé (when the PDF exists), Contact, Back | Content: name, bio, facts |
-| Contact | `/contact` | Email, LinkedIn, GitHub, Résumé (when the PDF exists), Back | Preview: the address, so it can be read or copied |
+| Contact | `/contact` | Email, LinkedIn, GitHub, X (when set), Résumé (when the PDF exists), Back | Preview: the address, so it can be read or copied |
 
 - Preview panels: every preview is in the HTML; `MenuList` shows the one whose `data-preview` matches the selected index. Previews are hidden on phones; content panels stay, below the list.
 - Never show a dead link: actions and résumé items only appear when their target exists.
@@ -160,7 +160,7 @@ The approved mockup is `design/mockups/inner-screens.html`. Title and vertical l
 
 All content lives in `src/content/`, separate from the code, as YAML files with English and Portuguese side by side; the schema rejects an entry missing either language. Everything outside `src/content/` is code. (The user considered a single JSON file; one YAML file per item was kept because long text reads and edits better in YAML.)
 
-- `src/content/profile.yaml`: name, bio, optional photo, facts, email, LinkedIn, GitHub and résumé. The résumé is a PDF in `public/`, either one path for both languages or one per language (`{ en, pt }`); `null` hides every résumé link, and the build fails if a listed PDF is missing.
+- `src/content/profile.yaml`: name, bio, optional photo, facts, email, LinkedIn, GitHub, optional X and résumé. The résumé is a PDF in `public/`, either one path for both languages or one per language (`{ en, pt }`); `null` hides every résumé link, and the build fails if a listed PDF is missing.
 - `src/content/companies/<company>.yaml`: name, role, start and end year (`end: null` for the current job), work mode, summary. The file name is the URL slug.
 - `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, stack, `openSource`, `repo`, `demo`, optional `cover` (screenshot), summary, problem, solution, result. The file name is the URL slug.
 - Images: put them next to the content (`src/content/projects/images/<slug>.png`, `src/content/images/photo.jpg`) and reference them with a relative path. An https URL also works for a project cover; both are downloaded and optimized at build time (`ProjectCover.astro`). Every image needs `alt` text in both languages.

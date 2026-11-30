@@ -70,10 +70,12 @@ const en = {
   'contact.email': 'Email',
   'contact.linkedin': 'LinkedIn',
   'contact.github': 'GitHub',
+  'contact.x': 'X (formerly Twitter)',
   'contact.resume': 'Résumé',
   'contact.emailNote': 'Best for job opportunities.',
   'contact.linkedinNote': 'Career history and recommendations.',
   'contact.githubNote': 'Open source work and side projects.',
+  'contact.xNote': 'Posts and updates.',
   'contact.resumeNote': 'One page, ready to print or forward.',
 } as const;
 
@@ -139,10 +141,12 @@ export const ui: Record<Lang, Record<UiKey, string>> = {
     'contact.email': 'E-mail',
     'contact.linkedin': 'LinkedIn',
     'contact.github': 'GitHub',
+    'contact.x': 'X (antigo Twitter)',
     'contact.resume': 'Currículo',
     'contact.emailNote': 'O melhor canal para oportunidades de trabalho.',
     'contact.linkedinNote': 'Histórico profissional e recomendações.',
     'contact.githubNote': 'Trabalhos open source e projetos pessoais.',
+    'contact.xNote': 'Posts e novidades.',
     'contact.resumeNote': 'Uma página, pronta para imprimir ou encaminhar.',
   },
 };

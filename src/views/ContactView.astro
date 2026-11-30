@@ -15,7 +15,7 @@ const profile = await getProfile();
 const resume = resumeFor(profile, lang);
 
 interface Channel {
-  key: 'email' | 'linkedin' | 'github' | 'resume';
+  key: 'email' | 'linkedin' | 'github' | 'x' | 'resume';
   href: string;
   value: string;
   external: boolean;
@@ -25,6 +25,7 @@ const channels: Channel[] = [
   { key: 'email', href: `mailto:${profile.email}`, value: profile.email, external: false },
   { key: 'linkedin', href: profile.linkedin, value: displayUrl(profile.linkedin), external: true },
   { key: 'github', href: profile.github, value: displayUrl(profile.github), external: true },
+  ...(profile.x ? [{ key: 'x' as const, href: profile.x, value: displayUrl(profile.x), external: true }] : []),
   ...(resume ? [{ key: 'resume' as const, href: resume, value: 'PDF', external: false }] : []),
 ];
 

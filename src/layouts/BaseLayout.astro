@@ -68,6 +68,29 @@ const locales = Object.keys(languages) as Lang[];
         if (!/^\/(pt\/?)?$/.test(location.pathname)) sessionStorage.setItem('intro', 'seen');
       } catch {}
 
+      // Screen transition "Tracer" (styles in global.css). Going deeper sweeps left to right, going back
+      // sweeps right to left. Same page in the other language (the switch, the R-08 redirect): no transition.
+      (() => {
+        const parts = (url) => new URL(url).pathname.replace(/^\/pt(?=\/|$)/, '').split('/').filter(Boolean);
+        const mark = (event, from, to) => {
+          if (!event.viewTransition || !from || !to) return;
+          const a = parts(from);
+          const b = parts(to);
+          if (a.join('/') === b.join('/')) return event.viewTransition.skipTransition();
+          event.viewTransition.types.add(b.length < a.length ? 'back' : 'forward');
+        };
+        addEventListener('pageswap', (event) => {
+          try {
+            mark(event, location.href, event.activation?.entry.url);
+          } catch {}
+        });
+        addEventListener('pagereveal', (event) => {
+          try {
+            mark(event, navigation.activation?.from?.url, location.href);
+          } catch {}
+        });
+      })();
+
       // Any link marked data-lang (the corner switch, Settings) saves the choice when followed.
       document.addEventListener('click', (event) => {
         const link = event.target instanceof Element ? event.target.closest('a[data-lang]') : null;
@@ -80,5 +103,7 @@ const locales = Object.keys(languages) as Lang[];
   </head>
   <body>
     <slot />
+    <!-- The orange trail of the screen transition; only visible while one runs (global.css). -->
+    <div class="tracer-trail" aria-hidden="true"></div>
   </body>
 </html>

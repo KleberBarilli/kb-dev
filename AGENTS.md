@@ -57,7 +57,7 @@ Before handing over any change: `pnpm check` and `pnpm build` pass, and the page
 - **R-09 Content lives in the HTML.** Everything is readable without JavaScript, by people, Google and AI tools. The "game" layer (motion, sound, shortcuts) sits on top and is never the only way to reach content.
 - **R-10 SEO and AI.** Every page has a title and description per language. Canonical and hreflang (`en`, `pt-BR`, `x-default`) are already in `BaseLayout` and start working once `site` is set in `astro.config.mjs`. Still planned: sitemap, JSON-LD (`Person`, `ProfilePage`), a `robots.txt` that allows AI crawlers, and `llms.txt`.
 - **R-11 Accessibility.** Visible focus, adequate contrast, and `prefers-reduced-motion` respected. Interface sound off by default.
-- **R-12 Motion with a reason.** Animate only in response to an action (select, open, go back). Background or ambient effects need the user's approval.
+- **R-12 Motion with a reason.** Animate only in response to an action (select, open, go back). Screen changes always use the "Tracer" transition (see Visual identity). Background or ambient effects need the user's approval.
 
 ## Visual identity
 
@@ -106,6 +106,16 @@ The initials in Saira Condensed 700, cut through the middle by the orange light 
 ### Opening splash: "Tracer" (chosen by the user)
 
 `src/components/IntroSplash.astro`, rendered first on the home page. On a Night screen, the trail crosses from left to right along the logo's cut and reveals the logo as its head passes; the logo holds, then the splash fades into the menu while the scene settles (about 1.5 s). The rules are in R-04.
+
+### Screen transition: "Tracer" (transition B, chosen by the user)
+
+Every change of screen uses the same transition: the orange trail crosses the screen and the next screen is revealed behind it, left to right when going deeper (enter, next project) and right to left when going back. About 0.46 s.
+
+- **Reuse it everywhere.** Any new screen, link or flow gets this transition automatically; never add a second transition style. To tune it, change `--tracer-duration` / `--tracer-ease` or the `tracer-*` keyframes in `src/styles/global.css`, in one place.
+- Built on native cross-document view transitions (`@view-transition` in `global.css`): no client-side router, pages stay plain links. `BaseLayout` holds the trail element (`.tracer-trail`) and a small inline script that sets the direction (`forward` / `back`, by URL depth) and skips the transition when only the language changes.
+- Browsers without support simply navigate. Off under `prefers-reduced-motion`.
+- The trail stays inside its clipped full-screen layer: an element that overflows the page during the transition breaks the render.
+- The three options compared are in the design canvas "KB Portfolio: expansion ideas" (A push, B tracer, C dive).
 
 ### Home background: data center scene (approved by the user)
 
@@ -173,7 +183,7 @@ All content lives in `src/content/`, separate from the code, as YAML files with 
 - `src/views/` has one view per page, shared by both languages. The language comes from `Astro.currentLocale`.
 - `src/i18n/ui.ts` holds every UI string. Its type forces Portuguese to cover every English key.
 - `src/layouts/BaseLayout.astro` builds the `<head>`: SEO, hreflang and the language redirect (R-08).
-- `src/styles/global.css` holds the design tokens (palette and font roles) and the few global base styles.
+- `src/styles/global.css` holds the design tokens (palette and font roles), the few global base styles and the screen transition.
 - `src/navigation.ts` defines the main menu: order, keys and English slugs.
 - `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `ProjectCover.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `IntroSplash.astro` (home opening splash), `KeyHints.astro` and `SceneBackground.astro`.
 - Dynamic routes (`src/pages/experience/[company].astro`, `src/pages/projects/[slug].astro` and their `/pt/` twins) only call `companyPaths()` / `projectPaths()` and render the view. `src/assets/` holds images that go through Astro's image pipeline.

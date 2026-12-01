@@ -58,3 +58,104 @@ kbd {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/*
+ * Screen transition "Tracer" (chosen by the user): the orange trail from the logo crosses the screen and
+ * the next screen is revealed behind it. Left to right when going deeper, right to left when going back;
+ * BaseLayout sets the direction. Native cross-document view transitions: no JavaScript router, and
+ * browsers without support simply navigate. Reuse this for every screen change; never add a second style.
+ */
+:root {
+  --tracer-duration: 460ms;
+  --tracer-ease: cubic-bezier(0.6, 0, 0.25, 1);
+}
+
+/* A clipped full-screen layer, so the trail never overflows the page while it starts or ends off screen. */
+.tracer-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.tracer-trail::before {
+  content: '';
+  position: absolute;
+  top: 41.5%;
+  left: 0;
+  width: min(520px, 60vw);
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent) 70%);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* The old screen stays put underneath; the new one is wiped in over it. */
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: var(--tracer-duration) var(--tracer-ease) both tracer-wipe-forward;
+  }
+
+  html:active-view-transition-type(back)::view-transition-new(root) {
+    animation-name: tracer-wipe-back;
+  }
+
+  html:active-view-transition-type(forward) .tracer-trail,
+  html:active-view-transition-type(back) .tracer-trail {
+    visibility: visible;
+  }
+
+  html:active-view-transition-type(forward) .tracer-trail::before {
+    animation: var(--tracer-duration) var(--tracer-ease) both tracer-trail-forward;
+  }
+
+  html:active-view-transition-type(back) .tracer-trail::before {
+    animation: var(--tracer-duration) var(--tracer-ease) both tracer-trail-back;
+  }
+}
+
+@keyframes tracer-wipe-forward {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes tracer-wipe-back {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The trail's head rides the wipe edge, so its tail is always over the screen being revealed. */
+@keyframes tracer-trail-forward {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes tracer-trail-back {
+  from {
+    transform: translateX(100vw) scaleX(-1);
+  }
+  to {
+    transform: translateX(-100%) scaleX(-1);
+  }
+}

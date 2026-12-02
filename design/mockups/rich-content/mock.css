@@ -1,0 +1,1044 @@
+/*
+ * Rich content mock-ups: shared styles.
+ * Part 1 copies the approved frame (MenuScreen, MenuList, KeyHints, LanguageSwitch, SceneBackground)
+ * so the left column is equivalent to the site. Part 2 is the proposal: everything on the right.
+ * Colors: only the "Night operation" palette, mixed with transparency. No new hue.
+ */
+:root {
+  --bg: #070b11;
+  --haze: #1e3247;
+  --text: #eaf0f5;
+  --text-muted: #8796a6;
+  --accent: #f0731e;
+  --selection-bg: var(--text);
+  --selection-text: var(--bg);
+
+  --font-display: 'Saira Condensed', sans-serif;
+  --font-menu: 'Saira Semi Condensed', sans-serif;
+  --font-body: 'Saira', sans-serif;
+
+  /* Derived from the palette, never new colors. */
+  --surface: color-mix(in srgb, var(--bg) 86%, transparent);
+  --hairline: color-mix(in srgb, var(--text) 13%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--text) 26%, transparent);
+  --inset: color-mix(in srgb, var(--haze) 34%, var(--bg));
+
+  /* 1vh, frozen by capture.mjs before a whole-page screenshot. */
+  --vh: 1vh;
+  --hints-h: 52px;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+kbd {
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 0 7px;
+  margin-right: 7px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ───────────────────────── Part 1: the approved frame ───────────────────────── */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.scene img {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+  object-position: 62% 50%;
+}
+
+.scene .shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 55%);
+}
+
+.screen {
+  position: relative;
+  min-height: calc(var(--vh) * 100);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+
+.language {
+  position: absolute;
+  top: max(12px, calc(var(--vh) * 2.4));
+  right: max(12px, 2.6vw);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-menu);
+  font-weight: 600;
+  font-size: clamp(15px, 1.2vw, 18px);
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.language a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.language a[aria-current] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(280px, 30vw) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4vw;
+  padding: calc(var(--vh) * 9) 5vw calc(var(--vh) * 4) 8vw;
+}
+
+h1 {
+  margin: 0 0 8px 0.2em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(36px, 4.4vw, 64px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.subtitle {
+  margin: 0 0 22px 0.45em;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.column-in > nav {
+  margin-top: 14px;
+}
+
+.menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(460px, 100%);
+}
+
+.menu a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 0.2em 0.45em;
+  font-family: var(--font-menu);
+  font-weight: 600;
+  font-size: clamp(19px, 1.9vw, 26px);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu .meta {
+  font-size: 0.7em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.menu .back {
+  margin-top: 0.8em;
+}
+
+.menu a[data-selected] {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+.menu a[data-selected] .meta {
+  color: color-mix(in srgb, var(--selection-text) 70%, var(--selection-bg));
+}
+
+.menu a[data-selected] .badge {
+  color: var(--selection-text);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0.05em 0.45em;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-menu);
+  font-weight: 500;
+  font-size: 0.62em;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
+
+.hints {
+  display: flex;
+  gap: 22px;
+  height: var(--hints-h);
+  align-items: center;
+  padding: 0 4vw;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ───────────────────────── Part 2: the proposal ───────────────────────── */
+
+/* A finger needs 44 px, on a phone, a tablet or a touch laptop alike. The look of the menu is unchanged. */
+@media (pointer: coarse) {
+  .menu a {
+    min-height: 44px;
+  }
+}
+
+/*
+ * Two shapes for the right side:
+ * - CARD (previews, the company card, Contact): short, fits the screen, never scrolls. It is centred
+ *   beside the menu, on the same axis, exactly where the panel sits today.
+ * - SHEET (Project, About): long. It starts at the top and scrolls with the page while the menu stays put.
+ */
+.panel-area {
+  min-width: 0;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  container: panel / inline-size;
+}
+
+.screen.sheet main {
+  align-items: start;
+}
+
+.screen.sheet .column {
+  position: sticky;
+  top: 0;
+  height: calc(var(--vh) * 100 - var(--hints-h));
+  margin-block: calc(var(--vh) * -9) calc(var(--vh) * -4);
+  padding-block: calc(var(--vh) * 9) calc(var(--vh) * 4);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.screen.sheet .hints {
+  position: sticky;
+  bottom: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px 32px 24px;
+}
+
+/* ── Text roles on the right ── */
+.name {
+  margin: 0;
+  font-family: var(--font-menu);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sec {
+  margin: 0 0 8px;
+  font-family: var(--font-menu);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.panel p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.panel p.lead {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Something the owner still has to supply. Never a fact. */
+.todo {
+  color: var(--text-muted);
+}
+
+.label {
+  margin: 0 0 8px;
+  font-family: var(--font-menu);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.panel p.hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* One line of facts that needs no labels: role, work mode. */
+.panel p.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.meta-line span {
+  white-space: nowrap;
+}
+
+.panel p.meta-line.tight {
+  margin-top: 0;
+}
+
+.meta-line span:not(:last-child)::after {
+  content: '·';
+  margin: 0 0.6em;
+}
+
+/*
+ * Two things exist in one form per device, and only one of them is ever in the page for a reader:
+ * the period of a card (the selected menu line already shows it on a desktop) and the links inside
+ * a card (text on a desktop, where the menu line is the link; real links on a phone).
+ */
+.only-phone {
+  display: none !important;
+}
+
+/* ── Media: a product screenshot is evidence, so it keeps its own colors, inside a window we control. ── */
+.figure {
+  margin: 0;
+}
+
+.figure figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  background: var(--inset);
+  border: 1px solid var(--hairline);
+}
+
+.media.shot {
+  aspect-ratio: 16 / 9;
+}
+
+.media.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* A light screenshot would be the brightest thing on screen and beat the selection bar: veil it. */
+.media[data-tone='light']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.sheet-panel .media[data-tone='light']::after {
+  opacity: 0.32;
+}
+
+/* Portrait app screens keep their own shape: up to three in a row, never cropped to 16:9. */
+.media.phones {
+  display: flex;
+  justify-content: center;
+  gap: 5%;
+  padding: 5% 8%;
+}
+
+.phone-shot {
+  flex: 0 1 26%;
+  aspect-ratio: 9 / 19.5;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.photo.missing {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--hairline-strong);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ── Spec: label and value pairs. Rows in cards, a rail in sheets. ── */
+.spec {
+  display: grid;
+  gap: 8px 0;
+  margin: 0;
+}
+
+.spec > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+}
+
+.spec dt {
+  font-family: var(--font-menu);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.spec dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.spec.stacked {
+  gap: 14px 0;
+}
+
+.spec.stacked > div {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2px;
+}
+
+.tokens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Platforms: a generic device glyph next to the word. No company's logo is used. */
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+/* Inline, so the word (not the glyph) sits on the baseline of its row. */
+.platform {
+  white-space: nowrap;
+}
+
+.platform .icon {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: -2px;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ext {
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.ext .icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  vertical-align: -2px;
+  stroke: var(--accent);
+}
+
+/* ── Preview of a project (Company and Side projects) ── */
+.preview .body {
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.preview .body.no-media {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── Company card on Experience: the projects built there, as plain lines (content, not a second menu). ── */
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Every line shares the two columns, so the platforms start on one edge. */
+.lines li {
+  display: contents;
+}
+
+.what {
+  font-weight: 500;
+}
+
+/* ── Sheet: a project or the About page ── */
+.sheet-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 28px 32px 36px;
+}
+
+.sheet-panel > p.lead {
+  font-size: 20px;
+  line-height: 1.45;
+  max-width: 58ch;
+}
+
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 40px;
+}
+
+.sheet-main {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.sheet-rail {
+  padding-left: 24px;
+  border-left: 1px solid var(--hairline);
+}
+
+/* ── About ── */
+.who {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.who.no-photo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.who {
+  row-gap: 12px;
+  grid-template-rows: auto 1fr;
+}
+
+.who .photo {
+  grid-row: 1 / span 2;
+}
+
+.who .bio {
+  align-self: start;
+}
+
+.photo {
+  width: 168px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts dt {
+  font-family: var(--font-menu);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.career {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.career li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 104px;
+  column-gap: 16px;
+  align-items: baseline;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.career .when {
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Contact: every channel at once. On a desktop the address is text to read or copy and the menu line is
+   the link; on a phone the address itself is the link. ── */
+.channels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.channels li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.channels .what {
+  font-family: var(--font-menu);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.channels .where {
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.channels .note {
+  grid-column: 2;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* The row of the selected menu line is heavier. Nothing is hidden, and the cue is not a color. */
+.channels li.on .where {
+  font-weight: 500;
+}
+
+/* Desktop: a preview screen shows only the selected item's card. */
+.preview[hidden] {
+  display: none;
+}
+
+.name .go {
+  display: none;
+}
+
+/* ───────────────────────── Phones ───────────────────────── */
+@media (max-width: 760px) {
+  .scene img {
+    object-position: 66% 50%;
+  }
+
+  .scene .shade {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, transparent 70%);
+  }
+
+  main,
+  .screen.sheet main {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 76px 6vw calc(var(--vh) * 4);
+    gap: 28px;
+  }
+
+  .panel-area {
+    align-self: stretch;
+  }
+
+  .screen.sheet .column {
+    position: static;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+
+  /* The menu looks the same, but every line is a 44 px target for a thumb. */
+  .menu a {
+    min-height: 44px;
+  }
+
+  .hints {
+    display: none;
+  }
+
+  .card {
+    padding: 20px 20px 22px;
+    gap: 14px;
+  }
+
+  .name {
+    font-size: 24px;
+  }
+
+  /* No hover on a phone, so a preview screen lays out every card, one after the other. */
+  .preview[hidden] {
+    display: flex;
+  }
+
+  .panel .hint {
+    display: none;
+  }
+
+  .only-desktop {
+    display: none !important;
+  }
+
+  /* There, each card's name is the link to its page. It is the only thing in the card that can be tapped. */
+  .name .go {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    vertical-align: -2px;
+    stroke: var(--accent);
+  }
+
+  .only-phone {
+    display: revert !important;
+  }
+
+  .panel p.meta-line.only-phone {
+    display: flex !important;
+  }
+
+  /* The name is the link, and the link covers the whole card: the picture and the lines tap through. */
+  .preview {
+    position: relative;
+  }
+
+  .preview .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* One shape for the facts of every card, with or without a picture. */
+  .preview .spec.stacked {
+    gap: 8px 0;
+  }
+
+  .preview .spec.stacked > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  /* A company page says what the company is before it lists anything: title, card, menu, projects. */
+  .screen.company main {
+    gap: 0;
+  }
+
+  .screen.company .column,
+  .screen.company .column-in,
+  .screen.company .panel-area {
+    display: contents;
+  }
+
+  .screen.company .company-card {
+    order: 1;
+    margin-bottom: 24px;
+  }
+
+  .screen.company nav {
+    order: 2;
+    margin: 0 0 28px;
+  }
+
+  .screen.company .preview {
+    order: 3;
+    margin-bottom: 14px;
+  }
+
+  .preview .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .spec > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .sheet-panel {
+    padding: 22px 20px 28px;
+    gap: 22px;
+  }
+
+  .sheet-panel > p.lead {
+    font-size: 18px;
+  }
+
+  .sheet-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  /* The rail becomes rows above the long text: facts first, reading after. */
+  .sheet-rail {
+    order: -1;
+    padding: 0 0 20px;
+    border-left: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sheet-rail .spec.stacked {
+    gap: 8px 0;
+  }
+
+  .sheet-rail .spec.stacked > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .sheet-rail .tokens li {
+    display: inline;
+  }
+
+  .sheet-rail .tokens li:not(:last-child)::after {
+    content: ', ';
+  }
+
+  .who {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .who {
+    align-items: center;
+  }
+
+  .who .photo {
+    grid-row: auto;
+  }
+
+  .who .bio {
+    grid-column: 1 / -1;
+  }
+
+  .photo {
+    width: 96px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 20px;
+  }
+
+  .career li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .career .role {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .channels li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .channels .where {
+    font-size: 16px;
+  }
+
+  /* On a phone the address is the link, with a full 44 px target. */
+  .channels a.where.only-phone {
+    display: flex !important;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .channels .note {
+    grid-column: 1;
+  }
+
+  .channels li.on .where {
+    font-weight: 400;
+  }
+
+  /* A block, so its label lines up with the first line of the address, and a 44 px target. */
+  .sheet-rail .ext {
+    display: block;
+    padding-block: 11px;
+  }
+}
+
+@container panel (max-width: 600px) {
+  .preview .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .preview .spec.stacked {
+    gap: 8px 0;
+  }
+
+  .preview .spec.stacked > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .sheet-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .sheet-rail {
+    order: -1;
+    padding: 0 0 20px;
+    border-left: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sheet-rail .spec.stacked {
+    gap: 8px 0;
+  }
+
+  .sheet-rail .spec.stacked > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .sheet-rail .tokens li {
+    display: inline;
+  }
+
+  .sheet-rail .tokens li:not(:last-child)::after {
+    content: ', ';
+  }
+}
+
+/* Whole-page screenshots: draw viewport-fixed things once, at the top. */
+.capture-full .scene {
+  position: absolute;
+  height: calc(var(--vh) * 100);
+}
+
+.capture-full .screen.sheet .column {
+  position: static;
+}
+
+.capture-full .screen.sheet .hints {
+  position: absolute;
+  top: calc(var(--vh) * 100 - var(--hints-h));
+  left: 0;
+}

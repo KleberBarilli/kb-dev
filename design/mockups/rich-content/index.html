@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich content for the inner screens — kb-dev</title>
+<style>
+/* A plain document page around the mock-ups, like the other files in design/mockups/. */
+:root{--page:#131416;--card:#1b1d20;--ink:#e9eaec;--ink2:#a9adb3;--line:#2d3035;--mark:#f0731e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 32px 120px}
+h1{font-size:34px;line-height:1.15;margin:0 0 14px;font-weight:650;text-wrap:balance}
+h2{font-size:25px;line-height:1.2;margin:88px 0 14px;font-weight:650;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:19px;line-height:1.3;margin:40px 0 8px;font-weight:650}
+h4{font-size:15px;margin:22px 0 6px;font-weight:650;color:var(--ink2)}
+p,li{max-width:76ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin:3px 0}
+a{color:#f39a5b}
+code{font:13.5px/1.4 ui-monospace,Consolas,monospace;background:#22252a;padding:1px 5px;border-radius:4px}
+.lead{font-size:19px;line-height:1.55;color:var(--ink);max-width:70ch}
+.muted{color:var(--ink2)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:20px 0 0;padding:0;list-style:none;font-size:15px}
+.note{border:1px solid var(--line);background:var(--card);padding:14px 18px;border-radius:8px;margin:16px 0;max-width:86ch}
+.note p:last-child{margin-bottom:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;margin:10px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:650;color:var(--ink2);font-size:14px;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:600}
+td.wrapok{white-space:normal}
+.pick{color:var(--mark);font-weight:650}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:16px 0}
+.path{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:18px 20px}
+.path.win{border-color:var(--mark)}
+.path h3{margin:0 0 6px}
+.path p,.path li{font-size:15px}
+.scores{font-size:14px;color:var(--ink2);margin-top:10px}
+.switch{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 0;background:var(--page);font-size:14px;color:var(--ink2)}
+.switch button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
+.switch button[aria-pressed="true"]{border-color:var(--mark)}
+.switch button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+
+/* Mock-up frames: the real page in an iframe at its true size, scaled to fit. Scroll inside them. */
+.state{margin:18px 0 34px}
+.state > p{font-size:15px;color:var(--ink2);margin-bottom:10px}
+.state b{color:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.frame{position:relative;overflow:hidden;background:#070b11;border:1px solid var(--line);border-radius:6px}
+.frame.desktop{aspect-ratio:1440/900}
+.frame.phone{aspect-ratio:390/844;border-radius:18px}
+.frame iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;transform:scale(var(--s,0.5))}
+.frame.desktop iframe{width:1440px;height:900px}
+.frame.phone iframe{width:390px;height:844px}
+.cap{font-size:13px;color:var(--ink2);margin-top:6px}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin:14px 0}
+.now figure{margin:0}
+.now img,.treat img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.now figcaption{font-size:14px;color:var(--ink2);margin-top:8px;max-width:none}
+.now figcaption b{color:var(--ink)}
+
+/* Screenshot treatments, on the real panel colour. */
+.treat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:14px 0;padding:22px;background:#0c1118;border:1px solid var(--line);border-radius:8px}
+.treat figure{margin:0}
+.treat .win{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(234,240,245,.13);background:#0f1a26}
+.treat .win img{width:100%;height:100%;object-fit:cover;object-position:top;border:0;border-radius:0}
+.treat .veil::after{content:"";position:absolute;inset:0;background:#070b11;opacity:.2}
+.treat .mat{display:grid;place-items:center;background:#070b11}
+.treat .mat img{width:80%;height:80%}
+.treat figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
+.treat .bar{height:22px;background:#eaf0f5;margin-bottom:12px;width:62%}
+
+@media (max-width:900px){
+  .wrap{padding:28px 16px 80px}
+  .three,.treat,.now{grid-template-columns:minmax(0,1fr)}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .frame.phone{max-width:250px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Rich content for the inner screens</h1>
+<p class="lead">The menu stays exactly as approved. The right side changes from "running text and a table" to a small set of parts with a fixed order: a name, a picture where one really exists, one sentence, a few facts, then the reading. Thirteen screen states are mocked up below from the real content, at 1440×900 and 390×844, in both languages.</p>
+<p class="muted">Design investigation only: nothing in <code>src/</code> was changed. The mock-ups are generated from <code>src/content/</code> by <code>build.py</code> in this folder, so every text is the real one. Anything you still have to write or supply shows as a <code>[MARKER]</code> or a dashed box.</p>
+<ul class="toc">
+  <li><a href="#diagnosis">1. Diagnosis</a></li>
+  <li><a href="#paths">2. Three paths</a></li>
+  <li><a href="#mockups">3. Mock-ups</a></li>
+  <li><a href="#answers">4. The ten questions</a></li>
+  <li><a href="#components">5. Components</a></li>
+  <li><a href="#content">6. Fields and materials</a></li>
+  <li><a href="#decisions">7. Your decisions</a></li>
+  <li><a href="#defects">8. Defects found on the way</a></li>
+  <li><a href="#method">9. How this was done</a></li>
+</ul>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<h2 id="diagnosis">1. Diagnosis of the screens as they are</h2>
+<p>Captured from the running site at 1440×900, Portuguese. What works on every screen: the left column, the speed of the preview swap, real URLs, and content that is in the HTML.</p>
+<div class="now">
+  <figure><img src="assets/current/experience-desktop.jpg" alt="Experience today" loading="lazy">
+    <figcaption><b>Experience.</b> Works: companies in résumé order with the period on each line. Fails: the preview is a name, one grey line and a list of bare names; the panel is centred, so its top and bottom edges move on every key press; on a phone the previews are hidden and only names and years remain.</figcaption></figure>
+  <figure><img src="assets/current/company-empty-desktop.jpg" alt="A company without projects today" loading="lazy">
+    <figcaption><b>Company without projects</b> (4 of the 5). Works: it has its own URL. Fails: no panel at all. A title, one sentence and "Back": a dead end, and the weakest screen of the site sits on the back-end jobs.</figcaption></figure>
+  <figure><img src="assets/current/company-full-desktop.jpg" alt="Idealizer today" loading="lazy">
+    <figcaption><b>Company with projects.</b> Works: the projects are the list. Fails: the summary is squeezed between the title and the menu at 15 px, so the menu sits at a different height on each company (QuikDev's summary is about ten lines there).</figcaption></figure>
+  <figure><img src="assets/current/side-projects-desktop.jpg" alt="Side projects today" loading="lazy">
+    <figcaption><b>Side projects.</b> Works: the Open source badge. Fails: a label and value table with the stack as one comma line; no picture; the code and live links in the preview cannot be reached with the keyboard.</figcaption></figure>
+  <figure><img src="assets/current/project-desktop.jpg" alt="A project today" loading="lazy">
+    <figcaption><b>Project.</b> Works: summary, problem, what I did, result is the right skeleton. Fails: six grey headings of equal weight; the facts a recruiter scans (stack, links) are at the very bottom; the panel scrolls inside itself and the arrow keys cannot scroll it.</figcaption></figure>
+  <figure><img src="assets/current/about-desktop.jpg" alt="About today" loading="lazy">
+    <figcaption><b>About.</b> Works: short and honest. Fails: a name, two placeholder sentences and a table; no link to the work, nothing to look at. <b>Contact</b> (not shown): one address at a time on a desktop, and no address at all on a phone, where the preview is hidden.</figcaption></figure>
+</div>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<h2 id="paths">2. Three paths</h2>
+<p>Each path was developed by an independent designer who did not see the others, then scored from 0 to 10 by three judges: a non-technical recruiter, an engineering lead, and a keeper of this project's rules and taste.</p>
+<div class="three">
+  <div class="path win">
+    <h3>A. Dossier <span class="pick">(recommended)</span></h3>
+    <p><b>Principle:</b> every panel is the same file in the same order (name, picture, one sentence, facts, reading), and a part simply disappears when its content does not exist.</p>
+    <ul>
+      <li>Smallest change from what is approved; works with today's content.</li>
+      <li>MKOM and Betty look deliberate with nothing invented and no placeholder.</li>
+      <li>One linear reading order: best for recruiters, no-JS readers and AI tools.</li>
+      <li>Cost: the smallest visual jump. Until more screenshots exist, much of it is still text, now with hierarchy.</li>
+    </ul>
+    <p class="scores">Recruiter 7 · Engineer 6 · Keeper 7. Won 2 of 3.</p>
+  </div>
+  <div class="path">
+    <h3>B. Showcase</h3>
+    <p><b>Principle:</b> the right side stops being a text box; a large image sits on the scene and the text is a caption around it.</p>
+    <ul>
+      <li>A screenshot answers "is it real?" faster than any paragraph.</li>
+      <li>Rich only where images exist: 3 of 6 projects and 0 of 5 companies today.</li>
+      <li>The back-end jobs (MKOM, QuikDev) get the poorest screens, and a back-end developer reads as a mobile one.</li>
+      <li>Asks for the most material: 3 to 5 shots per project, captions in two languages.</li>
+    </ul>
+    <p class="scores">Recruiter 5 · Engineer 4 · Keeper 4.5.</p>
+  </div>
+  <div class="path">
+    <h3>C. Spec sheet</h3>
+    <p><b>Principle:</b> no images at all; richness comes from information design: aligned rows, grouped stack, status lines, a timeline.</p>
+    <ul>
+      <li>Complete on day one with zero assets; everything in semantic lists.</li>
+      <li>Does not answer the complaint: it is the same label and value table, made regular.</li>
+      <li>A year-only timeline misleads (four months drawn as a year) and exposes overlapping jobs with no explanation.</li>
+      <li>Its best ideas were grafted onto A (below).</li>
+    </ul>
+    <p class="scores">Recruiter 4 · Engineer 7 · Keeper 5.5. Won 1 of 3.</p>
+  </div>
+</div>
+<h4>What the recommended path takes from the others</h4>
+<ul>
+  <li><b>From C:</b> the page scrolls instead of the panel; Contact shows every address at once; companies without projects get a real card; a rail of facts beside the long text on a project page.</li>
+  <li><b>From B:</b> true colours for screenshots; a short panel stays short and lets the scene show ("the scene is the empty state"); portrait phone screens are never cropped to 16:9; captions go under the picture, never on it.</li>
+  <li><b>Dropped from the earlier canvas</b> ("KB Portfolio: expansion ideas"), with the reason: logo chips for the stack (6 of the 33 names have no icon, including AWS and Java, and non-technical readers recognise almost none at 16 px); an icon on every fact and section title (decoration); the dashed-initials logo tile (reads as a missing asset, close to the rejected giant initials); the career timeline (misleads at year resolution); project cards inside the company preview (look clickable, are not); three columns for problem / what I did / result (about 28 characters per line and very uneven heights).</li>
+</ul>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<h2 id="mockups">3. Mock-ups of the recommended path</h2>
+<p>These are the real pages, scaled. <b>Scroll inside a frame</b> to see a long sheet move while the menu stays put. "Full" is the richer state; "today" is the real content with nothing added (the "empty" case).</p>
+<div class="switch" role="group" aria-label="Language of the mock-ups">
+  <span>Mock-ups in</span>
+  <button type="button" data-lang="pt" aria-pressed="true">Português</button>
+  <button type="button" data-lang="en" aria-pressed="false">English</button>
+</div>
+
+<div id="screens"></div>
+
+<h3>Screenshot treatment (decision D-04)</h3>
+<p>The cream PsicoID page is as bright as the white selection bar and many times larger, so untreated it takes over the screen. The white bar on top of each sample is the selection bar, for comparison.</p>
+<div class="treat">
+  <figure><div class="bar"></div><div class="win"><img src="assets/psicoid.jpg" alt="PsicoID screenshot, natural colours" loading="lazy"></div>
+    <figcaption><b>a. Natural.</b> Honest and simplest. Outshines the menu.</figcaption></figure>
+  <figure><div class="bar"></div><div class="win veil"><img src="assets/psicoid.jpg" alt="PsicoID screenshot with a 20% veil" loading="lazy"></div>
+    <figcaption><b>b. 20% Night veil on light shots only</b> (in the mock-ups). Dark shots stay untouched. Colours shift slightly.</figcaption></figure>
+  <figure><div class="bar"></div><div class="win mat"><img src="assets/psicoid.jpg" alt="PsicoID screenshot at 80% on a Night mat" loading="lazy"></div>
+    <figcaption><b>c. 80% size on a Night mat.</b> True colours, about a third less light. The picture gets smaller.</figcaption></figure>
+</div>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<h2 id="answers">4. The ten questions</h2>
+<div class="scroll"><table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>1. Hierarchy</td><td class="wrapok"><b>Company:</b> name, role, dates and work mode, one sentence, then projects. <b>Project:</b> name, one sentence, picture, where it runs and the live link, then my part, decisions, problem, what I did, result, stack. <b>About:</b> name, a one-line title, city, languages and availability, then technologies and the career list. This follows the fixation order found in résumé eye-tracking (name, titles, companies, dates, then keywords).</td></tr>
+<tr><td>2. Preview or page</td><td class="wrapok">A preview answers "what is it, is it worth opening" and nothing else: name, one sentence, a whole 16:9 picture when it exists, where it runs, the stack. No problem / solution / result, no links, nothing that takes focus. Rule: a preview never shows anything its opened page does not.</td></tr>
+<tr><td>3. Images</td><td class="wrapok">Product colours are evidence, so they are kept. Control comes from the window, not from a filter: fixed 16:9, cropped from the top, one hairline frame, caption below. Light shots get a 20% veil (D-04). Portrait phone screens keep their shape, three in a row. No image means no slot: never a generated cover.</td></tr>
+<tr><td>4. Logos and icons</td><td class="wrapok">One generic family (Lucide, ISC licence), 16 px, Steel, always beside a word, and only for a platform or the external-link arrow. No brand marks: Apple does not allow its logo on third-party sites, AWS allows plain text only, LinkedIn only its own asset, and Simple Icons has removed AWS, Java, Microsoft and LinkedIn. No company logo by default; a missing one shows nothing. Stack is text.</td></tr>
+<tr><td>5. Uneven content</td><td class="wrapok">Every part is optional and collapses. A card is only as tall as its content and sits beside the menu, on the same axis, so a three-line card (MKOM) reads as the detail of the selected line and the scene fills the rest. Nothing is padded to match a richer neighbour.</td></tr>
+<tr><td>6. Long text</td><td class="wrapok">One column of stacked sections at 56 to 62 characters, one larger lead sentence, and a 208 px rail of facts beside it. Never three columns.</td></tr>
+<tr><td>7. Scrolling</td><td class="wrapok">The inner scroll does not hold up: the menu captures the arrow keys for the whole page, so a keyboard user cannot scroll the panel today. Proposal: cards never scroll (every one fits a 1366×768 laptop); on Project and About the page scrolls and the left column and key hints stay fixed. Space and Page Down scroll; the arrows stay with the menu.</td></tr>
+<tr><td>8. Phones</td><td class="wrapok">One scrolling page: title, menu, then the content. On list screens every card is laid out under the menu and the whole card is the link to its item. A company page says what the company is before it lists anything. Contact addresses are the links. Menu lines become full-width 44 px targets (D-19). On sheets, the facts rail moves above the long text.</td></tr>
+<tr><td>9. What is missing</td><td class="wrapok"><b>Now:</b> a "my part" line and two to four technical decisions per project, each with its reason (the best back-end signal per word); a real card for companies without projects; a chosen list of main technologies on About. <b>Later:</b> one architecture diagram (Revyou or Stake Mate), real metrics you already have, LinkedIn recommendations. <b>Skip:</b> code excerpts, a GitHub activity graph, an uptime link.</td></tr>
+<tr><td>10. New fields</td><td class="wrapok">Listed with their cost in <a href="#content">section 6</a>.</td></tr>
+</table></div>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<h2 id="components">5. New components</h2>
+<div class="scroll"><table>
+<tr><th>Name</th><th>Use</th><th>Rules</th></tr>
+<tr><td>Card</td><td class="wrapok">The short panel: previews, the company card, Contact.</td><td class="wrapok">Centred beside the menu, where the panel is today. Fits the screen, never scrolls. Holds no link on a desktop; on a phone the whole card is one link. When the panel is narrower than 600 px (a tablet, a zoomed desktop) its two columns become one. Stays as short as its content.</td></tr>
+<tr><td>Sheet</td><td class="wrapok">The long panel: Project and About.</td><td class="wrapok">Starts at the top and scrolls with the page; the left column is sticky. One lead sentence, then <code>h2</code> sections. Not for previews.</td></tr>
+<tr><td>MetaLine</td><td class="wrapok">One line of facts that needs no labels (role · work mode).</td><td class="wrapok">At most three short items. Never repeats what the selected menu line already shows; on phones it adds the period.</td></tr>
+<tr><td>Shot</td><td class="wrapok">A landscape screenshot in a 16:9 window with a caption.</td><td class="wrapok">Only for a real image. Cropped from the top, hairline frame, caption below, <code>tone: light</code> veiled (20% in a card, 32% in a sheet, where the picture is much larger). Never a placeholder, never text on the image.</td></tr>
+<tr><td>PhoneScreens</td><td class="wrapok">Up to three portrait app screens side by side.</td><td class="wrapok">Native ratio, no drawn phone around them, no carousel. Not cropped into 16:9.</td></tr>
+<tr><td>Spec</td><td class="wrapok">Label and value pairs: rows in a card, a rail in a sheet.</td><td class="wrapok">Labels in sentence case, Steel, 15 px; values in Signal white and free to wrap. Not for sentences.</td></tr>
+<tr><td>Stack</td><td class="wrapok">The stack as text: one comma sentence in a card, a short list in the rail.</td><td class="wrapok">Text only, in the order of the content. No chips, no logos.</td></tr>
+<tr><td>Platforms</td><td class="wrapok">Where a project runs: a device glyph and the names.</td><td class="wrapok">One glyph per kind of device, always with the word. Only platforms that are shipped.</td></tr>
+<tr><td>Lines</td><td class="wrapok">The projects built at a company, inside its card.</td><td class="wrapok">Plain lines: no thumbnail, no rules between them, nothing that looks like a second menu (R-01).</td></tr>
+<tr><td>Slots "My part" and "Technical decisions"</td><td class="wrapok">Two new sections of the project sheet.</td><td class="wrapok">My part comes first, decisions last (the plain story stays in the middle). Each collapses when empty. A decision carries its reason.</td></tr>
+<tr><td>Facts</td><td class="wrapok">The free-form facts on About, two per row.</td><td class="wrapok">Must look right with zero to six facts of any length. No icon per fact.</td></tr>
+<tr><td>CareerList</td><td class="wrapok">Company, role and period on About, built from the companies.</td><td class="wrapok">A plain table without rules, never bars on a time axis (unless months exist, D-16).</td></tr>
+<tr><td>Channels</td><td class="wrapok">Contact: every channel with its address and note.</td><td class="wrapok">On a desktop the address is selectable text and the menu line is the link; the selected row is heavier (not a color cue). On a phone each address is the link, with a 44 px target. No information depends on the selection.</td></tr>
+<tr><td>Icon</td><td class="wrapok">Seven Lucide glyphs: phone, monitor, globe, watch, chat, external link, arrow.</td><td class="wrapok">Never in the left column, never on a heading, never alone, never for a technology.</td></tr>
+</table></div>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<h2 id="content">6. New content fields and what you need to supply</h2>
+<h3>Fields</h3>
+<div class="scroll"><table>
+<tr><th>Field</th><th>What it is</th><th>Cost</th></tr>
+<tr><td><code>project.platforms</code></td><td class="wrapok">List of shipped platforms. Pre-filled in the mock-ups from each project's own text.</td><td class="wrapok">1 min each to confirm</td></tr>
+<tr><td><code>project.cover.caption</code></td><td class="wrapok">What the picture shows, EN and PT.</td><td class="wrapok">2 min each</td></tr>
+<tr><td><code>project.cover.tone</code></td><td class="wrapok"><code>light</code> or <code>dark</code>. Can be measured at build time instead of typed.</td><td class="wrapok">none</td></tr>
+<tr><td><code>project.screens[]</code></td><td class="wrapok">Two or three portrait screens for the phone apps (PsicoID, Revyou app, Sipcurve).</td><td class="wrapok">about 20 min per app</td></tr>
+<tr><td><code>project.part</code></td><td class="wrapok">"My part": one or two sentences, EN and PT.</td><td class="wrapok">5 min each</td></tr>
+<tr><td><code>project.decisions[]</code></td><td class="wrapok">Two to four points, each with its reason, EN and PT. Whatever moves here leaves the <code>solution</code> text, so nothing is said twice.</td><td class="wrapok">15 min each</td></tr>
+<tr><td>cover per language</td><td class="wrapok">Optional <code>src: { en, pt }</code>, like the résumé. Today the English page shows PsicoID's Portuguese site and the Portuguese pages show Revyou's and Stake Mate's English ones.</td><td class="wrapok">one more capture each</td></tr>
+<tr><td><code>project.links[]</code></td><td class="wrapok">Label and URL pairs ("App Store", "Google Play", "Site"), replacing the single <code>demo</code>. Today PsicoID says iOS, Android and web but links only the site.</td><td class="wrapok">5 min each</td></tr>
+<tr><td><code>company.highlights[]</code></td><td class="wrapok">Two to four lines on what you did there. MKOM needs it most.</td><td class="wrapok">15 min per company</td></tr>
+<tr><td><code>company.stack</code>, <code>company.url</code></td><td class="wrapok">Technologies (already named in the summaries) and the company's site, as proof it exists.</td><td class="wrapok">5 min per company</td></tr>
+<tr><td>start and end months</td><td class="wrapok">Optional, for companies. Without them Compasso's four months read as "2020".</td><td class="wrapok">10 min in total</td></tr>
+<tr><td><code>profile.headline</code></td><td class="wrapok">Your title in one line, EN and PT.</td><td class="wrapok">yours to write</td></tr>
+<tr><td><code>profile.skills[]</code></td><td class="wrapok">About ten technologies in your order. Not derived: the union of the project stacks is mostly front-end and mobile.</td><td class="wrapok">10 min</td></tr>
+<tr><td><code>company.logo</code>, <code>project.icon</code></td><td class="wrapok">Optional and only if you choose D-06 or D-07.</td><td class="wrapok">15 min each, plus permission</td></tr>
+</table></div>
+<h3>Materials, in order of value to a recruiter</h3>
+<ol>
+  <li><b>Résumé PDF</b> and <b>your title in one line</b>.</li>
+  <li><b>Bio</b> and <b>real facts</b>: city and time zone, languages with level, focus, availability. All four facts in <code>profile.yaml</code> are still placeholders.</li>
+  <li><b>One sentence on how Idealizer (2022 to now), MKOM (2023 to 2025) and QuikDev (2022 to 2023) relate.</b> The overlap is visible in the menu today, and a reader will ask. No layout hides it and nobody but you can write it.</li>
+  <li><b>"My part" for each of the six projects</b>, and the <b>API stack of PsicoID</b> (its stack list names no back-end technology, although the text says "an API of its own").</li>
+  <li><b>Screenshots.</b> Three exist (PsicoID, Revyou, Stake Mate) and all three are marketing home pages. Prefer the product itself: your own screens, sample data, little text. Missing: Betty, Sipcurve, Revyou app. Notes on the existing ones: the Revyou shot shows large counters (2,184,063 titles) that a skimmer reads as your numbers, and third-party posters; the Stake Mate shot has its own EN / PT toggle and an 18+ notice; the PsicoID shot is in Portuguese on the English page and shows sample patient names; two of them carry App Store and Google Play badges.</li>
+  <li><b>Photo</b> (4:5 portrait).</li>
+  <li><b>Highlights for the four companies without projects</b>, QuikDev first: its summary already describes two engagements that could each be a line.</li>
+  <li><b>Sipcurve:</b> its stack lists Kotlin and Jetpack Compose while it runs only on Apple devices (the Android port is in progress). Either drop them until it ships or say so on the page.</li>
+</ol>
+<h3>Gaps marked in the mock-ups</h3>
+<p><code>[SUA FOTO]</code>, <code>[SEU TÍTULO]</code>, <code>[SUA BIO]</code>, the four facts, <code>[SUAS TECNOLOGIAS PRINCIPAIS]</code>, <code>[CURRÍCULO.PDF]</code> and <code>[PDF]</code>, <code>[SEU PAPEL]</code>, <code>[DUAS A QUATRO DECISÕES TÉCNICAS]</code>, <code>[TELA DO APP]</code> ×3 and its caption. Three things in the mock-ups are not in the YAML yet and are declared at the top of <code>build.py</code>: the platforms of each project (taken from its own text), the three cover screenshots, and their captions.</p>
+
+<!-- ───────────────────────── 7 ───────────────────────── -->
+<h2 id="decisions">7. Decisions that are yours</h2>
+<p>The first option of each row is the one drawn in the mock-ups.</p>
+<h3>Before anything is built</h3>
+<div class="scroll"><table>
+<tr><th>#</th><th>Decision</th><th>Options</th></tr>
+<tr><td>D-01</td><td class="wrapok">Which path</td><td class="wrapok"><b>A. Dossier</b> · B. Showcase · C. Spec sheet</td></tr>
+<tr><td>D-02</td><td class="wrapok">Scrolling on Project and About. This changes an approved layout.</td><td class="wrapok"><b>a.</b> The sheet starts at the top and the page scrolls, with the menu and key hints fixed · <b>b.</b> Keep the centred panel that scrolls inside itself (the keyboard problem stays)</td></tr>
+<tr><td>D-02b</td><td class="wrapok">Where a short card sits</td><td class="wrapok"><b>a.</b> Centred beside the menu, as the panel is today (its edges move when cards differ in height) · <b>b.</b> Hanging from one fixed top line (edges never move, but a short card ends up far from the selected line; the review found it detached)</td></tr>
+<tr><td>D-03</td><td class="wrapok">Where a company's summary lives</td><td class="wrapok"><b>a.</b> In a card on the right, on all five company pages · <b>b.</b> In the left column, as today</td></tr>
+<tr><td>D-04</td><td class="wrapok">Light screenshots</td><td class="wrapok"><b>b.</b> Night veil, 20% in cards and 32% in sheets · a. Natural · c. 80% size on a mat (samples above)</td></tr>
+<tr><td>D-05</td><td class="wrapok">Order on a project page</td><td class="wrapok"><b>a.</b> One sentence, picture, then text and facts · <b>b.</b> Text first, picture after "what I did" (the engineer's preference)</td></tr>
+<tr><td>D-10</td><td class="wrapok">List screens on a phone</td><td class="wrapok"><b>a.</b> Every card under the menu · <b>b.</b> Menu only, as today · <b>c.</b> The role as a second line of each menu item (touches the frozen menu)</td></tr>
+</table></div>
+<h3>Can wait</h3>
+<div class="scroll"><table>
+<tr><th>#</th><th>Decision</th><th>Options</th></tr>
+<tr><td>D-06</td><td class="wrapok">Company logos</td><td class="wrapok"><b>a.</b> None · <b>b.</b> One colour (Signal white), only when the company supplies and allows it; nothing when missing</td></tr>
+<tr><td>D-07</td><td class="wrapok">App icons in their own colour beside a project's name</td><td class="wrapok"><b>a.</b> No (a new coloured element in the interface) · <b>b.</b> Yes, small, your own apps only</td></tr>
+<tr><td>D-08</td><td class="wrapok">Stack</td><td class="wrapok"><b>a.</b> Plain text · <b>b.</b> Logo chips (with holes for AWS, Java and four more)</td></tr>
+<tr><td>D-09</td><td class="wrapok">Platforms</td><td class="wrapok"><b>a.</b> Generic device glyph and the word · <b>b.</b> Words only</td></tr>
+<tr><td>D-11</td><td class="wrapok">The two new slots on a project page, and their labels. Note: beside "My part", the existing "What I did" reads as a description of the whole product, so one of the two labels needs your rewording.</td><td class="wrapok"><b>a.</b> Adopt "My part" and "Technical decisions" · <b>b.</b> Only one of them · <b>c.</b> Neither</td></tr>
+<tr><td>D-12</td><td class="wrapok">The "Result" label. Five of the six results say where the product is available, not an outcome.</td><td class="wrapok"><b>a.</b> Keep "Result" · <b>b.</b> Rename it (your wording, for example "Where it is now")</td></tr>
+<tr><td>D-13</td><td class="wrapok">Where your one-line title appears</td><td class="wrapok"><b>a.</b> On About only · <b>b.</b> Also on the home page, under the name (a deep link today never says what you do)</td></tr>
+<tr><td>D-14</td><td class="wrapok">Contact</td><td class="wrapok"><b>a.</b> Every channel visible; on a desktop the address is text and the menu line is the link, on a phone the address is the link · <b>b.</b> One channel at a time, as today</td></tr>
+<tr><td>D-15</td><td class="wrapok">Links of a project</td><td class="wrapok"><b>a.</b> A list with plain labels ("App Store", "Google Play", "Site") · <b>b.</b> The single live link, as today. The action "Live demo" on a store page is also yours to rename.</td></tr>
+<tr><td>D-16</td><td class="wrapok">Career list on About</td><td class="wrapok"><b>a.</b> Plain list · <b>b.</b> Nothing · <b>c.</b> A timeline, only if months are added and the overlap sentence exists</td></tr>
+<tr><td>D-17</td><td class="wrapok">A "Contact" item in a project's actions (from a company project, Contact is four actions away)</td><td class="wrapok"><b>a.</b> No change · <b>b.</b> Add it</td></tr>
+<tr><td>D-18</td><td class="wrapok">Order of side projects. The first one sets the impression.</td><td class="wrapok"><b>a.</b> By date, as today · <b>b.</b> An explicit order you choose</td></tr>
+<tr><td>D-19</td><td class="wrapok">The menu on a phone. This touches the approved frame.</td><td class="wrapok"><b>a.</b> Left aligned, the selection bar across the full width, lines 44 px tall (in the mock-ups) · <b>b.</b> As today: a centred block with lines about 30 px tall, under the usual touch target</td></tr>
+</table></div>
+
+<!-- ───────────────────────── 8 ───────────────────────── -->
+<h2 id="defects">8. Defects found in the current build</h2>
+<p>Not design choices: these exist today and the recommended path fixes or avoids them.</p>
+<ul>
+  <li><b>Keyboard cannot scroll the project panel.</b> <code>MenuList</code> takes ↑↓ and W/S for the whole document, and the long panel scrolls inside itself (R-11).</li>
+  <li><b>Links inside previews are unreachable by keyboard.</b> Tab moves to the next menu line, which swaps the preview.</li>
+  <li><b>Without JavaScript, only the first preview exists for the reader.</b> Previews 2 to n carry the <code>hidden</code> attribute in the HTML. Ship them visible and let the script hide them; phones then need no special case.</li>
+  <li><b>Phones never show a contact address</b> or any company or project summary on list screens: previews are <code>display: none</code>.</li>
+  <li><b>Menu lines on phones are about 30 px tall,</b> below the 44 px touch target.</li>
+  <li><b>Heading order:</b> the project page jumps from <code>h1</code> to <code>h3</code>.</li>
+  <li><b>Contrast depends on the blur.</b> The panel is 78% Night over the scene. At the brightest point Steel passes 4.5:1 by about 0.1, and only because of the blur; where <code>backdrop-filter</code> is missing (Safari before 18 needs the <code>-webkit-</code> prefix) it can drop to 3.4:1. The mock-ups use an 86% surface, which keeps Steel at 4.56:1 over pure white with no blur at all.</li>
+  <li><b>Three texts are under 14 px:</b> the Open source badge (0.62em, about 10 px in a subtitle) and the period on a menu line (0.7em) are sized from a small parent. <code>max(14px, …)</code> fixes both without touching the look at desktop sizes.</li>
+  <li><b>Nothing between 761 and about 1100 px.</b> The only breakpoint is 760 px, so a tablet or a desktop at 150% zoom keeps two columns inside a panel that is too narrow. The mock-ups let the panel measure itself (a container query).</li>
+  <li><b>Selection follows the pointer,</b> so once previews carry images each one needs fixed dimensions and eager decoding, or the panel will jump under the mouse.</li>
+</ul>
+
+<!-- ───────────────────────── 9 ───────────────────────── -->
+<h2 id="method">9. How this was done</h2>
+<ul>
+  <li>Read <code>AGENTS.md</code>, all of <code>src/content/</code>, the views and components; ran the site and captured every screen in both sizes; read the earlier canvas ("KB Portfolio: expansion ideas") and its three real screenshots.</li>
+  <li>A panel of nine: three path advocates, three researchers (imagery on dark interfaces; icon coverage, licences and brand guidelines; what back-end portfolios show and how recruiters scan), three judges.</li>
+  <li>Mock-ups generated from the YAML (<code>build.py</code>), captured at exact sizes (<code>capture.mjs</code>), checked for horizontal overflow (none) and that every card fits a 1366×768 laptop.</li>
+  <li>A second panel reviewed the mock-ups through five lenses (recruiter, content fidelity, rules and taste, accessibility, visual quality), and a skeptic tried to refute each finding: 43 were confirmed, 6 refuted. The confirmed ones were fixed in the mock-ups or are listed in this page as your decisions or as defects of the current build. The mock-ups were then captured again at 1440, 1366, 1024, 820 and 390 px in both languages, with no horizontal overflow.</li>
+  <li>What that review changed: the Experience page overflowed sideways on phones (fixed); cards went back to the menu's axis instead of a fixed top line; rows that imitated the menu became plain lines; the stack became a comma sentence; a company page on a phone now shows its summary before its menu; Contact addresses became links on phones; Contact's "today" state got X back; the invented cut of "technical decisions" became a marker; the Telegram glyph that resembled its logo was replaced; the left column on sheet screens was realigned with the site (within 1 px); panels became single-column on tablets; a long address now breaks at a slash; links inside a card exist only on phones and have 44 px targets; the platform words sit on their row's baseline; the PsicoID cover was trimmed where it cut through two badges.</li>
+</ul>
+<p class="muted">Sources the researchers opened include the Ladders résumé eye-tracking study (7.4 s initial screen), Nielsen Norman Group on F-pattern scanning, Apple's and AWS's trademark guidelines, LinkedIn's brand page, the Simple Icons removal records and Lucide's brand-logo statement. No reliable figure was found for how many recruiters read on a phone; "often on a phone" is an assumption.</p>
+<p class="muted">Rebuild: <code>python -I design/mockups/rich-content/build.py</code>, then <code>node design/mockups/rich-content/capture.mjs</code>. Serve the repo root with the <code>design-files</code> entry in <code>.claude/launch.json</code> and open <code>/design/mockups/rich-content/</code>.</p>
+
+</div>
+
+<script>
+const SCREENS = [
+  { name: 'Experience', url: '/experience', five: 'Which companies, in what role, and what was built at each.',
+    states: [
+      ['experience-full', 'Full', 'Idealizer selected: role, summary and the two projects built there, with where each runs. The period is not repeated: it is on the selected menu line.'],
+      ['experience-empty', 'Today, thinnest case', 'MKOM selected: one line of summary and no projects. The card is three lines tall, beside the selected line, and the scene takes the rest. On the phone, all five companies can be read without a tap, and each card opens its company.'],
+    ] },
+  { name: 'Company', url: '/experience/<company>', five: 'What the company is, then the selected project in one card.',
+    states: [
+      ['company-full', 'Full', 'Idealizer with PsicoID selected. The company card on top is the same on all five company pages; the project card below changes with the selection.'],
+      ['company-empty', 'Today, thinnest case', 'MKOM has no projects, so the page is its card and the way back; on the phone the card comes before the menu. Highlights, technologies and the company site (new optional fields) would grow this card.'],
+    ] },
+  { name: 'Side projects', url: '/side-projects', five: 'What each project is, what it looks like, where it runs.',
+    states: [
+      ['side-projects-full', 'Full', 'Revyou selected: one sentence, then the whole screenshot beside where it runs and the stack.'],
+      ['side-projects-empty', 'Today, no image', 'Betty selected: no cover yet, so the card is text only. Nothing stands in for the picture.'],
+    ] },
+  { name: 'Project', url: '/projects/<slug>', five: 'One sentence, a picture, where it runs. Then the reading, with the facts beside it.',
+    states: [
+      ['project-full', 'Full', 'PsicoID with the two proposed slots: my part first, technical decisions last. Scroll inside the frame: the menu stays put.'],
+      ['project-empty', 'Today, no image', 'Betty as it is in the content today.'],
+      ['project-app', 'Phone app, proposed', 'Revyou app with the slot for three portrait screens. The frames are dashed because the screens do not exist yet.'],
+    ] },
+  { name: 'About', url: '/about', five: 'Who, a one-line title, where and what he is open to, then the career at a glance.',
+    states: [
+      ['about-full', 'Full', 'With a photo, a title line, chosen technologies and the résumé in the menu. Everything in brackets is yours to write.'],
+      ['about-empty', 'Today', 'No photo, placeholder bio, no résumé. The career list and the profile links come from real data, so the screen is not empty.'],
+    ] },
+  { name: 'Contact', url: '/contact', five: 'Every way to reach him, readable and copyable, on any device.',
+    states: [
+      ['contact-full', 'Full', 'With the résumé. The row of the selected menu line is heavier; nothing is hidden on the others. On the phone each address is the link.'],
+      ['contact-empty', 'Today', 'The four channels in the profile, no résumé.'],
+    ] },
+];
+
+let lang = 'pt';
+const stamp = Date.now(); // the pages are regenerated often; never show a cached one
+const root = document.getElementById('screens');
+root.innerHTML = SCREENS.map((screen) => `
+  <h3>${screen.name}</h3>
+  <p class="muted"><code>${screen.url.replace(/</g, '&lt;')}</code> · In five seconds: ${screen.five}</p>
+  ${screen.states.map(([file, label, note]) => `
+    <div class="state">
+      <p><b>${label}.</b> ${note}</p>
+      <div class="pair">
+        <div><div class="frame desktop" data-w="1440"><iframe data-file="${file}" title="${screen.name}, ${label}, desktop" loading="lazy"></iframe></div><div class="cap">1440 × 900</div></div>
+        <div><div class="frame phone" data-w="390"><iframe data-file="${file}" title="${screen.name}, ${label}, phone" loading="lazy"></iframe></div><div class="cap">390 × 844</div></div>
+      </div>
+    </div>`).join('')}
+`).join('');
+
+function load() {
+  document.querySelectorAll('iframe[data-file]').forEach((frame) => {
+    frame.src = `pages/${lang}-${frame.dataset.file}.html?v=${stamp}`;
+  });
+  document.querySelectorAll('.switch button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+  });
+}
+function fit() {
+  document.querySelectorAll('.frame').forEach((frame) => {
+    frame.style.setProperty('--s', frame.clientWidth / Number(frame.dataset.w));
+  });
+}
+document.querySelectorAll('.switch button').forEach((button) => {
+  button.addEventListener('click', () => { lang = button.dataset.lang; load(); });
+});
+// Frames can change width without a window resize (a pane opening, the column collapsing).
+const watcher = new ResizeObserver(fit);
+document.querySelectorAll('.frame').forEach((frame) => watcher.observe(frame));
+fit();
+load();
+</script>
+</body>
+</html>

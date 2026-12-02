@@ -1,0 +1,158 @@
+[
+  {
+    "name": "pt-experience-full",
+    "lang": "pt",
+    "state": "experience-full",
+    "long": false
+  },
+  {
+    "name": "pt-experience-empty",
+    "lang": "pt",
+    "state": "experience-empty",
+    "long": false
+  },
+  {
+    "name": "pt-company-full",
+    "lang": "pt",
+    "state": "company-full",
+    "long": false
+  },
+  {
+    "name": "pt-company-empty",
+    "lang": "pt",
+    "state": "company-empty",
+    "long": false
+  },
+  {
+    "name": "pt-side-projects-full",
+    "lang": "pt",
+    "state": "side-projects-full",
+    "long": false
+  },
+  {
+    "name": "pt-side-projects-empty",
+    "lang": "pt",
+    "state": "side-projects-empty",
+    "long": false
+  },
+  {
+    "name": "pt-project-full",
+    "lang": "pt",
+    "state": "project-full",
+    "long": true
+  },
+  {
+    "name": "pt-project-empty",
+    "lang": "pt",
+    "state": "project-empty",
+    "long": true
+  },
+  {
+    "name": "pt-project-app",
+    "lang": "pt",
+    "state": "project-app",
+    "long": true
+  },
+  {
+    "name": "pt-about-full",
+    "lang": "pt",
+    "state": "about-full",
+    "long": true
+  },
+  {
+    "name": "pt-about-empty",
+    "lang": "pt",
+    "state": "about-empty",
+    "long": true
+  },
+  {
+    "name": "pt-contact-full",
+    "lang": "pt",
+    "state": "contact-full",
+    "long": false
+  },
+  {
+    "name": "pt-contact-empty",
+    "lang": "pt",
+    "state": "contact-empty",
+    "long": false
+  },
+  {
+    "name": "en-experience-full",
+    "lang": "en",
+    "state": "experience-full",
+    "long": false
+  },
+  {
+    "name": "en-experience-empty",
+    "lang": "en",
+    "state": "experience-empty",
+    "long": false
+  },
+  {
+    "name": "en-company-full",
+    "lang": "en",
+    "state": "company-full",
+    "long": false
+  },
+  {
+    "name": "en-company-empty",
+    "lang": "en",
+    "state": "company-empty",
+    "long": false
+  },
+  {
+    "name": "en-side-projects-full",
+    "lang": "en",
+    "state": "side-projects-full",
+    "long": false
+  },
+  {
+    "name": "en-side-projects-empty",
+    "lang": "en",
+    "state": "side-projects-empty",
+    "long": false
+  },
+  {
+    "name": "en-project-full",
+    "lang": "en",
+    "state": "project-full",
+    "long": true
+  },
+  {
+    "name": "en-project-empty",
+    "lang": "en",
+    "state": "project-empty",
+    "long": true
+  },
+  {
+    "name": "en-project-app",
+    "lang": "en",
+    "state": "project-app",
+    "long": true
+  },
+  {
+    "name": "en-about-full",
+    "lang": "en",
+    "state": "about-full",
+    "long": true
+  },
+  {
+    "name": "en-about-empty",
+    "lang": "en",
+    "state": "about-empty",
+    "long": true
+  },
+  {
+    "name": "en-contact-full",
+    "lang": "en",
+    "state": "contact-full",
+    "long": false
+  },
+  {
+    "name": "en-contact-empty",
+    "lang": "en",
+    "state": "contact-empty",
+    "long": false
+  }
+]

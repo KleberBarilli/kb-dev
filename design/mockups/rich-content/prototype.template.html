@@ -1,0 +1,761 @@
+<title>KB Portfolio: protótipo das telas internas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700&family=Saira+Semi+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap">
+<style>
+/* Page around the prototype: neutral and dark on purpose (one look), so the prototype is the only thing with an identity. */
+:root{--pg:#101215;--card:#191c20;--ink:#e9ebee;--ink2:#a4a9b1;--line:#2c3036;--hot:#f0731e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:1240px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page h1{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:650}
+.page > p{margin:0 0 4px;color:var(--ink2);max-width:78ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--pg);padding:14px 0 12px;margin-top:14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 13px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{border-color:var(--hot);background:#2a1c12}
+.seg button:focus-visible,.go-link:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.seg .tag{font-size:12px;color:var(--hot);margin-left:6px}
+.seg-label{font-size:13px;color:var(--ink2);margin-right:2px;align-self:center}
+.now-line{margin:14px 0 10px;font-size:17px}
+.now-line b{color:var(--hot)}
+.crumb{font-size:14px;color:var(--ink2);margin:0 0 10px}
+.crumb code{font:13px ui-monospace,Consolas,monospace;background:#22262b;padding:1px 6px;border-radius:4px;color:var(--ink)}
+.wrap{position:relative;margin:0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#070b11}
+.wrap.desktop{width:100%;aspect-ratio:1440/900}
+.wrap.phone{width:min(390px,100%);aspect-ratio:390/844;border-radius:20px}
+.help{font-size:14px;color:var(--ink2);margin:10px 0 0}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.notes > div{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:14px 18px;min-width:0}
+.notes h2{font-size:15px;margin:0 0 6px;font-weight:650}
+.notes ul{margin:0;padding-left:1.1em}
+.notes li{margin:3px 0;font-size:15px}
+.jump{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:14px 18px}
+.jump h2{font-size:15px;margin:0 0 8px;font-weight:650}
+.jump .seg button{font-size:14px;min-height:36px;padding:5px 11px}
+.opts{margin-top:14px;border:1px solid var(--hot);background:var(--card);border-radius:8px;padding:14px 18px}
+.opts h2{font-size:15px;margin:0 0 2px;font-weight:650}
+.opts > p{margin:0 0 12px;font-size:14px;color:var(--ink2)}
+.opts .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.opt .q{font-size:14px;color:var(--ink2);margin-bottom:5px}
+.opt .q button{font:inherit;color:#f39a5b;background:none;border:0;padding:0;margin-left:6px;cursor:pointer;text-decoration:underline}
+.opts .seg button{font-size:14px;min-height:36px;padding:5px 11px}
+@media (max-width:720px){.notes,.opts .grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ───────────── The prototype: a 1440x900 (or 390x844) screen, scaled to fit. Palette "Night operation" only. ───────────── */
+.stage{position:absolute;top:0;left:0;width:1440px;height:900px;transform-origin:0 0;transform:scale(var(--s,.5));overflow:hidden;
+  --bg:#070b11;--haze:#1e3247;--text:#eaf0f5;--muted:#8796a6;--accent:#f0731e;
+  --hair:rgba(234,240,245,.13);--hair2:rgba(234,240,245,.26);--inset:#0f1a26;--surface:rgba(7,11,17,.86);
+  --f-display:'Saira Condensed',sans-serif;--f-menu:'Saira Semi Condensed',sans-serif;--f-body:'Saira',sans-serif;
+  background:var(--bg);color:var(--text);font:400 16px/1.6 var(--f-body);outline:none}
+.stage.phone{width:390px;height:844px}
+.stage *{box-sizing:border-box}
+.stage a{color:var(--accent)}
+.stage kbd{font:inherit;font-weight:500;color:var(--text);border:1px solid var(--accent);border-radius:3px;padding:0 7px;margin-right:7px}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene img{position:absolute;left:-3%;top:-3%;width:106%;height:106%;object-fit:cover;object-position:62% 50%}
+.scene i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,17,.7) 0%,transparent 55%)}
+.phone .scene img{object-position:66% 50%}
+.phone .scene i{background:linear-gradient(0deg,rgba(7,11,17,.8) 0%,transparent 70%)}
+.scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+.scr{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}
+.lang{position:absolute;top:22px;right:37px;z-index:1;font:600 17px var(--f-menu);letter-spacing:.06em;color:var(--muted);display:flex;gap:12px;align-items:center;height:44px}
+.lang b{color:var(--text);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.35em}
+.phone .lang{top:12px;right:16px;font-size:15px}
+
+/* Frame: the approved left column */
+.main{display:grid;grid-template-columns:432px minmax(0,1fr);align-items:center;column-gap:58px;padding:81px 72px 36px 115px}
+.main.home{display:flex;flex-direction:column;justify-content:center;padding:54px 58px 54px 202px}
+.stage h1{margin:0 0 8px .2em;font:700 63px/.95 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.home h1{font-size:84px;margin-bottom:18px}
+.sub{margin:0 0 22px .45em;font-size:16px;line-height:1.5;color:var(--muted)}
+.left-summary{margin:-10px 0 8px .45em;max-width:44ch;font-size:15px;line-height:1.6}
+.col-in > nav{margin-top:14px}
+.menu{list-style:none;margin:0;padding:0;width:min(460px,100%)}
+.menu a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:.2em .45em;font:600 26px/1.2 var(--f-menu);text-transform:uppercase;letter-spacing:.02em;color:var(--text);text-decoration:none;cursor:pointer}
+.home .menu a{font-size:34px}
+.menu .meta{font-size:.7em;font-weight:500;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.menu .back{margin-top:.8em}
+.menu a.sel{background:var(--text);color:var(--bg)}
+.menu a.sel .meta{color:#4a525b}
+.menu a.sel .badge{color:var(--bg)}
+.badge{display:inline-block;margin-left:.6em;padding:.05em .45em;color:var(--accent);border:1px solid currentColor;border-radius:3px;font:500 .62em var(--f-menu);letter-spacing:.03em;text-transform:none;vertical-align:.15em;white-space:nowrap}
+.hints{display:flex;gap:22px;height:52px;align-items:center;padding:0 58px;font-size:14px;color:var(--muted)}
+.area{min-width:0;max-width:860px;display:flex;flex-direction:column;gap:14px}
+
+/* Sheets: the page scrolls, the left column and the hints stay */
+.scr.sheet .main{align-items:start}
+.scr.sheet .col{position:sticky;top:0;height:848px;margin:-81px 0 -36px;padding:81px 0 36px;display:flex;flex-direction:column;justify-content:center}
+.scr.sheet .hints{position:sticky;bottom:0}
+
+/* Shared parts on the right */
+.panel{background:var(--surface);border:1px solid var(--hair);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card{display:flex;flex-direction:column;gap:16px;padding:26px 32px 24px}
+.name{margin:0;font:600 28px/1.15 var(--f-menu);text-transform:uppercase;letter-spacing:.02em}
+.sec{margin:0 0 8px;font:600 20px/1.25 var(--f-menu)}
+.panel p{margin:0;font-size:16px;line-height:1.6;max-width:62ch;text-wrap:pretty}
+.panel p.lead{font-size:18px;line-height:1.5}
+.muted,.todo{color:var(--muted)}
+.label{margin:0 0 8px;font:500 15px/1.3 var(--f-menu);color:var(--muted)}
+.panel p.hint{font-size:14px;color:var(--muted)}
+.panel p.meta{display:flex;flex-wrap:wrap;margin-top:6px;font-size:15px;line-height:1.5;color:var(--muted)}
+.meta span{white-space:nowrap}
+.meta span:not(:last-child)::after{content:'·';margin:0 .6em}
+.media{position:relative;overflow:hidden;background:var(--inset);border:1px solid var(--hair);aspect-ratio:16/9}
+.media img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.media[data-tone=light]::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:.2;pointer-events:none}
+.sheet-p .media[data-tone=light]::after{opacity:.32}
+figure{margin:0}
+figcaption{margin-top:8px;font-size:14px;line-height:1.45;color:var(--muted)}
+.spec{display:grid;gap:8px 0;margin:0}
+.spec > div{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:baseline}
+.spec dt{font:500 15px var(--f-menu);color:var(--muted)}
+.spec dd{margin:0;font-size:15px;line-height:1.5}
+.spec.up{gap:14px 0}
+.spec.up > div{grid-template-columns:minmax(0,1fr);row-gap:2px}
+.list{list-style:none;margin:0;padding:0}
+.plats{display:flex;flex-wrap:wrap;gap:4px 16px}
+.plat{white-space:nowrap}
+.ic{display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-2px;fill:none;stroke:var(--muted);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ext{text-decoration:none;overflow-wrap:break-word;cursor:pointer}
+.ext .ic{width:14px;height:14px;margin:0 0 0 6px;stroke:var(--accent)}
+.dashed{display:grid;place-items:center;border:1px dashed var(--hair2);color:var(--muted);font-size:14px;line-height:1.3;text-align:center}
+.toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:5;background:var(--text);color:var(--bg);font:500 15px var(--f-body);padding:8px 16px;border-radius:4px;white-space:nowrap}
+
+/* ── HOJE: the site as it is ── */
+.v-now .panel{background:rgba(7,11,17,.78);padding:28px 32px;max-height:648px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+.v-now .panel.tall{max-height:723px}
+.v-now .panel h2{margin:0 0 6px;font:600 29px/1.15 var(--f-menu);text-transform:uppercase;letter-spacing:.02em}
+.v-now .panel h3{margin:24px 0 6px;font:600 17px var(--f-menu);color:var(--muted)}
+.v-now .panel p{max-width:64ch}
+.v-now .panel p + p{margin-top:12px}
+.v-now .panel ul{margin:0;padding:0;list-style:none;font-size:16px;line-height:1.8}
+.v-now .panel dl{display:grid;grid-template-columns:minmax(90px,140px) 1fr;gap:6px 18px;margin:18px 0 0;font-size:15px;line-height:1.5}
+.v-now .panel dt{color:var(--muted)}
+.v-now .panel dd{margin:0}
+.v-now .panel .media{margin-bottom:18px}
+.v-now .panel .media.short{aspect-ratio:auto;height:170px}
+.v-now .panel .hint{margin-top:22px}
+.v-now .value{margin:10px 0 8px !important;font-size:23px !important}
+.v-now .photo{width:160px;height:160px;margin-bottom:20px}
+
+/* ── A · DOSSIÊ ── */
+.lines{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px 16px;font-size:16px;line-height:1.5}
+.lines li{display:contents}
+.what{font-weight:500}
+.body2{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:24px;align-items:start}
+.sheet-p{display:flex;flex-direction:column;gap:26px;padding:28px 32px 36px}
+.sheet-p > p.lead{font-size:20px;line-height:1.45;max-width:58ch}
+.sheet-b{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:40px}
+.sheet-m{display:flex;flex-direction:column;gap:26px}
+.rail{padding-left:24px;border-left:1px solid var(--hair)}
+.who{display:grid;grid-template-columns:168px minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 28px;align-items:start}
+.who.nophoto{grid-template-columns:minmax(0,1fr)}
+.who .photo{grid-row:1 / span 2;width:168px;aspect-ratio:4/5}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin:0;padding-top:24px;border-top:1px solid var(--hair)}
+.facts dt{font:500 15px var(--f-menu);color:var(--muted)}
+.facts dd{margin:2px 0 0;font-size:16px}
+.career{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.career li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 104px;column-gap:16px;align-items:baseline}
+.career .when{text-align:right;color:var(--muted);white-space:nowrap}
+.channels{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.channels li{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--hair)}
+.channels .k{font:500 15px var(--f-menu);color:var(--muted)}
+.channels .v{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.channels .n{grid-column:2;font-size:14px;line-height:1.45;color:var(--muted)}
+.channels li.on .v{font-weight:500}
+.go{display:none}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.logo{flex:none;width:104px;height:36px}
+.shots3{display:flex;justify-content:center;gap:5%;padding:5% 8%;aspect-ratio:16/9;background:var(--inset);border:1px solid var(--hair)}
+.shots3 span{flex:0 1 26%;aspect-ratio:9/19.5;border-radius:12px}
+/* Decisions of proposal A that can be switched live */
+.stage[data-light=natural] .media[data-tone=light]::after,.stage[data-light=mat] .media[data-tone=light]::after{display:none}
+.stage[data-light=mat] .media[data-tone=light]{display:grid;place-items:center;background:var(--bg)}
+.stage[data-light=mat] .media[data-tone=light] img{width:80%;height:80%}
+.v-a.pos-top .scr:not(.sheet) .area{align-self:start}
+
+/* ── B · VITRINE: the picture is the stage, the text is its caption ── */
+.v-b .area.bottom{align-self:stretch;justify-content:flex-end;min-height:731px}
+.b-stage{display:grid;gap:14px}
+.b-stage.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.b-stage figcaption{margin-top:6px}
+.b-plate{display:flex;flex-direction:column;gap:12px;padding:22px 28px;background:var(--surface);border:1px solid var(--hair);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.b-plate p{margin:0;max-width:62ch;text-wrap:pretty}
+.b-plate p.lead{font-size:19px;line-height:1.45}
+.b-plate p.meta{display:flex;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.b-plate p.hint{font-size:14px;color:var(--muted)}
+.b-big{font:500 32px/1.2 var(--f-body);overflow-wrap:anywhere}
+.b-who{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.b-who .photo{width:240px;aspect-ratio:4/5}
+.b-who.nophoto{grid-template-columns:minmax(0,1fr)}
+
+/* ── C · FICHA TÉCNICA: no pictures, everything is aligned data ── */
+.v-c .area{align-self:start}
+.c-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.c-head .when{font:500 17px var(--f-menu);color:var(--muted);white-space:nowrap}
+.c-rows{margin:0;border-top:1px solid var(--hair)}
+.c-rows > div{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--hair)}
+.c-rows dt{font:500 15px var(--f-menu);color:var(--muted)}
+.c-rows dd{margin:0;font-size:15px;line-height:1.5}
+.tl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px 0}
+.tl i{display:block;height:8px;background:rgba(135,150,166,.45)}
+.tl i.on{background:var(--text)}
+.tl span{grid-row:6;padding:5px 0 0 5px;border-left:1px solid var(--hair2);font-size:12px;line-height:1.3;color:var(--muted)}
+
+/* ───────────── Phone ───────────── */
+.phone .main,.phone .scr.sheet .main{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:76px 23px 34px;gap:28px}
+.phone .main.home{justify-content:flex-end;padding:51px 23px 34px;min-height:792px}
+.phone h1{font-size:36px}
+.phone .home h1{font-size:40px}
+.phone .menu a{font-size:19px}
+.phone .home .menu a{font-size:22px}
+.phone .scr.sheet .col{position:static;height:auto;margin:0;padding:0;display:block}
+.phone .hints{display:none}
+.phone .area{min-height:0 !important}
+.phone .card{padding:20px 20px 22px;gap:14px}
+.phone .name{font-size:24px}
+.phone .hint{display:none}
+.phone .body2,.phone .sheet-b{grid-template-columns:minmax(0,1fr);gap:16px}
+.phone .sheet-p{padding:22px 20px 28px;gap:22px}
+.phone .sheet-p > p.lead{font-size:18px}
+.phone .rail{order:-1;padding:0 0 20px;border-left:0;border-bottom:1px solid var(--hair)}
+.phone .spec > div,.phone .spec.up > div{grid-template-columns:84px minmax(0,1fr);column-gap:12px}
+.phone .spec.up{gap:8px 0}
+.phone .rail .list li{display:inline}
+.phone .rail .list li:not(:last-child)::after{content:', '}
+.phone .who{grid-template-columns:96px minmax(0,1fr);align-items:center}
+.phone .who .photo{grid-row:auto;width:96px}
+.phone .who .bio{grid-column:1 / -1}
+.phone .facts{grid-template-columns:minmax(0,1fr);gap:12px}
+.phone .career li{grid-template-columns:minmax(0,1fr) auto}
+.phone .career .role{grid-column:1 / -1;grid-row:2;color:var(--muted);font-size:15px}
+.phone .channels li{grid-template-columns:minmax(0,1fr);row-gap:2px}
+.phone .channels .n{grid-column:1}
+.phone .channels a.v{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:400;text-decoration:underline;text-underline-offset:.25em}
+/* A on a phone: 44 px menu lines, and every card laid out; the whole card is the link */
+.phone.v-a .menu a{min-height:44px}
+.phone .tap{position:relative;cursor:pointer}
+.phone .go{display:inline-block;width:20px;height:20px;margin-left:8px;vertical-align:-2px;stroke:var(--accent)}
+.phone.v-now .panel{max-height:none;overflow:visible;padding:22px 20px}
+.phone .b-plate{padding:18px 20px}
+.phone .b-big{font-size:20px}
+.phone .b-who{grid-template-columns:minmax(0,1fr)}
+.phone .b-who .photo{width:140px}
+.phone .c-rows > div{grid-template-columns:104px minmax(0,1fr)}
+</style>
+
+<div class="page">
+  <h1>Telas internas: hoje e três propostas</h1>
+  <p>É um protótipo: clique no menu, passe o mouse, ou clique dentro da tela e use ↑ ↓, Enter e Esc. Troque de proposta a qualquer momento: você continua na mesma tela.</p>
+
+  <div class="bar">
+    <div class="seg" id="seg-v" role="group" aria-label="Versão">
+      <button type="button" data-v="now">Hoje</button>
+      <button type="button" data-v="a">A · Dossiê<span class="tag">recomendada</span></button>
+      <button type="button" data-v="b">B · Vitrine</button>
+      <button type="button" data-v="c">C · Ficha técnica</button>
+    </div>
+    <div class="seg" id="seg-view" role="group" aria-label="Tamanho">
+      <button type="button" data-view="desktop">Desktop</button>
+      <button type="button" data-view="phone">Celular</button>
+    </div>
+    <div class="seg" id="seg-mat" role="group" aria-label="Imagens">
+      <span class="seg-label">Imagens:</span>
+      <button type="button" data-mat="1">com capas e foto</button>
+      <button type="button" data-mat="0">só o que existe hoje</button>
+    </div>
+  </div>
+
+  <div class="opts" id="opts" hidden></div>
+  <p class="now-line" id="now-line"></p>
+  <p class="crumb" id="crumb"></p>
+  <div class="wrap desktop" id="wrap"><div class="stage" id="stage" tabindex="0" aria-label="Protótipo"></div></div>
+  <p class="help">Links externos (demo, código, e-mail) não abrem aqui: aparece só um aviso. Textos entre [colchetes] são o que falta você escrever; caixas tracejadas são imagens que faltam.</p>
+
+  <div class="jump">
+    <h2>Ir direto para uma tela</h2>
+    <div class="seg" id="seg-jump"></div>
+  </div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+const D = /*DATA*/null;
+const ASSET = 'assets/';
+const S = { v: 'a', view: 'desktop', mat: true, route: ['experience'], sel: 0,
+  // The owner's decisions about proposal A, each switchable on the page.
+  opt: { pos: 'center', summary: 'panel', tone: 'veil', order: 'first', slots: 'on', phone: 'cards', logo: 'off', screens: 'off' } };
+// question, where it shows best (route, view), options
+const OPTS = [
+  ['pos', 'Onde fica o cartão curto', ['company', 'mkom'], 'desktop', [['center', 'Ao lado do menu'], ['top', 'Preso no topo']]],
+  ['summary', 'Resumo da empresa', ['company', 'idealizer'], 'desktop', [['panel', 'No painel'], ['left', 'Na coluna do menu, como hoje']]],
+  ['tone', 'Screenshot claro', ['project', 'psicoid'], 'desktop', [['veil', 'Com véu escuro'], ['natural', 'Natural'], ['mat', 'Menor, numa moldura']]],
+  ['order', 'Página de projeto', ['project', 'psicoid'], 'desktop', [['first', 'Imagem antes do texto'], ['after', 'Imagem depois de "O que eu fiz"']]],
+  ['slots', '"Meu papel" e "Decisões técnicas"', ['project', 'betty'], 'desktop', [['on', 'Mostrar'], ['off', 'Sem esses blocos']]],
+  ['phone', 'Listas no celular', ['experience'], 'phone', [['cards', 'Cartões abaixo do menu'], ['menu', 'Só o menu, como hoje']]],
+  ['logo', 'Logo da empresa', ['experience'], 'desktop', [['off', 'Sem logo'], ['on', 'Com logo, em uma cor']]],
+  ['screens', 'Projeto de app sem capa', ['project', 'revyou-app'], 'desktop', [['off', 'Só texto'], ['on', 'Espaço para 3 telas do app']]],
+];
+const PHONE_APPS = ['revyou-app', 'sipcurve'];
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const host = (u) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+const shortUrl = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const P = (slug) => D.projects[slug];
+const C = (id) => D.companies.find((c) => c.id === id);
+
+const ICON = {
+  phone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  watch: '<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/>',
+  chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  out: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  go: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+};
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const hint = '<p class="hint"><kbd>Enter</kbd>Abrir</p>';
+const badge = (slug) => (P(slug).openSource ? '<span class="badge">Open source</span>' : '');
+const plats = (slug) => `<span class="plats">${P(slug).platforms.map((g) => `<span class="plat">${icon(g.icon)}${esc(g.label)}</span>`).join('')}</span>`;
+const hasCover = (slug) => S.mat && !!P(slug).cover;
+const cover = (slug, cls = '') => (hasCover(slug) ? `<div class="media ${cls}" data-tone="${P(slug).cover.tone}"><img src="${ASSET}${P(slug).cover.src}" alt="${esc(P(slug).cover.alt)}"></div>` : '');
+const ext = (url, text) => `<a class="ext" data-ext="${esc(host(url))}">${esc(text).replace(/\//g, '/<wbr>')}${icon('out')}</a>`;
+const sec = (title, body) => `<section><h2 class="sec">${title}</h2>${body}</section>`;
+const BIO = '[SUA BIO: duas ou três frases sobre quem você é, o que você constrói e o que procura agora.]';
+const FACTS = ['[Cidade, país]', '[Idiomas e nível]', '[Foco]', '[Disponibilidade]'];
+const photo = (cls = 'photo') => (S.mat ? `<span class="${cls} dashed">[SUA FOTO]</span>` : '');
+
+const CHANNELS = () => {
+  const p = D.profile;
+  const list = [
+    { label: 'E-mail', short: 'E-mail', value: p.email, note: 'O melhor canal para oportunidades de trabalho.' },
+    { label: 'LinkedIn', short: 'LinkedIn', value: shortUrl(p.linkedin), note: 'Histórico profissional e recomendações.' },
+    { label: 'GitHub', short: 'GitHub', value: shortUrl(p.github), note: 'Trabalhos open source e projetos pessoais.' },
+  ];
+  if (p.x) list.push({ label: 'X (antigo Twitter)', short: 'X', value: shortUrl(p.x), note: 'Posts e novidades.' });
+  return list;
+};
+
+/* ───────────── What each screen lists on the left (the same in every version) ───────────── */
+function screen(route) {
+  const [name, id] = route;
+  if (name === 'home') {
+    return { home: true, title: D.profile.name, items: [
+      { label: 'Experiência', to: ['experience'] }, { label: 'Projetos pessoais', to: ['side'] },
+      { label: 'Sobre', to: ['about'] }, { label: 'Contato', to: ['contact'] },
+      { label: 'Configurações', toast: 'Configurações fica como está: fora desta proposta' },
+    ] };
+  }
+  if (name === 'experience') {
+    return { title: 'Experiência', url: '/experience', items: [
+      ...D.companies.map((c) => ({ label: c.name, meta: c.period, to: ['company', c.id], company: c.id })),
+      { label: 'Voltar ao menu', to: ['home'], back: true },
+    ] };
+  }
+  if (name === 'company') {
+    const c = C(id);
+    return { title: c.name, url: `/experience/${id}`, sub: `${c.role}, ${c.period}.${c.mode ? ` ${c.mode}.` : ''}`, company: c, items: [
+      ...c.projects.map((s) => ({ label: P(s).name, meta: P(s).period, to: ['project', s], project: s })),
+      { label: 'Voltar para experiência', to: ['experience'], back: true },
+    ] };
+  }
+  if (name === 'side') {
+    return { title: 'Projetos pessoais', url: '/side-projects', items: [
+      ...D.side.map((s) => ({ label: P(s).name, meta: P(s).period, badge: P(s).openSource, to: ['project', s], project: s })),
+      { label: 'Voltar ao menu', to: ['home'], back: true },
+    ] };
+  }
+  if (name === 'project') {
+    const p = P(id);
+    const owner = p.company ? C(p.company) : null;
+    const siblings = owner ? owner.projects : D.side;
+    const next = siblings.length > 1 ? siblings[(siblings.indexOf(id) + 1) % siblings.length] : null;
+    const items = [];
+    if (p.repo) items.push({ label: 'Ver código', meta: host(p.repo), toast: `Abriria ${host(p.repo)} em outra aba` });
+    if (p.demo) items.push({ label: 'Ver demo', meta: host(p.demo), toast: `Abriria ${host(p.demo)} em outra aba` });
+    if (next) items.push({ label: 'Próximo projeto', to: ['project', next] });
+    items.push(owner ? { label: `Voltar para ${owner.name}`, to: ['company', owner.id], back: true } : { label: 'Voltar para projetos pessoais', to: ['side'], back: true });
+    return { title: p.name, url: `/projects/${id}`, sub: `${owner ? owner.name : 'Projetos pessoais'}, ${p.period}`, subBadge: p.openSource, project: id, items };
+  }
+  if (name === 'about') {
+    return { title: 'Sobre', url: '/about', items: [{ label: 'Contato', to: ['contact'] }, { label: 'Voltar ao menu', to: ['home'], back: true }] };
+  }
+  return { title: 'Contato', url: '/contact', items: [
+    ...CHANNELS().map((ch, i) => ({ label: ch.label, toast: `Abriria ${ch.short} em outra aba`, channel: i })),
+    { label: 'Voltar ao menu', to: ['home'], back: true },
+  ] };
+}
+
+/* ───────────── HOJE: what the site renders today ───────────── */
+const NOW = {
+  company(c) {
+    return `<section class="panel"><h2>${esc(c.name)}</h2><p class="muted">${esc(c.role)}, ${c.period}.${c.mode ? ` ${c.mode}.` : ''}</p><p>${esc(c.summary)}</p>${
+      c.projects.length ? `<h3>Projetos</h3><ul>${c.projects.map((s) => `<li>${esc(P(s).name)}</li>`).join('')}</ul>` : ''}${hint}</section>`;
+  },
+  preview(slug) {
+    const p = P(slug);
+    return `<section class="panel">${cover(slug, 'short')}<h2>${esc(p.name)}${badge(slug)}</h2><p>${esc(p.summary)}</p><dl>
+      <dt>Stack</dt><dd>${esc(p.stack.join(', '))}</dd><dt>Ano</dt><dd>${p.period}</dd>
+      ${p.repo ? `<dt>Código</dt><dd><a>${host(p.repo)}</a></dd>` : ''}${p.demo ? `<dt>Online</dt><dd><a>${host(p.demo)}</a></dd>` : ''}</dl>${hint}</section>`;
+  },
+  area(sc, item, phone) {
+    const r = S.route[0];
+    if (r === 'experience') return phone || !item.company ? '' : NOW.company(C(item.company));
+    if (r === 'company' || r === 'side') return phone || !item.project ? '' : NOW.preview(item.project);
+    if (r === 'project') {
+      const p = P(sc.project);
+      return `<section class="panel tall">${cover(sc.project)}<p>${esc(p.summary)}</p><h3>O problema</h3><p>${esc(p.problem)}</p><h3>O que eu fiz</h3><p>${esc(p.solution)}</p>
+        <h3>Resultado</h3><p>${esc(p.result)}</p><h3>Stack</h3><p>${esc(p.stack.join(', '))}</p>
+        ${p.repo ? `<h3>Código</h3><p><a>${shortUrl(p.repo)}</a></p>` : ''}${p.demo ? `<h3>Online</h3><p><a>${shortUrl(p.demo)}</a></p>` : ''}</section>`;
+    }
+    if (r === 'about') {
+      return `<section class="panel">${photo('photo')}<h2>${esc(D.profile.name)}</h2><p class="todo">${BIO}</p><dl>${D.profile.facts.map((f, i) => `<dt>${esc(f)}</dt><dd class="todo">${FACTS[i]}</dd>`).join('')}</dl></section>`;
+    }
+    if (r === 'contact') {
+      if (phone || item.channel === undefined) return '';
+      const ch = CHANNELS()[item.channel];
+      return `<section class="panel"><h2>${esc(ch.label)}</h2><p class="value"><a>${esc(ch.value)}</a></p><p class="muted">${ch.note}</p>${hint}</section>`;
+    }
+    return '';
+  },
+};
+
+/* ───────────── A · DOSSIÊ ───────────── */
+const A = {
+  title(name, extra, idx) {
+    return `<h2 class="name">${esc(name)}${idx !== null ? icon('go', 'go') : ''}${extra || ''}</h2>`;
+  },
+  companyCard(c, idx, phone) {
+    const facts = phone ? [c.role, c.period, c.mode] : [c.role, c.mode];
+    const rows = c.projects.length ? `<div><p class="label">Projetos</p><ul class="lines">${c.projects.map((s) => `<li><span class="what">${esc(P(s).name)}</span>${plats(s)}</li>`).join('')}</ul></div>` : '';
+    const logo = S.opt.logo === 'on' ? '<span class="logo dashed">[LOGO]</span>' : '';
+    return `<article class="panel card ${phone ? 'tap' : ''}" ${phone ? `data-go="${idx}"` : ''}><div class="head"><div>${A.title(c.name, '', phone ? idx : null)}
+      <p class="meta">${facts.filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join('')}</p></div>${logo}</div><p class="lead">${esc(c.summary)}</p>${rows}${hint}</article>`;
+  },
+  projectCard(slug, idx, phone) {
+    const p = P(slug);
+    const spec = `<div><dt>Onde roda</dt><dd>${plats(slug)}</dd></div><div><dt>Stack</dt><dd>${esc(p.stack.join(', '))}</dd></div>`;
+    const body = hasCover(slug) ? `<div class="body2">${cover(slug)}<dl class="spec up">${spec}</dl></div>` : `<dl class="spec">${spec}</dl>`;
+    return `<article class="panel card ${phone ? 'tap' : ''}" ${phone ? `data-go="${idx}"` : ''}><div>${A.title(p.name, badge(slug), phone ? idx : null)}
+      ${phone ? `<p class="meta"><span>${p.period}</span></p>` : ''}</div><p class="lead">${esc(p.summary)}</p>${body}${hint}</article>`;
+  },
+  rail(slug) {
+    const p = P(slug);
+    const links = (p.repo ? `<div>${ext(p.repo, shortUrl(p.repo))}</div>` : '') + (p.demo ? `<div>${ext(p.demo, host(p.demo))}</div>` : '');
+    return `<aside class="rail"><dl class="spec up"><div><dt>Onde roda</dt><dd>${plats(slug)}</dd></div>
+      <div><dt>Stack</dt><dd><ul class="list">${p.stack.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></dd></div>
+      ${links ? `<div><dt>Links</dt><dd>${links}</dd></div>` : ''}</dl></aside>`;
+  },
+  channels(sel) {
+    const phone = S.view === 'phone';
+    return `<article class="panel card"><h2 class="name">${esc(D.profile.name)}</h2><ul class="channels">${CHANNELS().map((ch, i) => `<li class="${i === sel ? 'on' : ''}">
+      <span class="k">${ch.short}</span>${phone ? `<a class="v" data-ext="${esc(ch.short)}">${esc(ch.value)}</a>` : `<span class="v">${esc(ch.value)}</span>`}<span class="n">${ch.note}</span></li>`).join('')}</ul>${hint}</article>`;
+  },
+  area(sc, item, phone) {
+    const r = S.route[0];
+    const listOnly = phone && S.opt.phone === 'menu';
+    if (r === 'experience') {
+      if (listOnly) return '';
+      if (phone) return sc.items.filter((i) => i.company).map((i, n) => A.companyCard(C(i.company), n, true)).join('');
+      return item.company ? A.companyCard(C(item.company), null, false) : '';
+    }
+    if (r === 'company') {
+      const about = S.opt.summary === 'panel' ? `<section class="panel card"><p class="lead">${esc(sc.company.summary)}</p></section>` : '';
+      if (listOnly) return '';
+      if (phone) return sc.items.filter((i) => i.project).map((i, n) => A.projectCard(i.project, n, true)).join('');
+      return about + (item.project ? A.projectCard(item.project, null, false) : '');
+    }
+    if (r === 'side') {
+      if (listOnly) return '';
+      if (phone) return sc.items.filter((i) => i.project).map((i, n) => A.projectCard(i.project, n, true)).join('');
+      return item.project ? A.projectCard(item.project, null, false) : '';
+    }
+    if (r === 'project') {
+      const p = P(sc.project);
+      let fig = hasCover(sc.project) ? `<figure>${cover(sc.project)}<figcaption>${esc(p.cover.caption)}</figcaption></figure>` : '';
+      if (!fig && S.opt.screens === 'on' && PHONE_APPS.includes(sc.project)) {
+        fig = `<figure><div class="shots3">${'<span class="dashed">[TELA DO APP]</span>'.repeat(3)}</div><figcaption class="todo">[LEGENDA: o que as três telas mostram]</figcaption></figure>`;
+      }
+      const first = S.opt.order === 'first';
+      const slots = S.opt.slots === 'on';
+      return `<article class="panel sheet-p"><p class="lead">${esc(p.summary)}</p>${first ? fig : ''}<div class="sheet-b"><div class="sheet-m">
+        ${slots ? sec('Meu papel', '<p class="todo">[SEU PAPEL: uma ou duas frases sobre o que você fez neste projeto e com quem.]</p>') : ''}
+        ${sec('O problema', `<p>${esc(p.problem)}</p>`)}${sec('O que eu fiz', `<p>${esc(p.solution)}</p>`)}${first ? '' : fig}${sec('Resultado', `<p>${esc(p.result)}</p>`)}
+        ${slots ? sec('Decisões técnicas', '<p class="todo">[DUAS A QUATRO DECISÕES TÉCNICAS, cada uma com o motivo em uma linha.]</p>') : ''}</div>${A.rail(sc.project)}</div></article>`;
+    }
+    if (r === 'about') {
+      return `<article class="panel sheet-p"><div class="who ${S.mat ? '' : 'nophoto'}">${photo()}<div><h2 class="name">${esc(D.profile.name)}</h2><p class="todo">[SEU TÍTULO, em uma linha]</p></div>
+        <p class="lead todo bio">${BIO}</p></div><dl class="facts">${D.profile.facts.map((f, i) => `<div><dt>${esc(f)}</dt><dd class="todo">${FACTS[i]}</dd></div>`).join('')}</dl>
+        ${sec('Tecnologias', '<p class="todo">[SUAS TECNOLOGIAS PRINCIPAIS: cerca de dez, na ordem que você escolher.]</p>')}
+        ${sec('Experiência', `<ul class="career">${D.companies.map((c) => `<li><span class="what">${esc(c.name)}</span><span class="role">${esc(c.role)}</span><span class="when">${c.period}</span></li>`).join('')}</ul>`)}</article>`;
+    }
+    if (r === 'contact') return A.channels(item.channel === undefined ? -1 : item.channel);
+    return '';
+  },
+};
+
+/* ───────────── B · VITRINE ───────────── */
+const B = {
+  stage(slugs, withNames) {
+    const shown = slugs.filter(hasCover).slice(0, 2);
+    if (!shown.length) return '';
+    return `<div class="b-stage n${shown.length}">${shown.map((s) => `<figure>${cover(s)}${withNames ? `<figcaption>${esc(P(s).name)}</figcaption>` : ''}</figure>`).join('')}</div>`;
+  },
+  company(c) {
+    const facts = [c.role, c.period, c.mode].filter(Boolean);
+    return `${B.stage(c.projects, true)}<div class="b-plate"><h2 class="name">${esc(c.name)}</h2><p class="meta">${facts.map((f) => `<span>${esc(f)}</span>`).join('')}</p>
+      <p class="lead">${esc(c.summary)}</p>${c.projects.length ? `<p class="muted">Projetos: ${c.projects.map((s) => esc(P(s).name)).join(', ')}</p>` : ''}${hint}</div>`;
+  },
+  preview(slug) {
+    const p = P(slug);
+    return `${B.stage([slug], false)}<div class="b-plate"><h2 class="name">${esc(p.name)}${badge(slug)}</h2><p class="lead">${esc(p.summary)}</p><p>${plats(slug)}</p>${hint}</div>`;
+  },
+  area(sc, item, phone) {
+    const r = S.route[0];
+    if (r === 'experience') return item.company ? B.company(C(item.company)) : '';
+    if (r === 'company' || r === 'side') return item.project ? B.preview(item.project) : '';
+    if (r === 'project') {
+      const p = P(sc.project);
+      return `${B.stage([sc.project], false)}<div class="b-plate"><p class="lead">${esc(p.summary)}</p><div class="sheet-b"><div class="sheet-m">
+        ${sec('O problema', `<p>${esc(p.problem)}</p>`)}${sec('O que eu fiz', `<p>${esc(p.solution)}</p>`)}${sec('Resultado', `<p>${esc(p.result)}</p>`)}</div>${A.rail(sc.project)}</div></div>`;
+    }
+    if (r === 'about') {
+      return `<div class="b-plate"><div class="b-who ${S.mat ? '' : 'nophoto'}">${photo()}<div style="display:flex;flex-direction:column;gap:12px"><h2 class="name">${esc(D.profile.name)}</h2>
+        <p class="lead todo">${BIO}</p><p class="muted">${D.profile.facts.map((f, i) => `${esc(f)}: ${FACTS[i]}`).join(' · ')}</p></div></div></div>`;
+    }
+    if (r === 'contact') {
+      if (item.channel === undefined) return '';
+      const ch = CHANNELS()[item.channel];
+      return `<div class="b-plate"><p class="muted">${esc(ch.label)}</p><p class="b-big">${esc(ch.value)}</p><p class="muted">${ch.note}</p>${hint}</div>`;
+    }
+    return '';
+  },
+};
+
+/* ───────────── C · FICHA TÉCNICA ───────────── */
+const LAYER = [
+  ['Back-end e dados', ['Node.js', 'NestJS', 'Java', 'Spring Boot', 'Rust', 'Apache Kafka', 'Prisma', 'MongoDB', 'Redis', 'SQLite', 'AWS', 'Telegram Bot API', 'MCP']],
+  ['Apps e web', ['React Native', 'Expo', 'Next.js', 'React', 'Tailwind CSS', 'React Query', 'NativeWind', 'Reanimated', 'Swift', 'SwiftData', 'WidgetKit', 'Kotlin', 'Jetpack Compose', 'Tauri 2', 'JavaScript', 'HTML', 'CSS']],
+  ['Linguagem e serviços', ['TypeScript', 'Sentry', 'RevenueCat']],
+];
+const Cc = {
+  rows(pairs) {
+    return `<dl class="c-rows">${pairs.filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  },
+  layers(stack) {
+    return LAYER.map(([label, names]) => [label, stack.filter((s) => names.includes(s)).map(esc).join(', ')]).filter(([, v]) => v);
+  },
+  timeline(selected) {
+    const bars = D.companies.map((c, i) => `<i class="${c.id === selected ? 'on' : ''}" style="grid-column:${c.start - 2018} / ${(c.end || 2026) - 2017};grid-row:${i + 1}"></i>`).join('');
+    const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map((y) => `<span>${y}</span>`).join('');
+    return `<div class="tl" role="img" aria-label="Linha do tempo: ${D.companies.map((c) => `${c.name} ${c.period}`).join(', ')}">${bars}${years}</div>`;
+  },
+  company(c, withTimeline) {
+    return `<article class="panel card"><div class="c-head"><h2 class="name">${esc(c.name)}</h2><span class="when">${c.period}</span></div>
+      ${withTimeline ? Cc.timeline(c.id) : ''}<p class="lead">${esc(c.summary)}</p>${Cc.rows([
+        ['Cargo', esc(c.role)], c.mode && ['Modo de trabalho', c.mode],
+        c.projects.length && ['Projetos', c.projects.map((s) => esc(P(s).name)).join(', ')],
+        c.stack.length && ['Tecnologias', c.stack.map(esc).join(', ')],
+      ])}${withTimeline ? hint : ''}</article>`;
+  },
+  project(slug, withHint) {
+    const p = P(slug);
+    return `<article class="panel card"><div class="c-head"><h2 class="name">${esc(p.name)}${badge(slug)}</h2><span class="when">${p.period}</span></div><p class="lead">${esc(p.summary)}</p>
+      ${Cc.rows([['Onde roda', p.platforms.map((g) => esc(g.label)).join(', ')], ...Cc.layers(p.stack), p.repo && ['Código', host(p.repo)], p.demo && ['Online', host(p.demo)]])}${withHint ? hint : ''}</article>`;
+  },
+  area(sc, item, phone) {
+    const r = S.route[0];
+    if (r === 'experience') {
+      if (phone) return `<article class="panel card"><p class="label">Linha do tempo</p>${Cc.timeline(item.company)}</article>`;
+      return item.company ? Cc.company(C(item.company), true) : '';
+    }
+    if (r === 'company') return Cc.company(sc.company, false) + (!phone && item.project ? Cc.project(item.project, true) : '');
+    if (r === 'side') return phone || !item.project ? '' : Cc.project(item.project, true);
+    if (r === 'project') {
+      const p = P(sc.project);
+      const owner = p.company ? C(p.company) : null;
+      const links = (p.repo ? `<div>${ext(p.repo, shortUrl(p.repo))}</div>` : '') + (p.demo ? `<div>${ext(p.demo, host(p.demo))}</div>` : '');
+      return `<article class="panel sheet-p"><p class="lead">${esc(p.summary)}</p>${Cc.rows([
+        ['Empresa', owner ? esc(owner.name) : 'Projeto pessoal'], ['Período', p.period], ['Onde roda', p.platforms.map((g) => esc(g.label)).join(', ')],
+        ...Cc.layers(p.stack), links && ['Links', links]])}
+        ${sec('O problema', `<p>${esc(p.problem)}</p>`)}${sec('O que eu fiz', `<p>${esc(p.solution)}</p>`)}${sec('Resultado', `<p>${esc(p.result)}</p>`)}</article>`;
+    }
+    if (r === 'about') {
+      return `<article class="panel sheet-p"><div><h2 class="name">${esc(D.profile.name)}</h2><p class="todo">[SEU TÍTULO, em uma linha]</p></div><p class="lead todo">${BIO}</p>
+        ${Cc.rows(D.profile.facts.map((f, i) => [esc(f), `<span class="todo">${FACTS[i]}</span>`]))}${sec('Linha do tempo', Cc.timeline(null))}
+        ${sec('Tecnologias', '<p class="todo">[SUAS TECNOLOGIAS, agrupadas por camada.]</p>')}</article>`;
+    }
+    if (r === 'contact') return A.channels(item.channel === undefined ? -1 : item.channel);
+    return '';
+  },
+};
+
+const VARIANT = { now: NOW, a: A, b: B, c: Cc };
+const isSheet = () => (S.route[0] === 'project' && S.v !== 'now') || (S.route[0] === 'about' && (S.v === 'a' || S.v === 'c'));
+
+/* ───────────── Drawing ───────────── */
+const stage = document.getElementById('stage');
+let current = null;
+let toastTimer = 0;
+
+function areaHtml() {
+  const phone = S.view === 'phone';
+  const item = current.items[S.sel] || {};
+  return current.home ? '' : VARIANT[S.v].area(current, item, phone);
+}
+
+function draw(keepScroll) {
+  current = screen(S.route);
+  if (S.sel >= current.items.length) S.sel = 0;
+  const phone = S.view === 'phone';
+  const menu = current.items.map((item, i) => `<li class="${item.back ? 'back' : ''}"><a data-i="${i}" class="${i === S.sel ? 'sel' : ''}"><span>${esc(item.label)}${item.badge ? '<span class="badge">Open source</span>' : ''}</span>${item.meta ? `<span class="meta">${esc(item.meta)}</span>` : ''}</a></li>`).join('');
+  const summaryLeft = S.v === 'now' || S.v === 'b' || (S.v === 'a' && S.opt.summary === 'left');
+  const leftSummary = S.route[0] === 'company' && summaryLeft ? `<p class="left-summary">${esc(current.company.summary)}</p>` : '';
+  // A, on a phone: a company page says what the company is before it lists its projects.
+  const leftCard = S.route[0] === 'company' && S.v === 'a' && phone && !summaryLeft ? `<section class="panel card" style="margin:0 0 22px"><p class="lead">${esc(current.company.summary)}</p></section>` : '';
+  const bottom = S.v === 'b' && !phone && !isSheet() ? 'bottom' : '';
+  const old = stage.querySelector('.scroll');
+  const top = keepScroll && old ? old.scrollTop : 0;
+  stage.className = `stage ${phone ? 'phone' : ''} v-${S.v} ${S.opt.pos === 'top' ? 'pos-top' : ''}`;
+  stage.dataset.light = S.v === 'a' ? S.opt.tone : 'veil';
+  stage.innerHTML = `<div class="scene"><img src="${ASSET}datacenter.jpg" alt=""><i></i></div><div class="scroll"><div class="scr ${isSheet() ? 'sheet' : ''}">
+    <div class="lang">EN <span>/</span> <b>PT</b></div>
+    <div class="main ${current.home ? 'home' : ''}"><div class="col"><div class="col-in"><h1>${esc(current.title)}</h1>
+      ${current.sub ? `<p class="sub">${esc(current.sub)}${current.subBadge ? '<span class="badge">Open source</span>' : ''}</p>` : ''}${leftSummary}${leftCard}
+      <nav><ul class="menu">${menu}</ul></nav></div></div>
+      ${current.home ? '' : `<div class="area ${bottom}">${areaHtml()}</div>`}</div>
+    <div class="hints"><span><kbd>↑↓</kbd>Navegar</span><span><kbd>Enter</kbd>Selecionar</span>${current.home ? '' : '<span><kbd>Esc</kbd>Voltar</span>'}</div></div></div>`;
+  stage.querySelector('.scroll').scrollTop = top;
+  chrome();
+}
+
+function select(i) {
+  if (i === S.sel) return;
+  S.sel = i;
+  stage.querySelectorAll('.menu a').forEach((a) => a.classList.toggle('sel', Number(a.dataset.i) === i));
+  const area = stage.querySelector('.area');
+  if (area) area.innerHTML = areaHtml();
+}
+
+function toast(text) {
+  stage.querySelector('.toast')?.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  stage.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 2200);
+}
+
+function open(item) {
+  if (!item) return;
+  if (item.to) {
+    S.route = item.to;
+    S.sel = 0;
+    draw(false);
+  } else if (item.toast) toast(item.toast);
+}
+
+stage.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-ext]');
+  if (link) return toast(`Abriria ${link.dataset.ext} em outra aba`);
+  const line = event.target.closest('.menu a');
+  if (line) {
+    select(Number(line.dataset.i));
+    return open(current.items[S.sel]);
+  }
+  const card = event.target.closest('[data-go]');
+  if (card) open(current.items[Number(card.dataset.go)]);
+});
+stage.addEventListener('mouseover', (event) => {
+  const line = event.target.closest('.menu a');
+  if (line && S.view !== 'phone') select(Number(line.dataset.i));
+});
+stage.addEventListener('keydown', (event) => {
+  const key = event.key.toLowerCase();
+  const n = current.items.length;
+  if (key === 'arrowdown' || key === 's') select((S.sel + 1) % n);
+  else if (key === 'arrowup' || key === 'w') select((S.sel - 1 + n) % n);
+  else if (key === 'enter') open(current.items[S.sel]);
+  else if (key === 'escape') open(current.items.find((item) => item.back));
+  else return;
+  event.preventDefault();
+});
+
+/* ───────────── The page around it ───────────── */
+const TEXT = {
+  now: { name: 'HOJE', line: 'o site como está no ar agora.', pro: ['O menu e a troca rápida de prévia já funcionam bem.', 'Tudo está no HTML e tem URL própria.'],
+    con: ['O painel é texto corrido e tabela de rótulo e valor; nenhuma imagem.', 'Quatro das cinco empresas abrem uma tela sem painel (abra MKOM).', 'A tela de projeto rola dentro do painel e as setas do teclado não conseguem rolar.', 'No celular as prévias somem: Experiência vira só nomes e anos, Contato não mostra endereço.'] },
+  a: { name: 'PROPOSTA A · Dossiê (recomendada)', line: 'o mesmo painel, com ordem fixa: nome, imagem quando existe, uma frase, fatos, leitura.',
+    pro: ['Funciona com o conteúdo de hoje: o que não existe some, sem buraco e sem placeholder (veja MKOM e Betty).', 'Projeto e Sobre viram uma folha que rola com a página, com o menu parado.', 'No celular todo cartão aparece abaixo do menu e o cartão inteiro é o link.', 'Contato mostra todos os endereços de uma vez.'],
+    con: ['É o menor salto visual: enquanto faltarem capas, boa parte continua sendo texto, agora com hierarquia.', 'Empresas não ganham imagem nenhuma (logo só se você quiser e a empresa permitir).'] },
+  b: { name: 'PROPOSTA B · Vitrine', line: 'a imagem manda: um palco grande sobre a cena e o texto vira legenda.',
+    pro: ['Um screenshot responde "isso existe?" mais rápido que qualquer parágrafo (veja Revyou e PsicoID).', 'Sem imagem, a própria cena é a imagem: nada de placeholder.'],
+    con: ['Só é rica onde há imagem: 3 de 6 projetos e nenhuma empresa. MKOM e QuikDev, o seu back-end, ficam com as telas mais pobres.', 'Trocar de Revyou para Betty parece imagem que não carregou.', 'Pede mais material: várias capturas por projeto, com legenda em dois idiomas.', 'O screenshot claro do PsicoID domina a tela.'] },
+  c: { name: 'PROPOSTA C · Ficha técnica', line: 'sem imagens: tudo vira dado alinhado, stack por camada e linha do tempo.',
+    pro: ['Completa no primeiro dia, sem nenhum material seu.', 'Stack agrupada com back-end primeiro; empresas sem projeto ganham ficha.'],
+    con: ['Não resolve a queixa: continua sendo tabela de rótulo e valor, só mais arrumada.', 'A linha do tempo engana com dados só em anos (quatro meses viram um ano) e expõe a sobreposição Idealizer / MKOM / QuikDev sem explicar.', 'No celular a lista continua sem prévia.'] },
+};
+const JUMP = [
+  ['Menu principal', ['home']], ['Experiência', ['experience']], ['Empresa com projetos', ['company', 'idealizer']], ['Empresa sem projetos', ['company', 'mkom']],
+  ['Projetos pessoais', ['side']], ['Projeto com capa', ['project', 'psicoid']], ['Projeto sem capa', ['project', 'betty']], ['Sobre', ['about']], ['Contato', ['contact']],
+];
+
+function chrome() {
+  const t = TEXT[S.v];
+  document.getElementById('now-line').innerHTML = `Você está vendo: <b>${t.name}</b>: ${t.line}`;
+  document.getElementById('crumb').innerHTML = current.home ? 'Tela: <code>/</code> (menu principal, igual em todas as versões)' : `Tela: <code>${esc(current.url)}</code>`;
+  document.getElementById('notes').innerHTML = `<div><h2>O que funciona</h2><ul>${t.pro.map((p) => `<li>${p}</li>`).join('')}</ul></div><div><h2>O que falha</h2><ul>${t.con.map((p) => `<li>${p}</li>`).join('')}</ul></div>`;
+  document.querySelectorAll('#seg-v button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.v)));
+  document.querySelectorAll('#seg-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  document.querySelectorAll('#seg-mat button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.mat === '1') === S.mat)));
+  document.querySelectorAll('#seg-jump button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === S.route.join('/'))));
+  const opts = document.getElementById('opts');
+  opts.hidden = S.v !== 'a';
+  opts.innerHTML = `<h2>Ajustes da proposta A: as decisões que são suas</h2><p>Troque cada uma e veja na tela. "Ver" leva à tela onde a diferença aparece melhor.</p><div class="grid">${OPTS.map(([key, q, route, view, values]) => `<div class="opt">
+    <div class="q">${q}<button type="button" data-see="${route.join('/')}" data-seeview="${view}">ver</button></div>
+    <div class="seg">${values.map(([val, label]) => `<button type="button" data-opt="${key}" data-val="${val}" aria-pressed="${S.opt[key] === val}">${label}</button>`).join('')}</div></div>`).join('')}</div>`;
+  const wrap = document.getElementById('wrap');
+  wrap.className = `wrap ${S.view}`;
+  fit();
+}
+function fit() {
+  const wrap = document.getElementById('wrap');
+  stage.style.setProperty('--s', wrap.clientWidth / (S.view === 'phone' ? 390 : 1440));
+}
+
+document.getElementById('seg-jump').innerHTML = JUMP.map(([label, route]) => `<button type="button" data-r="${route.join('/')}">${label}</button>`).join('');
+document.querySelector('.page').addEventListener('click', (event) => {
+  const see = event.target.closest('[data-see]');
+  if (see) {
+    S.route = see.dataset.see.split('/');
+    S.view = see.dataset.seeview;
+    S.sel = 0;
+    draw(false);
+    return document.getElementById('wrap').scrollIntoView({ block: 'nearest' });
+  }
+  const b = event.target.closest('.seg button');
+  if (!b) return;
+  if (b.dataset.opt) {
+    S.opt[b.dataset.opt] = b.dataset.val;
+    return draw(true);
+  }
+  if (b.dataset.v) S.v = b.dataset.v;
+  if (b.dataset.view) S.view = b.dataset.view;
+  if (b.dataset.mat) S.mat = b.dataset.mat === '1';
+  if (b.dataset.r) { S.route = b.dataset.r.split('/'); S.sel = 0; }
+  draw(!b.dataset.r && !b.dataset.view);
+  if (b.dataset.r) document.getElementById('wrap').scrollIntoView({ block: 'nearest' });
+});
+new ResizeObserver(fit).observe(document.getElementById('wrap'));
+
+// For testing from a file: prototype.html#a-phone-project-psicoid
+const m = location.hash.slice(1).split('-');
+if (['now', 'a', 'b', 'c'].includes(m[0])) {
+  S.v = m[0];
+  if (m[1] === 'phone' || m[1] === 'desktop') S.view = m[1];
+  if (m[2]) S.route = m.slice(2, 3).concat(m.slice(3).join('-') || []);
+}
+draw(false);
+</script>

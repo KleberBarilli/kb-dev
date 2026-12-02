@@ -5,6 +5,16 @@ year: 2022
 end: null
 stack: [React Native, Expo, TypeScript, Next.js, React, Tailwind CSS, React Query]
 demo: https://psicoid.com.br
+platforms: [ios, android, web]
+cover:
+  src: ./images/psicoid.jpg
+  tone: light
+  alt:
+    en: The headline "A sua rotina clínica inteira num app só" beside a phone showing the day's schedule
+    pt: Título "A sua rotina clínica inteira num app só" ao lado de um celular com a agenda do dia
+  caption:
+    en: PsicoID home page.
+    pt: Página inicial do PsicoID.
 summary:
   en: >-
     A platform for psychologists to run their practice: patients book on their own from the app, and

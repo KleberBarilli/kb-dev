@@ -54,9 +54,9 @@ Before handing over any change: `pnpm check` and `pnpm build` pass, and the page
 - **R-06 URLs are always English**, in kebab-case. Never use Portuguese slugs.
 - **R-07 Two languages.** English at the root (`/`). Portuguese under the `/pt/` prefix with the same English slugs (`/pt/projects/<slug>`). Every page exists in both languages, and every visible text has a PT and an EN version.
 - **R-08 Language choice.** A saved choice always wins (`localStorage`, key `lang`). Without a saved choice, a Portuguese browser opening an English page goes to the `/pt/` version. `/pt/` pages never redirect to English on their own, because Google crawls as en-US and must see the Portuguese pages. Two manual switches, both chosen by the user: the **EN / PT toggle in the top right corner** of every screen (`LanguageSwitch.astro`; current language underlined in orange; no flags, because a flag is a country, not a language) and the full list in **Settings**. Both are real links marked `data-lang`. Implementation: one inline script in `src/layouts/BaseLayout.astro` does the redirect and saves the choice when any `a[data-lang]` is clicked.
-- **R-09 Content lives in the HTML.** Everything is readable without JavaScript, by people, Google and AI tools. The "game" layer (motion, sound, shortcuts) sits on top and is never the only way to reach content.
+- **R-09 Content lives in the HTML.** Everything is readable without JavaScript, by people, Google and AI tools. The "game" layer (motion, sound, shortcuts) sits on top and is never the only way to reach content. Never ship content with the `hidden` attribute for a script to reveal: render it visible and let the script hide what a desktop does not need (see "Previews" under Inner screens).
 - **R-10 SEO and AI.** Every page has a title and description per language. Canonical and hreflang (`en`, `pt-BR`, `x-default`) are already in `BaseLayout` and start working once `site` is set in `astro.config.mjs`. Still planned: sitemap, JSON-LD (`Person`, `ProfilePage`), a `robots.txt` that allows AI crawlers, and `llms.txt`.
-- **R-11 Accessibility.** Visible focus, adequate contrast, and `prefers-reduced-motion` respected. Interface sound off by default.
+- **R-11 Accessibility.** Visible focus, adequate contrast, and `prefers-reduced-motion` respected. Interface sound off by default. Touch targets on inner screens are at least 44 px, no text under 14 px, headings in order, and long content scrolls with the page (never inside a panel the keyboard cannot reach).
 - **R-12 Motion with a reason.** Animate only in response to an action (select, open, go back). Background or ambient effects need the user's approval.
 
 ## Visual identity
@@ -76,6 +76,7 @@ Defined in `src/styles/global.css`. Components use the role tokens, never raw he
 
 - The interface itself is white, like the reference. Orange is a sparse signature, never a fill for large areas or the selection bar.
 - Contrast on `--bg`: text 17.2:1, secondary text 6.5:1, accent 6.7:1. Keep any new pairing at 4.5:1 or more for text.
+- Derived tokens for the right-hand panels, made only by transparency or mixing of the palette (no new hue): `--surface` (86% Night, so Steel stays above 4.5:1 over the brightest part of the scene even without the blur), `--hairline` (13% Signal white) and `--inset` (Fog into Night, behind a screenshot).
 - The option comparison is kept in `design/palettes/options.html`.
 
 ### Font: Saira (chosen by the user)
@@ -140,29 +141,41 @@ Plain labels, **uppercase** (like the reference), and **no "Quit" item**. The or
 - A side project that is open source shows an **"Open source" badge** (outlined in Tracer orange, chosen by the user) and a link to its repository.
 - Every screen uses `MenuScreen` (scene, language toggle, big title, key hints) and `MenuList` (the vertical menu and its keyboard controls). A screen's actions, including "Back to …", are a `MenuList` too (R-01); the item marked `back` answers to Esc.
 
-### Inner screens (approved by the user)
+### Inner screens: proposal A "Dossier" (approved by the user)
 
-The approved mockup is `design/mockups/inner-screens.html`. Title and vertical list on the left; a translucent `Panel` on the right.
+Title and vertical list on the left (the approved frame, `design/mockups/inner-screens.html`); translucent panels on the right. The right side follows proposal A "Dossier", approved by the user from the clickable prototype `design/mockups/rich-content/prototype.template.html` (its notes and rejected alternatives are in `design/mockups/rich-content/index.html`). Every panel uses the same parts in the same order (name, picture where one really exists, one sentence, facts, then the reading), and a part simply disappears when its content does not exist: never a placeholder, never an invented fact.
 
-| Screen | URL | List | Panel |
+Two shapes on the right (`MenuScreen` `shape`, `Panel` `shape`):
+
+- **Card** (previews, a company's card, Contact): short, centred beside the menu, never scrolls. A preview card holds no link on a desktop (the menu line is the link); on a phone the arrow after its name is the link, stretched over the whole card, and the name is written once in the HTML. Every card fits a 1366×768 laptop.
+- **Sheet** (Project, About): starts at the top line and the **page** scrolls while the left column and the key hints stay put (sticky). There is no panel that scrolls inside itself. The arrow keys stay with the menu; Space and Page Down scroll the page.
+
+| Screen | URL | List | Right side |
 | --- | --- | --- | --- |
-| Experience | `/experience` | Companies, current job first, then newest first, period on the right | Preview: role, period, work mode, summary, projects |
-| Company | `/experience/<company>` | Its projects, newest first, year on the right | Preview of the selected project (`ProjectPreview`) |
-| Side projects | `/side-projects` | Personal projects with the Open source badge | Preview of the selected project |
-| Project | `/projects/<slug>` | Actions that exist: View code, Live demo, Next project, Back | Content, tall: summary, problem, what I did, result, stack, links |
-| About | `/about` | Download résumé (when the PDF exists), Contact, Back | Content: name, bio, facts |
-| Contact | `/contact` | Email, LinkedIn, GitHub, X (when set), Résumé (when the PDF exists), Back | Preview: the address, so it can be read or copied |
+| Experience | `/experience` | Companies, current job first, then newest first, period on the right | Card per company (`CompanyCard`): name; "role · work mode" (the period is on the menu line; phones add it); summary as the lead; "Projects" as plain lines (name and where it runs): no thumbnails, no rules, not links |
+| Company | `/experience/<company>` | Its projects, newest first, year on the right | The company's card (its summary; the left column shows only title and subtitle), then the card of the selected project (`ProjectPreview`). A company with no projects shows only its card |
+| Side projects | `/side-projects` | Personal projects with the Open source badge | Card of the selected project (`ProjectPreview`) |
+| Project | `/projects/<slug>` | Actions that exist: View code, Live demo, Next project, Back | Sheet: summary as the lead; the cover with its caption; then a reading column (My part, The problem, What I did, Result, Technical decisions; the optional ones only when written) beside a rail (Runs on, Stack as a short list, Links). Company and period stay in the subtitle, not in the rail. Headings go `h1` then `h2` |
+| About | `/about` | Download résumé (when the PDF exists), Contact, Back | Sheet: optional photo, name, optional headline, bio, facts two per row (zero to six, any length), optional technologies, then the career (company, role, period) built from the companies, a plain table without rules |
+| Contact | `/contact` | Email, LinkedIn, GitHub, X (when set), Résumé (when the PDF exists), Back | Card with every channel at once: label, address, note. Each address is one real link, written once: on a desktop it reads as text (accent underline on hover and focus) and the row of the selected menu line is heavier (weight 500, not a color); on a phone it is in the accent color with a 44 px target |
 
-- Preview panels: every preview is in the HTML; `MenuList` shows the one whose `data-preview` matches the selected index. Previews are hidden on phones; content panels stay, below the list.
+- **Project preview card:** name and Open source badge; summary as the lead; when a cover exists, the whole 16:9 cover beside a small spec (Runs on, Stack as a comma sentence); without a cover, the spec as rows. No code or live links inside previews.
+- **Previews:** every card is visible in the HTML (no `hidden` attribute), so no-JS readers, crawlers and phones get all of them. On a desktop with JavaScript only the selected one shows: `BaseLayout` marks `<html class="js">`, the initially selected card carries `data-active`, and `MenuList` moves `data-active` with the selection (`[data-preview]` cards are hidden when not active; `[data-mark]` rows, such as Contact's, are only marked).
+- **Screenshots** (`ProjectCover`): natural colors inside a hairline frame, fixed 16:9, cropped from the top, loaded eagerly so a swap never jumps. A light screenshot (`tone: light`) gets a Night veil: 20% in a card, 32% in a sheet. Never a generated cover or a placeholder.
+- **Icons** (`Icon.astro`): one family, Lucide (ISC license), inline SVG, 16 px, Steel stroke, always beside a word, and only for a platform (phone, monitor, globe, watch, message-circle), the external-link arrow and the arrow on a phone card's name. No brand or company logos anywhere; the stack is plain text.
+- **Platforms** (`Platforms.astro`): a generic device glyph beside the words, one glyph per kind of device ("iOS, Android" share the phone glyph).
+- **Phones** (`max-width: 760px`): one scrolling page. On list screens every card is laid out under the menu and the whole card is the link to its item (the name's link is stretched over the card). On a company page the company card comes before the menu. Inner-screen menu lines are left aligned, the selection bar spans the width, and lines are 44 px tall (also under `pointer: coarse`); the home and Settings menus are unchanged. On sheets the rail moves above the long text.
+- **Narrow panels** (tablets, zoomed desktops): the panel area is a container (`panel`); below about 600 px a panel's two columns become one.
+- Text on the right never goes under 14 px (the Open source badge and the period on a menu line use `max(14px, …)`), panel paragraphs use `text-wrap: pretty`, and a long address breaks at a slash (`<wbr>`), never inside a word.
 - Never show a dead link: actions and résumé items only appear when their target exists.
 
 ## Content
 
 All content lives in `src/content/`, separate from the code, as YAML files with English and Portuguese side by side; the schema rejects an entry missing either language. Everything outside `src/content/` is code. (The user considered a single JSON file; one YAML file per item was kept because long text reads and edits better in YAML.)
 
-- `src/content/profile.yaml`: name, bio, optional photo, facts, email, LinkedIn, GitHub, optional X and résumé. The résumé is a PDF in `public/`, either one path for both languages or one per language (`{ en, pt }`); `null` hides every résumé link, and the build fails if a listed PDF is missing.
+- `src/content/profile.yaml`: name, optional `headline` (one line, both languages), bio, optional photo, facts, optional `skills` (main technologies, in the owner's order), email, LinkedIn, GitHub, optional X and résumé. The résumé is a PDF in `public/`, either one path for both languages or one per language (`{ en, pt }`); `null` hides every résumé link, and the build fails if a listed PDF is missing.
 - `src/content/companies/<company>.yaml`: name, role, start and end year (`end: null` for the current job), work mode (optional; leave it out when unknown), summary. The file name is the URL slug.
-- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, `end` (leave it out for one year, `null` while ongoing; ongoing projects list first), stack (optional until known), `openSource`, `repo`, `demo`, optional `cover` (screenshot), summary, problem, solution, result. The file name is the URL slug.
+- `src/content/projects/<slug>.yaml`: name, `company` (the company's file name; leave it out for a side project), year, `end` (leave it out for one year, `null` while ongoing; ongoing projects list first), stack (optional until known), `openSource`, `repo`, `demo`, optional `platforms` (where it runs, only shipped platforms: `ios`, `android`, `web`, `windows`, `telegram`, `iphone`, `watch`, `mac`, `vision`), optional `cover` (screenshot: `src`, `alt`, optional `caption` and `tone: light | dark`), summary, problem, solution, result, optional `part` ("My part") and optional `decisions` ("Technical decisions", each with its reason). The file name is the URL slug. Every new field is optional and the screens skip what is missing; `part`, `decisions`, `headline`, `skills`, the bio and the facts are the owner's to write.
 - Images: put them next to the content (`src/content/projects/images/<slug>.png`, `src/content/images/photo.jpg`) and reference them with a relative path. An https URL also works for a project cover; both are downloaded and optimized at build time (`ProjectCover.astro`). Every image needs `alt` text in both languages.
 - Schemas: `src/content.config.ts`. Queries and helpers (`getProfile`, `resumeFor`, `getCompanies`, …): `src/lib/content.ts`.
 - **Sample content**: everything there now is a placeholder marked `sample: true`. Replace or delete every sample entry before the first deploy, and never invent facts about the user to fill a gap: ask.
@@ -173,9 +186,9 @@ All content lives in `src/content/`, separate from the code, as YAML files with 
 - `src/views/` has one view per page, shared by both languages. The language comes from `Astro.currentLocale`.
 - `src/i18n/ui.ts` holds every UI string. Its type forces Portuguese to cover every English key.
 - `src/layouts/BaseLayout.astro` builds the `<head>`: SEO, hreflang and the language redirect (R-08).
-- `src/styles/global.css` holds the design tokens (palette and font roles) and the few global base styles.
+- `src/styles/global.css` holds the design tokens (palette, derived panel tokens, font roles, `--hints-h`), the few global base styles and the `only-phone` / `only-desktop` helpers (760 px breakpoint).
 - `src/navigation.ts` defines the main menu: order, keys and English slugs.
-- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle` and `panel` slots), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro`, `ProjectPreview.astro`, `ProjectCover.astro`, `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `IntroSplash.astro` (home opening splash), `KeyHints.astro` and `SceneBackground.astro`.
+- `src/components/` holds reusable pieces: `MenuScreen.astro` (the frame of every screen, with `subtitle`, `intro` and `panel` slots and the card or sheet shape), `MenuList.astro` (vertical menu plus keyboard and preview script), `Panel.astro` (a card or a sheet, and the text roles inside panels), `CompanyCard.astro`, `ProjectPreview.astro`, `CardName.astro` (a card's name: text on a desktop, the card's link on a phone), `ProjectCover.astro`, `Platforms.astro`, `Icon.astro` (Lucide glyphs), `Badge.astro`, `LanguageSwitch.astro` (EN / PT corner toggle), `IntroSplash.astro` (home opening splash), `KeyHints.astro` and `SceneBackground.astro`.
 - Dynamic routes (`src/pages/experience/[company].astro`, `src/pages/projects/[slug].astro` and their `/pt/` twins) only call `companyPaths()` / `projectPaths()` and render the view. `src/assets/` holds images that go through Astro's image pipeline.
 - `design/` holds throwaway explorations (mockups, palette options). They are not the source of truth.
 

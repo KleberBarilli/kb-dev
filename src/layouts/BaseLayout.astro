@@ -45,6 +45,10 @@ const locales = Object.keys(languages) as Lang[];
       )
     }
     <script is:inline>
+      // Marks that scripts run, so a desktop can show only the selected preview card from the first paint.
+      // Without JavaScript every card stays visible (R-09).
+      document.documentElement.classList.add('js');
+
       // Language rule R-08 (AGENTS.md). Runs before paint to avoid a flash of the wrong language.
       // A saved choice always wins. Without one, a Portuguese browser on an English page goes to /pt/.
       // /pt/ pages never redirect to English on their own: crawlers browse as en-US and must see them.

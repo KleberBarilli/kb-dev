@@ -1,10 +1,21 @@
 # From revyouapp.com. Kleber's own product, started in 2025 and still in progress.
 # The iOS and Android apps are published by Idealizer LTDA and have their own page (revyou-app.yaml).
-# Stack still missing: ask Kleber.
+# Stack from the repositories: renoir (web app) and silverhand (API).
 name: Revyou
 year: 2025
 end: null
+stack: [Next.js, React, TypeScript, Tailwind CSS, Java, Spring Boot, MongoDB, Redis, AWS]
 demo: https://www.revyouapp.com
+platforms: [ios, android, web]
+cover:
+  src: ./images/revyou.jpg
+  tone: dark
+  alt:
+    en: The headline "Log. Rate. Remember." over a wall of game, film and series covers
+    pt: Título "Log. Rate. Remember." sobre uma parede de capas de jogos, filmes e séries
+  caption:
+    en: Revyou home page.
+    pt: Página inicial do Revyou.
 summary:
   en: A diary for games, films and series, on iOS, Android and the web.
   pt: Um diário de jogos, filmes e séries, no iOS, no Android e na web.

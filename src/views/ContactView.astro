@@ -1,12 +1,16 @@
 ---
-/** One line per channel. Enter opens it; the panel shows the address so it can be read or copied. */
+/**
+ * Contact: one menu line per channel, and one card with every channel at once (label, address, note).
+ * On a desktop the address is text to read or copy and the menu line is the link; the row of the selected
+ * line is heavier (a weight cue, not a color). On a phone each address is the link, with a 44 px target.
+ */
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
 import Panel from '../components/Panel.astro';
-import { toLang, useTranslations } from '../i18n/ui';
+import { toLang, useTranslations, type UiKey } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { displayUrl, getProfile, resumeFor } from '../lib/content';
+import { displayUrl, getProfile, resumeFor, urlParts } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
@@ -29,6 +33,9 @@ const channels: Channel[] = [
   ...(resume ? [{ key: 'resume' as const, href: resume, value: 'PDF', external: false }] : []),
 ];
 
+/** The short label in the card ("X" rather than "X (formerly Twitter)"). */
+const shortLabel = (key: Channel['key']): UiKey => (key === 'x' ? 'contact.xShort' : `contact.${key}`);
+
 const items = [
   ...channels.map((channel) => ({
     href: channel.href,
@@ -43,34 +50,113 @@ const items = [
   <MenuScreen title={title} back>
     <MenuList label={title} items={items} size="medium" />
     <Panel slot="panel">
-      {
-        channels.map((channel, i) => (
-          <div data-preview={i} hidden={i !== 0}>
-            <h2>{t(`contact.${channel.key}`)}</h2>
-            <p class="value">
+      <h2 class="name">{profile.name}</h2>
+      <ul class="channels">
+        {
+          channels.map((channel, i) => (
+            <li data-mark={i} data-active={i === 0 ? '' : undefined}>
+              <span class="what">{t(shortLabel(channel.key))}</span>
               <a
+                class="where"
                 href={channel.href}
                 target={channel.external ? '_blank' : undefined}
                 rel={channel.external ? 'noopener noreferrer' : undefined}
               >
-                {channel.value}
+                <span>
+                  {urlParts(channel.value).map((part, n) => (
+                    <>
+                      {n > 0 && <wbr />}
+                      {part}
+                    </>
+                  ))}
+                </span>
               </a>
-            </p>
-            <p class="muted">{t(`contact.${channel.key}Note`)}</p>
-            <p class="hint">
-              <kbd>Enter</kbd>
-              {t('hint.open')}
-            </p>
-          </div>
-        ))
-      }
+              <span class="note">{t(`contact.${channel.key}Note`)}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="hint"><kbd>Enter</kbd>{t('hint.open')}</p>
     </Panel>
   </MenuScreen>
 </BaseLayout>
 
 <style>
-  .value {
-    margin: 10px 0 8px;
-    font-size: clamp(18px, 1.6vw, 24px);
+  .channels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .channels li {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .what {
+    font-family: var(--font-menu);
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  /* One link per address, written once. On a desktop it reads as text and shows the accent on hover or focus. */
+  .where {
+    font-size: 18px;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .where:hover,
+  .where:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .note {
+    grid-column: 2;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  /* The row of the selected menu line. Nothing is hidden on the others, and the cue is not a color. */
+  li[data-active] .where {
+    font-weight: 500;
+  }
+
+  @media (max-width: 760px) {
+    .channels li {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 2px;
+    }
+
+    .note {
+      grid-column: 1;
+    }
+
+    /* The address is the link, with a full 44 px target. No row is heavier: a phone has no selection. */
+    .where {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 16px;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    li[data-active] .where {
+      font-weight: 400;
+    }
   }
 </style>

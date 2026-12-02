@@ -3,7 +3,8 @@
  * A vertical game-style menu (R-01, R-02). Every item is a real link, so it works without JavaScript.
  * The selected item is a light bar (--selection-bg). The script adds the game controls:
  * ↑↓ or W/S move the selection, Enter opens it, Esc follows the item marked `back`.
- * When the page has preview panels ([data-preview="<index>"]), the selection also picks which one shows.
+ * Elements marked [data-preview="<index>"] or [data-mark="<index>"] follow the selection: the matching one
+ * gets data-active (a desktop then shows only the active preview card; see Panel.astro).
  */
 import Badge from './Badge.astro';
 
@@ -97,8 +98,9 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
     font-size: clamp(18px, 1.8vw, 24px);
   }
 
+  /* Never under 14 px, whatever the size of its line. */
   .meta {
-    font-size: 0.7em;
+    font-size: max(14px, 0.7em);
     font-weight: 500;
     letter-spacing: 0.03em;
     color: var(--text-muted);
@@ -132,6 +134,14 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
   .menu a[data-selected]:focus-visible {
     outline: none;
   }
+
+  /* Inner screens (size "medium"): a finger needs 44 px, on a phone, a tablet or a touch laptop alike. */
+  @media (pointer: coarse), (max-width: 760px) {
+    .medium a {
+      box-sizing: border-box;
+      min-height: 44px;
+    }
+  }
 </style>
 
 <script>
@@ -139,19 +149,15 @@ const selectedIndex = Math.max(0, items.findIndex((item) => item.selected));
 
   if (menu) {
     const links = [...menu.querySelectorAll<HTMLAnchorElement>('a')];
-    const previews = [...document.querySelectorAll<HTMLElement>('[data-preview]')];
-    const previewPanel = document.querySelector<HTMLElement>('[data-preview-panel]');
+    // Elements that follow the selection: preview cards ([data-preview], shown only when active on a desktop,
+    // see Panel.astro) and rows that are only marked ([data-mark], such as the Contact channels).
+    const followers = [...document.querySelectorAll<HTMLElement>('[data-preview], [data-mark]')];
     let index = Math.max(0, links.findIndex((link) => link.hasAttribute('data-selected')));
 
     const syncPreview = () => {
-      if (!previews.length) return;
-      let shown = false;
-      for (const preview of previews) {
-        const match = preview.dataset.preview === String(index);
-        preview.hidden = !match;
-        shown ||= match;
+      for (const el of followers) {
+        el.toggleAttribute('data-active', (el.dataset.preview ?? el.dataset.mark) === String(index));
       }
-      if (previewPanel) previewPanel.hidden = !shown;
     };
 
     const select = (next: number, focus = false) => {

@@ -2,6 +2,11 @@
 /**
  * A project's screenshot. Local files and https URLs both go through Astro's image pipeline
  * (downloaded and optimized at build time), so visitors always get small AVIF/WebP files.
+ *
+ * A screenshot is evidence, so it keeps its own colors, inside a window we control: a fixed 16:9 frame,
+ * cropped from the top, with a hairline border. A light one (`tone: light`) gets a Night veil so it does not
+ * outshine the selection bar: 20% in a card, 32% in a sheet, where the picture is much larger.
+ * Eager loading: previews swap under the pointer, so a hidden one must be ready when it shows.
  */
 import { Image } from 'astro:assets';
 import type { Project } from '../lib/content';
@@ -11,16 +16,51 @@ interface Props {
   alt: string;
   /** How wide the image is shown, for the browser to pick a size. */
   sizes: string;
+  /** Where it sits: a short card or a long sheet. */
+  context?: 'card' | 'sheet';
 }
 
-const { cover, alt, sizes } = Astro.props;
+const { cover, alt, sizes, context = 'card' } = Astro.props;
 const widths = [480, 960, 1440];
 ---
 
-{
-  typeof cover.src === 'string' ? (
-    <Image class="cover" src={cover.src} alt={alt} inferSize widths={widths} sizes={sizes} quality="high" />
-  ) : (
-    <Image class="cover" src={cover.src} alt={alt} widths={widths} sizes={sizes} quality="high" />
-  )
-}
+<div class:list={['shot', `in-${context}`]} data-tone={cover.tone}>
+  {
+    typeof cover.src === 'string' ? (
+      <Image src={cover.src} alt={alt} inferSize widths={widths} sizes={sizes} quality="high" loading="eager" />
+    ) : (
+      <Image src={cover.src} alt={alt} widths={widths} sizes={sizes} quality="high" loading="eager" />
+    )
+  }
+</div>
+
+<style>
+  .shot {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--inset);
+    border: 1px solid var(--hairline);
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .shot[data-tone='light']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .in-sheet[data-tone='light']::after {
+    opacity: 0.32;
+  }
+</style>

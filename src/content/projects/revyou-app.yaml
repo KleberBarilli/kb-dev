@@ -1,10 +1,12 @@
 # The Revyou iOS and Android apps, published by Idealizer LTDA (Kleber asked to list them under Idealizer).
-# The product as a whole is a side project (revyou.yaml). Stack still missing: ask Kleber.
+# The product as a whole is a side project (revyou.yaml). Stack from the repository: kliff.
 name: Revyou app
 company: idealizer
 year: 2025
 end: null
+stack: [React Native, Expo, TypeScript, React Query, NativeWind, Reanimated, Sentry]
 demo: https://apps.apple.com/app/revyouapp/id6759969254
+platforms: [ios, android]
 summary:
   en: The iOS and Android apps of Revyou, a diary for games, films and series.
   pt: Os apps para iOS e Android do Revyou, um diário de jogos, filmes e séries.

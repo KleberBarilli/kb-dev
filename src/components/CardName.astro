@@ -1,0 +1,18 @@
+---
+/**
+ * The name at the top of a preview card. On a desktop it is plain text: the menu line is the link and a
+ * preview holds nothing that takes focus. On a phone, where every card is laid out, an arrow after the name
+ * is the link to the item, and Panel stretches it over the whole card. The name is written once in the HTML;
+ * the link takes it as its label. Extra content (a badge) goes in the slot.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  href: string;
+}
+
+const { name, href } = Astro.props;
+---
+
+<h2 class="name">{name}<a class="only-phone card-link" href={href} aria-label={name}><Icon name="arrow-right" class="go" /></a><slot /></h2>

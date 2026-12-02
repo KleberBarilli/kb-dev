@@ -26,6 +26,14 @@
   --font-menu: var(--font-saira-semi-condensed); /* menu items and headings, 500-600 */
   --font-body: var(--font-saira); /* reading text, 400-500 */
 
+  /* Derived from the palette (transparency only, never a new hue): the right-hand panels. */
+  --surface: color-mix(in srgb, var(--bg) 86%, transparent);
+  --hairline: color-mix(in srgb, var(--text) 13%, transparent);
+  --inset: color-mix(in srgb, var(--haze) 34%, var(--bg));
+
+  /* Height of the key hints bar; sheet screens keep the left column above it. */
+  --hints-h: 54px;
+
   color-scheme: dark;
 }
 
@@ -57,4 +65,20 @@ kbd {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/*
+ * A few things exist in one form per device: a card's name and a contact address are plain text on a
+ * desktop (the menu line is the link) and a real link on a phone. Only one form is ever displayed.
+ */
+@media (min-width: 761px) {
+  .only-phone {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .only-desktop {
+    display: none !important;
+  }
 }

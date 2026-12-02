@@ -1,4 +1,8 @@
 ---
+/**
+ * About: a sheet that scrolls with the page. Optional photo, the name, an optional one-line headline, the bio,
+ * the facts (two per row), the optional technologies, then the career built from the companies.
+ */
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import MenuList from '../components/MenuList.astro';
@@ -6,13 +10,14 @@ import MenuScreen from '../components/MenuScreen.astro';
 import Panel from '../components/Panel.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getProfile, resumeFor } from '../lib/content';
+import { formatPeriod, getCompanies, getProfile, resumeFor } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const title = t('menu.about');
 const profile = await getProfile();
 const resume = resumeFor(profile, lang);
+const companies = await getCompanies();
 
 // Résumé and Contact stay one action away (R-04).
 const items = [
@@ -23,43 +28,208 @@ const items = [
 ---
 
 <BaseLayout title={`${title} — ${t('site.title')}`} description={t('about.description')}>
-  <MenuScreen title={title} back>
+  <MenuScreen title={title} back shape="sheet">
     <MenuList label={title} items={items} size="medium" />
-    <Panel slot="panel" variant="content">
+    <Panel slot="panel" shape="sheet" tag="article">
+      <div class:list={['who', { 'has-photo': profile.photo }]}>
+        {
+          profile.photo && (
+            <Image
+              class="photo"
+              src={profile.photo.src}
+              alt={profile.photo.alt[lang]}
+              widths={[168, 336]}
+              sizes="(max-width: 760px) 96px, 168px"
+              quality="high"
+            />
+          )
+        }
+        <div>
+          <h2 class="name">{profile.name}</h2>
+          {profile.headline && <p class="headline">{profile.headline[lang]}</p>}
+        </div>
+        <p class="lead bio">{profile.bio[lang]}</p>
+      </div>
       {
-        profile.photo && (
-          <Image
-            class="photo"
-            src={profile.photo.src}
-            alt={profile.photo.alt[lang]}
-            widths={[160, 320]}
-            sizes="160px"
-            quality="high"
-          />
+        profile.facts.length > 0 && (
+          <dl class="facts">
+            {profile.facts.map((fact) => (
+              <div>
+                <dt>{fact.label[lang]}</dt>
+                <dd>{fact.value[lang]}</dd>
+              </div>
+            ))}
+          </dl>
         )
       }
-      <h2>{profile.name}</h2>
-      <p>{profile.bio[lang]}</p>
-      <dl>
-        {
-          profile.facts.map((fact) => (
-            <>
-              <dt>{fact.label[lang]}</dt>
-              <dd>{fact.value[lang]}</dd>
-            </>
-          ))
-        }
-      </dl>
+      {
+        profile.skills && (
+          <section>
+            <h2 class="sec">{t('about.skills')}</h2>
+            <ul class="skills">
+              {profile.skills.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      {
+        companies.length > 0 && (
+          <section>
+            <h2 class="sec">{t('about.career')}</h2>
+            <ul class="career">
+              {companies.map((company) => (
+                <li>
+                  <span class="company">{company.data.name}</span>
+                  <span class="role">{company.data.role[lang]}</span>
+                  <span class="when">{formatPeriod(company.data.start, company.data.end, t('time.now'))}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
     </Panel>
   </MenuScreen>
 </BaseLayout>
 
 <style>
+  .who {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px 28px;
+    align-items: start;
+  }
+
+  .who.has-photo {
+    grid-template-columns: 168px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
   .photo {
     display: block;
-    width: 160px;
-    height: 160px;
-    margin-bottom: 20px;
+    width: 168px;
+    height: auto;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
+    grid-row: 1 / span 2;
+  }
+
+  .who .headline {
+    margin-top: 6px;
+    color: var(--text-muted);
+  }
+
+  /* Two per row, any number from zero to six, any length: each fact wraps inside its own column. */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 32px;
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .facts dt {
+    font-family: var(--font-menu);
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .facts dd {
+    margin: 2px 0 0;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+
+  /* The chosen technologies: plain text, a comma sentence. */
+  .skills {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .skills li {
+    display: inline;
+  }
+
+  .skills li:not(:last-child)::after {
+    content: ', ';
+  }
+
+  /* A plain table without rules: company, role, period. */
+  .career {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .career li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 104px;
+    column-gap: 16px;
+    align-items: baseline;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .company {
+    font-weight: 500;
+  }
+
+  .when {
+    text-align: right;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @container panel (max-width: 480px) {
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .who.has-photo {
+      grid-template-columns: 96px minmax(0, 1fr);
+      grid-template-rows: auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .photo {
+      width: 96px;
+      grid-row: auto;
+    }
+
+    .who .bio {
+      grid-column: 1 / -1;
+    }
+
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding-top: 20px;
+    }
+
+    .career li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .role {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
   }
 </style>

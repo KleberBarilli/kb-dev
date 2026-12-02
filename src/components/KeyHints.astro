@@ -24,10 +24,14 @@ const t = useTranslations(toLang(Astro.currentLocale));
 </footer>
 
 <style>
+  /* A fixed height (--hints-h), so sheet screens can keep the left column exactly above it. */
   .hints {
+    box-sizing: border-box;
     display: flex;
+    align-items: center;
     gap: 22px;
-    padding: 16px 4vw;
+    min-height: var(--hints-h);
+    padding: 0 4vw;
     font-size: 14px;
     color: var(--text-muted);
   }

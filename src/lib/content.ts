@@ -4,6 +4,7 @@ import type { Lang } from '../i18n/ui';
 export type Company = CollectionEntry<'companies'>;
 export type Project = CollectionEntry<'projects'>;
 export type Profile = CollectionEntry<'profile'>['data'];
+export type Platform = NonNullable<Project['data']['platforms']>[number];
 
 /** The contents of src/content/profile.yaml. */
 export async function getProfile(): Promise<Profile> {
@@ -68,6 +69,11 @@ export function hostOf(url: string): string {
 /** URL as people read it: "https://www.linkedin.com/in/x" -> "linkedin.com/in/x". */
 export function displayUrl(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+}
+
+/** Pieces of a displayed address, so the page can offer a line break after each slash (never inside a word). */
+export function urlParts(text: string): string[] {
+  return text.split(/(?<=\/)/);
 }
 
 export async function companyPaths() {

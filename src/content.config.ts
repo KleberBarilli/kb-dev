@@ -12,6 +12,9 @@ const localized = z.object({ en: z.string().min(1), pt: z.string().min(1) });
  */
 const sample = z.boolean().default(false);
 
+/** Platforms a project can run on. Labels live in src/i18n/ui.ts (`platform.<key>`), glyphs in Platforms.astro. */
+const platformKeys = ['ios', 'android', 'web', 'windows', 'telegram', 'iphone', 'watch', 'mac', 'vision'] as const;
+
 /** A file in public/, referenced from the site root ("/resume.pdf"). The build fails if it is missing. */
 const publicFile = z
   .string()
@@ -53,15 +56,30 @@ const projects = defineCollection({
       openSource: z.boolean().default(false),
       repo: z.url().optional(),
       demo: z.url().optional(),
+      /** Where it runs today, in display order. Only shipped platforms. Leave it out when unknown. */
+      platforms: z.array(z.enum(platformKeys)).min(1).optional(),
       /**
        * Screenshot. `src` is a file next to the YAML ("./images/<slug>.png", preferred) or an https URL.
        * Both are downloaded and optimized at build time. `alt` describes the image in both languages.
+       * `caption` (optional) says what it shows, under the picture on the project page.
+       * `tone: light` veils a bright screenshot so it does not outshine the menu.
        */
-      cover: z.object({ src: z.union([z.url(), image()]), alt: localized }).optional(),
+      cover: z
+        .object({
+          src: z.union([z.url(), image()]),
+          alt: localized,
+          caption: localized.optional(),
+          tone: z.enum(['light', 'dark']).optional(),
+        })
+        .optional(),
       summary: localized,
       problem: localized,
       solution: localized,
       result: localized,
+      /** Optional "My part": one or two sentences on what Kleber did and with whom. */
+      part: localized.optional(),
+      /** Optional "Technical decisions": two to four, each with its reason. */
+      decisions: z.array(localized).min(1).optional(),
     }),
 });
 
@@ -72,11 +90,15 @@ const profile = defineCollection({
     z.object({
       sample,
       name: z.string(),
+      /** Optional one-line title under the name on About. */
+      headline: localized.optional(),
       bio: localized,
       /** Optional photo for the About screen, next to the YAML ("./images/photo.jpg"). */
       photo: z.object({ src: image(), alt: localized }).optional(),
       /** Short facts on the About screen, in display order. */
       facts: z.array(z.object({ label: localized, value: localized })),
+      /** Optional main technologies for About, in the order chosen (names, not translated). */
+      skills: z.array(z.string()).min(1).optional(),
       email: z.email(),
       linkedin: z.url(),
       github: z.url(),

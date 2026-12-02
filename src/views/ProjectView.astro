@@ -1,18 +1,23 @@
 ---
 /**
- * The project "briefing" (/projects/<slug>): actions on the left, content in a tall panel on the right.
+ * The project page (/projects/<slug>): actions on the left, a sheet on the right that scrolls with the page.
+ * Sheet: the summary as the lead; the cover with its caption; then a reading column (My part, The problem,
+ * What I did, Result, Technical decisions; the optional ones only when written) beside a rail of facts
+ * (Runs on, Stack, Links). Company and period are in the subtitle, so the rail does not repeat them.
  * Only actions that exist are listed: no "View code" without a public repository.
  */
 import { getEntry } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Badge from '../components/Badge.astro';
+import Icon from '../components/Icon.astro';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
 import Panel from '../components/Panel.astro';
+import Platforms from '../components/Platforms.astro';
 import ProjectCover from '../components/ProjectCover.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { displayUrl, getSiblings, hostOf, projectPeriod, type Project } from '../lib/content';
+import { displayUrl, getSiblings, hostOf, projectPeriod, urlParts, type Project } from '../lib/content';
 
 interface Props {
   project: Project;
@@ -39,56 +44,209 @@ const actions = [
       }
     : { href: getRelativeLocaleUrl(lang, 'side-projects'), label: t('action.backToSideProjects'), back: true },
 ];
+
+// The repository shows its path (it names the project); a live site shows its host.
+const links = [
+  ...(p.repo ? [{ href: p.repo, text: displayUrl(p.repo) }] : []),
+  ...(p.demo ? [{ href: p.demo, text: hostOf(p.demo) }] : []),
+];
+const sections = [
+  ...(p.part ? [{ title: t('project.part'), body: [p.part[lang]] }] : []),
+  { title: t('project.problem'), body: [p.problem[lang]] },
+  { title: t('project.solution'), body: [p.solution[lang]] },
+  { title: t('project.result'), body: [p.result[lang]] },
+];
 ---
 
 <BaseLayout title={`${p.name} — ${t('site.title')}`} description={p.summary[lang]}>
-  <MenuScreen title={p.name} back>
+  <MenuScreen title={p.name} back shape="sheet">
     <Fragment slot="subtitle">
       {company ? company.data.name : t('menu.sideProjects')}, {projectPeriod(project, t('time.now'))}
       {p.openSource && <Badge>{t('badge.openSource')}</Badge>}
     </Fragment>
     <MenuList label={t('section.actions')} items={actions} size="medium" />
-    <Panel slot="panel" variant="content" tall>
-      {p.cover && <ProjectCover cover={p.cover} alt={p.cover.alt[lang]} sizes="(max-width: 760px) 92vw, 50vw" />}
-      <p>{p.summary[lang]}</p>
-      <h3>{t('project.problem')}</h3>
-      <p>{p.problem[lang]}</p>
-      <h3>{t('project.solution')}</h3>
-      <p>{p.solution[lang]}</p>
-      <h3>{t('project.result')}</h3>
-      <p>{p.result[lang]}</p>
+    <Panel slot="panel" shape="sheet" tag="article">
+      <p class="lead">{p.summary[lang]}</p>
       {
-        p.stack && (
-          <>
-            <h3>{t('project.stack')}</h3>
-            <p>{p.stack.join(', ')}</p>
-          </>
+        p.cover && (
+          <figure class="figure">
+            <ProjectCover
+              cover={p.cover}
+              alt={p.cover.alt[lang]}
+              sizes="(max-width: 760px) 88vw, 50vw"
+              context="sheet"
+            />
+            {p.cover.caption && <figcaption>{p.cover.caption[lang]}</figcaption>}
+          </figure>
         )
       }
-      {
-        p.repo && (
-          <>
-            <h3>{t('project.code')}</h3>
-            <p>
-              <a href={p.repo} target="_blank" rel="noopener noreferrer">
-                {displayUrl(p.repo)}
-              </a>
-            </p>
-          </>
-        )
-      }
-      {
-        p.demo && (
-          <>
-            <h3>{t('project.demo')}</h3>
-            <p>
-              <a href={p.demo} target="_blank" rel="noopener noreferrer">
-                {displayUrl(p.demo)}
-              </a>
-            </p>
-          </>
-        )
-      }
+      <div class="sheet-body">
+        <div class="reading">
+          {
+            sections.map((section) => (
+              <section>
+                <h2 class="sec">{section.title}</h2>
+                {section.body.map((text) => (
+                  <p>{text}</p>
+                ))}
+              </section>
+            ))
+          }
+          {
+            p.decisions && (
+              <section>
+                <h2 class="sec">{t('project.decisions')}</h2>
+                <ul class="decisions">
+                  {p.decisions.map((decision) => (
+                    <li>
+                      <p>{decision[lang]}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </div>
+        {
+          (p.platforms || p.stack || links.length > 0) && (
+            <aside class="rail">
+              <dl class="spec stacked">
+                {p.platforms && (
+                  <div>
+                    <dt>{t('project.runsOn')}</dt>
+                    <dd>
+                      <Platforms platforms={p.platforms} />
+                    </dd>
+                  </div>
+                )}
+                {p.stack && (
+                  <div>
+                    <dt>{t('project.stack')}</dt>
+                    <dd>
+                      <ul class="tokens">
+                        {p.stack.map((name) => (
+                          <li>{name}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+                {links.length > 0 && (
+                  <div>
+                    <dt>{t('project.links')}</dt>
+                    <dd>
+                      {links.map((link) => (
+                        <div>
+                          <a class="ext" href={link.href} target="_blank" rel="noopener noreferrer">
+                            {urlParts(link.text).map((part, i) => (
+                              <>
+                                {i > 0 && <wbr />}
+                                {part}
+                              </>
+                            ))}
+                            <Icon name="external-link" />
+                          </a>
+                        </div>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          )
+        }
+      </div>
     </Panel>
   </MenuScreen>
 </BaseLayout>
+
+<style>
+  .figure {
+    margin: 0;
+  }
+
+  .figure figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .sheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 208px;
+    gap: 40px;
+  }
+
+  .reading {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .decisions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .rail {
+    padding-left: 24px;
+    border-left: 1px solid var(--hairline);
+  }
+
+  /* One column when the panel is narrow (a tablet, a zoomed desktop) or on a phone: the facts move above the
+     reading, as rows, with the stack as a comma sentence. */
+  @container panel (max-width: 600px) {
+    .sheet-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .rail {
+      order: -1;
+      padding: 0 0 20px;
+      border-left: 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .tokens li {
+      display: inline;
+    }
+
+    .tokens li:not(:last-child)::after {
+      content: ', ';
+    }
+  }
+
+  @media (max-width: 760px) {
+    .sheet-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .rail {
+      order: -1;
+      padding: 0 0 20px;
+      border-left: 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .tokens li {
+      display: inline;
+    }
+
+    .tokens li:not(:last-child)::after {
+      content: ', ';
+    }
+
+    /* A block with a 44 px target. */
+    .ext {
+      display: block;
+      padding-block: 11px;
+    }
+  }
+</style>

@@ -1,134 +1,271 @@
 ---
 /**
- * The translucent panel on the right of inner screens.
- * - "preview": shows the selected list item. Every preview is in the HTML (R-09); MenuList shows the one
- *   whose data-preview matches the selected index and hides the panel when none matches. Hidden on phones.
- * - "content": the screen's own content (project page, About). Stays visible on phones, below the list.
- * `tall` fills the screen height and scrolls inside (long content such as a project page).
+ * A translucent panel on the right of inner screens, in one of two shapes (see MenuScreen):
+ * - "card": short, never scrolls. Previews, a company's card, Contact.
+ * - "sheet": long, scrolls with the page. Project and About.
+ *
+ * Previews: pass `preview` (the index of its menu line). Every preview card is in the HTML and visible
+ * (R-09): no-JS readers and phones get all of them. On a desktop with JavaScript only the active one shows;
+ * MenuList moves `data-active` with the selection. `active` marks the one selected when the page loads.
+ * On a phone a preview card is one big link: the name's link (CardName) is stretched over the card.
+ *
+ * The text roles used inside panels (name, lead, label, meta line, spec, hint) are styled here.
  */
 interface Props {
-  variant?: 'preview' | 'content';
-  tall?: boolean;
+  shape?: 'card' | 'sheet';
+  preview?: number;
+  active?: boolean;
+  tag?: 'section' | 'article';
+  class?: string;
 }
 
-const { variant = 'preview', tall = false } = Astro.props;
+const { shape = 'card', preview, active = false, tag: Tag = 'section', class: className } = Astro.props;
 ---
 
-<section class:list={['panel', variant, { tall }]} data-preview-panel={variant === 'preview' ? '' : undefined}>
+<Tag
+  class:list={['panel', shape, className]}
+  data-preview={preview}
+  data-active={preview !== undefined && active ? '' : undefined}
+>
   <slot />
-</section>
+</Tag>
 
 <style>
   .panel {
-    max-height: 72vh;
-    overflow: auto;
-    padding: 28px 32px;
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    scrollbar-width: thin;
-    scrollbar-color: var(--text-muted) transparent;
   }
 
-  .tall {
-    max-height: calc(100dvh - 9vh - 4vh - 60px);
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 26px 32px 24px;
   }
 
-  .panel :global(h2) {
-    margin: 0 0 6px;
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    padding: 28px 32px 36px;
+  }
+
+  /* A desktop with JavaScript shows only the selected preview. Without JavaScript, or on a phone, all of them. */
+  @media (min-width: 761px) {
+    :global(.js) .panel[data-preview]:not([data-active]) {
+      display: none;
+    }
+  }
+
+  /* ── Text roles ── */
+  .panel :global(.name) {
+    margin: 0;
     font-family: var(--font-menu);
     font-weight: 600;
-    font-size: clamp(22px, 2vw, 30px);
+    font-size: 28px;
     line-height: 1.15;
     text-transform: uppercase;
     letter-spacing: 0.02em;
   }
 
-  .panel :global(h3) {
-    margin: 24px 0 6px;
+  .panel :global(.name a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .panel :global(.sec) {
+    margin: 0 0 8px;
     font-family: var(--font-menu);
     font-weight: 600;
-    font-size: 17px;
-    color: var(--text-muted);
+    font-size: 20px;
+    line-height: 1.25;
   }
 
   .panel :global(p) {
     margin: 0;
     font-size: 16px;
     line-height: 1.6;
-    max-width: 64ch;
+    max-width: 62ch;
+    text-wrap: pretty;
   }
 
-  .panel :global(p + p) {
-    margin-top: 12px;
+  .panel :global(p.lead) {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .sheet > :global(p.lead) {
+    font-size: 20px;
+    line-height: 1.45;
+    max-width: 58ch;
   }
 
   .panel :global(.muted) {
     color: var(--text-muted);
   }
 
-  .panel :global(ul) {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 16px;
-    line-height: 1.8;
-  }
-
-  .panel :global(dl) {
-    display: grid;
-    grid-template-columns: minmax(90px, 140px) 1fr;
-    gap: 6px 18px;
-    margin: 18px 0 0;
+  .panel :global(.label) {
+    margin: 0 0 8px;
+    font-family: var(--font-menu);
+    font-weight: 500;
     font-size: 15px;
-    line-height: 1.5;
-  }
-
-  .panel :global(dt) {
+    line-height: 1.3;
     color: var(--text-muted);
   }
 
-  .panel :global(dd) {
-    margin: 0;
-  }
-
-  /* Project screenshot (ProjectCover): 16:9 in content panels, shorter in previews. */
-  .panel :global(.cover) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    margin-bottom: 18px;
-    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
-  }
-
-  .preview :global(.cover) {
-    aspect-ratio: auto;
-    height: 170px;
-  }
-
-  .panel :global(.hint) {
-    margin-top: 22px;
+  .panel :global(p.hint) {
     font-size: 14px;
     color: var(--text-muted);
   }
 
+  /* One line of facts that needs no labels: "role · work mode". */
+  .panel :global(p.meta-line) {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .panel :global(p.meta-line.tight) {
+    margin-top: 0;
+  }
+
+  .panel :global(.meta-line span) {
+    white-space: nowrap;
+  }
+
+  .panel :global(.meta-line span:not(:last-child)::after) {
+    content: '·';
+    margin: 0 0.6em;
+  }
+
+  /* ── Spec: label and value pairs. Rows in a card; stacked beside a picture or in a sheet's rail. ── */
+  .panel :global(.spec) {
+    display: grid;
+    gap: 8px 0;
+    margin: 0;
+  }
+
+  .panel :global(.spec > div) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+  }
+
+  .panel :global(.spec dt) {
+    font-family: var(--font-menu);
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .panel :global(.spec dd) {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .panel :global(.spec.stacked) {
+    gap: 14px 0;
+  }
+
+  .panel :global(.spec.stacked > div) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .panel :global(.tokens) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A link that leaves the site: the address and an arrow. A long one breaks at a slash (<wbr>). */
+  .panel :global(.ext) {
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+
+  .panel :global(.ext .icon) {
+    width: 14px;
+    height: 14px;
+    margin-left: 6px;
+    vertical-align: -2px;
+    stroke: var(--accent);
+  }
+
+  /* On a phone, a card's name carries an arrow: the card is the link. */
+  .panel :global(.name .go) {
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    vertical-align: -2px;
+    stroke: var(--accent);
+  }
+
+  /* No keyboard to hint at on touch screens. */
   @media (hover: none) {
-    .panel :global(.hint) {
+    .panel :global(p.hint) {
       display: none;
     }
   }
 
+  /* When the panel is narrow (a tablet, a zoomed desktop), stacked facts become rows again. */
+  @container panel (max-width: 600px) {
+    .panel :global(.spec.stacked) {
+      gap: 8px 0;
+    }
+
+    .panel :global(.spec.stacked > div) {
+      grid-template-columns: 84px minmax(0, 1fr);
+      column-gap: 12px;
+    }
+  }
+
   @media (max-width: 760px) {
-    .preview {
+    .card {
+      padding: 20px 20px 22px;
+      gap: 14px;
+    }
+
+    .sheet {
+      padding: 22px 20px 28px;
+      gap: 22px;
+    }
+
+    .sheet > :global(p.lead) {
+      font-size: 18px;
+    }
+
+    .panel :global(.name) {
+      font-size: 24px;
+    }
+
+    .panel :global(p.hint) {
       display: none;
     }
 
-    .panel {
-      max-height: none;
-      overflow: visible;
-      padding: 22px 20px;
+    .panel :global(.spec > div),
+    .panel :global(.spec.stacked > div) {
+      grid-template-columns: 84px minmax(0, 1fr);
+      column-gap: 12px;
+    }
+
+    .panel :global(.spec.stacked) {
+      gap: 8px 0;
+    }
+
+    /* The whole preview card is the link: the name's link covers it. */
+    .panel[data-preview] :global(.card-link::after) {
+      content: '';
+      position: absolute;
+      inset: 0;
     }
   }
 </style>

@@ -1,7 +1,10 @@
-# From the App Store page. Published under Idealizer LTDA. Stack still missing: ask Kleber.
+# From the App Store page. Published under Idealizer LTDA. Year confirmed by Kleber.
+# Stack from the repositories: rainy (iOS) and raiden (Android port, in progress).
 name: Sipcurve
 year: 2026
+stack: [Swift, SwiftData, WidgetKit, RevenueCat, Kotlin, Jetpack Compose]
 demo: https://apps.apple.com/app/sipcurve-water-caffeine/id6823679649
+platforms: [iphone, watch, mac, vision]
 summary:
   en: An iPhone app that logs water and caffeine and estimates how each drink's caffeine fades through the day.
   pt: App de iPhone que registra água e cafeína e estima como a cafeína de cada bebida cai ao longo do dia.

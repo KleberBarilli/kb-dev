@@ -1,5 +1,9 @@
 ---
-/** One company (/experience/<company>): its projects are the list, the panel previews the selected one. */
+/**
+ * One company (/experience/<company>): its projects are the list. On the right, the company's own card
+ * (its summary, on every company page) and, below it, a preview card of the selected project.
+ * A company with no projects shows only its card.
+ */
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
@@ -35,25 +39,12 @@ const items = [
       {c.role[lang]}, {formatPeriod(c.start, c.end, t('time.now'))}.
       {c.workMode && ` ${t(`workMode.${c.workMode}`)}.`}
     </Fragment>
-    <p class="summary">{c.summary[lang]}</p>
     <MenuList label={c.name} items={items} size="medium" />
-    {
-      projects.length > 0 && (
-        <Panel slot="panel">
-          {projects.map((project, i) => (
-            <ProjectPreview project={project} index={i} />
-          ))}
-        </Panel>
-      )
-    }
+    <Panel slot="intro">
+      <p class="lead">{c.summary[lang]}</p>
+    </Panel>
+    <Fragment slot="panel">
+      {projects.map((project, i) => <ProjectPreview project={project} index={i} active={i === 0} />)}
+    </Fragment>
   </MenuScreen>
 </BaseLayout>
-
-<style>
-  .summary {
-    margin: -10px 0 8px 0.45em;
-    max-width: 44ch;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-</style>

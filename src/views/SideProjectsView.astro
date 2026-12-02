@@ -1,8 +1,8 @@
 ---
+/** Side projects: the list, with a preview card of the selected project beside it. */
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import MenuList from '../components/MenuList.astro';
 import MenuScreen from '../components/MenuScreen.astro';
-import Panel from '../components/Panel.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -29,11 +29,11 @@ const items = [
     <MenuList label={title} items={items} size="medium" />
     {
       projects.length > 0 && (
-        <Panel slot="panel">
+        <Fragment slot="panel">
           {projects.map((project, i) => (
-            <ProjectPreview project={project} index={i} />
+            <ProjectPreview project={project} index={i} active={i === 0} />
           ))}
-        </Panel>
+        </Fragment>
       )
     }
   </MenuScreen>

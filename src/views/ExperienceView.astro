@@ -1,38 +1,139 @@
 ---
-/** Experience: companies in résumé order; a card beside the menu previews the selected one. */
+/** Experience: a toned strip is a company; what follows on the page color is the work done there. */
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import CompanyCard from '../components/CompanyCard.astro';
-import MenuList from '../components/MenuList.astro';
-import MenuScreen from '../components/MenuScreen.astro';
+import Go from '../components/Go.astro';
+import ProjectCover from '../components/ProjectCover.astro';
 import { toLang, useTranslations } from '../i18n/ui';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatPeriod, getCompanies, getCompanyProjects } from '../lib/content';
+import PageLayout from '../layouts/PageLayout.astro';
+import { companyPeriod, getCompanies, getCompanyProjects, platformsOf } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
-const title = t('menu.experience');
-const companies = await getCompanies();
-const projects = await Promise.all(companies.map((company) => getCompanyProjects(company.id)));
-
-const items = [
-  ...companies.map((company) => ({
-    href: getRelativeLocaleUrl(lang, `experience/${company.id}`),
-    label: company.data.name,
-    meta: formatPeriod(company.data.start, company.data.end, t('time.now')),
-  })),
-  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
-];
+const companies = await Promise.all(
+  (await getCompanies()).map(async (company) => ({ company, projects: await getCompanyProjects(company.id) })),
+);
 ---
 
-<BaseLayout title={`${title} — ${t('site.title')}`} description={t('experience.description')}>
-  <MenuScreen title={title} back>
-    <MenuList label={title} items={items} size="medium" />
-    <Fragment slot="panel">
-      {
-        companies.map((company, i) => (
-          <CompanyCard company={company} projects={projects[i] ?? []} index={i} active={i === 0} />
-        ))
-      }
-    </Fragment>
-  </MenuScreen>
-</BaseLayout>
+<PageLayout
+  title={t('menu.experience')}
+  description={t('experience.description')}
+  back={{ href: getRelativeLocaleUrl(lang), label: t('back.menu') }}
+>
+  <ul class="companies">
+    {
+      companies.map(({ company, projects }) => (
+        <li id={company.id}>
+          <div class="company split">
+            <div>
+              <h2>{company.data.name}</h2>
+              <p>{company.data.role[lang]}</p>
+              <p class="when">
+                {companyPeriod(company, lang)}
+                {company.data.workMode && `, ${t(`workMode.${company.data.workMode}`)}`}
+              </p>
+            </div>
+            <p class="summary">{company.data.summary[lang]}</p>
+          </div>
+          {projects.length > 0 && (
+            <ul class="works">
+              {projects.map((project) => (
+                <li>
+                  <a class="split" href={getRelativeLocaleUrl(lang, `projects/${project.id}`)}>
+                    <div>
+                      <h3>{project.data.name}</h3>
+                      <p>{project.data.summary[lang]}</p>
+                      {project.data.platforms && <p class="where">{platformsOf(project, lang)}</p>}
+                      <Go>{t('project.view')}</Go>
+                    </div>
+                    <div class="cover">
+                      <ProjectCover project={project} />
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</PageLayout>
+
+<style>
+  .companies > li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .company {
+    row-gap: 1rem;
+    padding: 2.25rem var(--gutter);
+    background: var(--tone-company);
+  }
+
+  h2 {
+    margin-bottom: 0.6rem;
+    font-size: 2.5rem;
+  }
+
+  .company div p {
+    font: 500 1.0625rem / var(--leading, 1.45) var(--font-menu);
+  }
+
+  .company .when {
+    color: var(--text-soft);
+  }
+
+  .summary {
+    max-width: 46rem;
+    font-size: 1.1875rem;
+  }
+
+  .works a {
+    align-items: center;
+    row-gap: 2rem;
+    padding: clamp(3.5rem, 11vh, 7rem) var(--gutter);
+  }
+
+  .works li + li {
+    margin-inline: var(--gutter);
+    border-top: 1px solid var(--line);
+  }
+
+  .works li + li a {
+    padding-inline: 0;
+  }
+
+  .works a:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .cover {
+    height: min(36rem, 48vw);
+  }
+
+  h3 {
+    margin-bottom: 0.9rem;
+    font-size: min(3.25rem, 11vw);
+  }
+
+  .works p {
+    font-size: 1.1875rem;
+    line-height: var(--leading, 1.5);
+  }
+
+  .works .where {
+    margin-top: 0.9rem;
+    color: var(--text-muted);
+    font: 500 1.0625rem/1.4 var(--font-menu);
+  }
+
+  @media (max-width: 760px) {
+    .works a {
+      padding-block: 3rem;
+    }
+
+    .cover {
+      height: 74vw;
+    }
+  }
+</style>

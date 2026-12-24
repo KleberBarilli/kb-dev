@@ -6,7 +6,7 @@ import datacenter from '../assets/backgrounds/datacenter.png';
 <!--
   Home scene: the pre-rendered data center aisle (design/background/datacenter.py),
   with a slow camera drift and fog drifting over it. Purely decorative.
-  All motion stops under prefers-reduced-motion (R-11, R-12).
+  Motion only runs under [data-motion='full'], see BaseLayout (R-11, R-12).
 -->
 <div class="scene" aria-hidden="true">
   <Picture
@@ -38,10 +38,14 @@ import datacenter from '../assets/backgrounds/datacenter.png';
     position: absolute;
     inset: -3%;
     width: 106%;
+    max-width: none;
     height: 106%;
     object-fit: cover;
     object-position: 62% 50%;
-    animation: drift 48s ease-in-out infinite alternate;
+  }
+
+  :global(html[data-contrast='high']) .scene :global(img) {
+    opacity: 0.45;
   }
 
   @keyframes drift {
@@ -73,7 +77,6 @@ import datacenter from '../assets/backgrounds/datacenter.png';
     height: 34vh;
     left: 45%;
     top: 52%;
-    animation: fog-a 38s ease-in-out infinite alternate;
   }
 
   .fog i:nth-child(2) {
@@ -81,7 +84,6 @@ import datacenter from '../assets/backgrounds/datacenter.png';
     height: 26vh;
     left: 58%;
     top: 30%;
-    animation: fog-b 52s ease-in-out infinite alternate;
   }
 
   @keyframes fog-a {
@@ -96,11 +98,13 @@ import datacenter from '../assets/backgrounds/datacenter.png';
     }
   }
 
-  /* Keeps the menu side readable: darker on the left, or at the bottom on phones. */
+  /* Keeps the menu and the contact bar readable: darker on the left and at the bottom, on top on phones. */
   .shade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 55%);
+    background:
+      linear-gradient(0deg, color-mix(in srgb, var(--bg) 88%, transparent) 3.5rem, transparent 9rem),
+      linear-gradient(90deg, color-mix(in srgb, var(--bg) 75%, transparent), transparent 55%);
   }
 
   @media (max-width: 760px) {
@@ -109,14 +113,23 @@ import datacenter from '../assets/backgrounds/datacenter.png';
     }
 
     .shade {
-      background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, transparent 70%);
+      background:
+        linear-gradient(0deg, color-mix(in srgb, var(--bg) 88%, transparent) 4rem, transparent 9rem),
+        linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, transparent) 45%, transparent 85%);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .scene :global(img),
-    .fog i {
-      animation: none;
+  :global(html[data-motion='full']) .scene {
+    & :global(img) {
+      animation: drift 48s ease-in-out infinite alternate;
+    }
+
+    & .fog i:nth-child(1) {
+      animation: fog-a 38s ease-in-out infinite alternate;
+    }
+
+    & .fog i:nth-child(2) {
+      animation: fog-b 52s ease-in-out infinite alternate;
     }
   }
 </style>

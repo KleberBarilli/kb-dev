@@ -1,10 +1,11 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/ui';
+import { htmlLang, useTranslations, type Lang } from '../i18n/ui';
 
 export type Company = CollectionEntry<'companies'>;
 export type Project = CollectionEntry<'projects'>;
 export type Profile = CollectionEntry<'profile'>['data'];
-export type Platform = NonNullable<Project['data']['platforms']>[number];
+export type Stage = NonNullable<Project['data']['screens']>['cover'];
+export type Picture = Stage['images'][number];
 
 /** The contents of src/content/profile.yaml. */
 export async function getProfile(): Promise<Profile> {
@@ -22,26 +23,29 @@ export function resumeFor(profile: Profile, lang: Lang): string | undefined {
 /** The year a project ended: its only year when `end` is left out, infinity while it is ongoing. */
 const projectEnd = (p: Project) => (p.data.end === undefined ? p.data.year : (p.data.end ?? Number.POSITIVE_INFINITY));
 
-/** Ongoing projects first, then by end year and start year, newest first. */
-const byYearDesc = (a: Project, b: Project) => projectEnd(b) - projectEnd(a) || b.data.year - a.data.year;
+const position = (p: Project) => p.data.order ?? Number.MAX_SAFE_INTEGER;
+
+/** The chosen `order` first, then ongoing projects, then by end year and start year, newest first. */
+const inOrder = (a: Project, b: Project) =>
+  position(a) - position(b) || Number(projectEnd(b) > projectEnd(a)) - Number(projectEnd(b) < projectEnd(a)) || b.data.year - a.data.year;
 
 const endYear = (company: Company) => company.data.end ?? Number.POSITIVE_INFINITY;
 
 /** Companies like a résumé: the current job first, then by end year and start year, newest first. */
 export async function getCompanies(): Promise<Company[]> {
   return (await getCollection('companies')).sort(
-    (a, b) => endYear(b) - endYear(a) || b.data.start - a.data.start,
+    (a, b) => (endYear(b) === endYear(a) ? 0 : endYear(b) - endYear(a)) || b.data.start - a.data.start,
   );
 }
 
-/** Projects built at one company, newest first. */
+/** Projects built at one company, in display order. */
 export async function getCompanyProjects(companyId: string): Promise<Project[]> {
-  return (await getCollection('projects', (p) => p.data.company?.id === companyId)).sort(byYearDesc);
+  return (await getCollection('projects', (p) => p.data.company?.id === companyId)).sort(inOrder);
 }
 
-/** Projects not tied to a company, newest first. */
+/** Projects not tied to a company, in display order. */
 export async function getSideProjects(): Promise<Project[]> {
-  return (await getCollection('projects', (p) => !p.data.company)).sort(byYearDesc);
+  return (await getCollection('projects', (p) => !p.data.company)).sort(inOrder);
 }
 
 /** The list a project belongs to, in display order: its company's projects, or the side projects. */
@@ -49,35 +53,42 @@ export async function getSiblings(project: Project): Promise<Project[]> {
   return project.data.company ? getCompanyProjects(project.data.company.id) : getSideProjects();
 }
 
-/** "2024 – now", "2021 – 2024", or "2020" when it started and ended the same year. */
-export function formatPeriod(start: number, end: number | null, now: string): string {
-  return start === end ? String(start) : `${start} – ${end ?? now}`;
+/** The screenshot for a language: the only one, or the one that matches. */
+export function pictureFor(picture: Picture, lang: Lang) {
+  return 'en' in picture ? picture[lang] : picture;
 }
 
-
-/** "2025 – now", "2022 – 2024" or "2026". */
-export function projectPeriod(project: Project, now: string): string {
-  const { year, end } = project.data;
-  return formatPeriod(year, end === undefined ? year : end, now);
+/** "2022 to today", "2023 to 2025", or "2020" when it started and ended the same year. */
+export function companyPeriod({ data: { start, end } }: Company, lang: Lang): string {
+  const t = useTranslations(lang);
+  if (end === null) return t('time.toToday', { start: String(start) });
+  return start === end ? String(start) : t('time.range', { start: String(start), end: String(end) });
 }
 
-/** Host shown next to an external link: "https://github.com/x/y" -> "github.com". */
-export function hostOf(url: string): string {
-  return new URL(url).hostname.replace(/^www\./, '');
+/** "Since 2025", "2022 to 2024" or "2026". */
+export function projectPeriod({ data: { year, end } }: Project, lang: Lang): string {
+  const t = useTranslations(lang);
+  if (end === null) return t('time.since', { year: String(year) });
+  return end === undefined || end === year
+    ? String(year)
+    : t('time.range', { start: String(year), end: String(end) });
 }
 
-/** URL as people read it: "https://www.linkedin.com/in/x" -> "linkedin.com/in/x". */
-export function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+/** "iOS, Android and web". British English, because it has no comma before "and". */
+export function sentenceList(items: string[], lang: Lang): string {
+  return new Intl.ListFormat(lang === 'en' ? 'en-GB' : htmlLang[lang], { type: 'conjunction' }).format(items);
 }
 
-/** Pieces of a displayed address, so the page can offer a line break after each slash (never inside a word). */
-export function urlParts(text: string): string[] {
-  return text.split(/(?<=\/)/);
+/** "iOS, Android and web" for a project, or undefined when its platforms are unknown. */
+export function platformsOf(project: Project, lang: Lang): string | undefined {
+  const t = useTranslations(lang);
+  return project.data.platforms && sentenceList(project.data.platforms.map((p) => t(`platform.${p}`)), lang);
 }
 
-export async function companyPaths() {
-  return (await getCompanies()).map((company) => ({ params: { company: company.id }, props: { company } }));
+/** Where a link goes, as people call it: "revyouapp.com", or "App Store" for an App Store page. */
+export function placeOf(url: string): string {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return host === 'apps.apple.com' ? 'App Store' : host;
 }
 
 export async function projectPaths() {

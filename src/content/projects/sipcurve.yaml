@@ -1,10 +1,38 @@
 # From the App Store page. Published under Idealizer LTDA. Year confirmed by Kleber.
-# Stack from the repositories: rainy (iOS) and raiden (Android port, in progress).
+# Two apps, confirmed by Kleber: rainy (iOS, Swift) and raiden (Android, Kotlin). Stack from both repositories.
 name: Sipcurve
+order: 2
 year: 2026
 stack: [Swift, SwiftData, WidgetKit, RevenueCat, Kotlin, Jetpack Compose]
 demo: https://apps.apple.com/app/sipcurve-water-caffeine/id6823679649
-platforms: [iphone, watch, mac, vision]
+platforms: [iphone, android, watch, mac, vision]
+# App Store screens, from the US and Brazilian stores.
+screens:
+  cover:
+    images:
+      - { en: ./images/sipcurve-2-en.webp, pt: ./images/sipcurve-2-pt.webp }
+      - { en: ./images/sipcurve-1-en.webp, pt: ./images/sipcurve-1-pt.webp }
+      - { en: ./images/sipcurve-4-en.webp, pt: ./images/sipcurve-4-pt.webp }
+    alt:
+      en: Three Sipcurve screens with the day streak, today's water and caffeine, and the caffeine curve
+      pt: Três telas do Sipcurve com a sequência de dias, a água e a cafeína de hoje, e a curva de cafeína
+  story:
+    - images:
+        - { en: ./images/sipcurve-4-en.webp, pt: ./images/sipcurve-4-pt.webp }
+      alt:
+        en: Caffeine screen with the amount active now and the estimate for bedtime
+        pt: Tela de cafeína com a quantidade ativa agora e a estimativa para a hora de dormir
+    - images:
+        - { en: ./images/sipcurve-1-en.webp, pt: ./images/sipcurve-1-pt.webp }
+        - { en: ./images/sipcurve-2-en.webp, pt: ./images/sipcurve-2-pt.webp }
+      alt:
+        en: Today's drinks and the streak of days that reached the water goal
+        pt: As bebidas de hoje e a sequência de dias com a meta de água batida
+    - images:
+        - { en: ./images/sipcurve-3-en.webp, pt: ./images/sipcurve-3-pt.webp }
+      alt:
+        en: Screen to share the streak as an image
+        pt: Tela para compartilhar a sequência como imagem
 summary:
   en: An iPhone app that logs water and caffeine and estimates how each drink's caffeine fades through the day.
   pt: App de iPhone que registra água e cafeína e estima como a cafeína de cada bebida cai ao longo do dia.

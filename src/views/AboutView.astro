@@ -1,235 +1,179 @@
 ---
 /**
- * About: a sheet that scrolls with the page. Optional photo, the name, an optional one-line headline, the bio,
- * the facts (two per row), the optional technologies, then the career built from the companies.
+ * About: the photo and a short text, a row of companies, a row of technologies, then what Kleber likes.
+ * The photo and the last section wait for real content and do not appear without it.
  */
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import MenuList from '../components/MenuList.astro';
-import MenuScreen from '../components/MenuScreen.astro';
-import Panel from '../components/Panel.astro';
+import LogoRow from '../components/LogoRow.astro';
+import { techMarks } from '../data/marks';
 import { toLang, useTranslations } from '../i18n/ui';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatPeriod, getCompanies, getProfile, resumeFor } from '../lib/content';
+import PageLayout from '../layouts/PageLayout.astro';
+import { getCompanies, getProfile } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
-const title = t('menu.about');
-const profile = await getProfile();
-const resume = resumeFor(profile, lang);
-const companies = await getCompanies();
-
-// Résumé and Contact stay one action away (R-04).
-const items = [
-  ...(resume ? [{ href: resume, label: t('action.downloadResume'), meta: 'PDF' }] : []),
-  { href: getRelativeLocaleUrl(lang, 'contact'), label: t('menu.contact') },
-  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
-];
+const { name, bio, photo, technologies, interests } = await getProfile();
+const companies = (await getCompanies()).map(({ data }) => ({ name: data.name, logo: data.logo }));
 ---
 
-<BaseLayout title={`${title} — ${t('site.title')}`} description={t('about.description')}>
-  <MenuScreen title={title} back shape="sheet">
-    <MenuList label={title} items={items} size="medium" />
-    <Panel slot="panel" shape="sheet" tag="article">
-      <div class:list={['who', { 'has-photo': profile.photo }]}>
-        {
-          profile.photo && (
-            <Image
-              class="photo"
-              src={profile.photo.src}
-              alt={profile.photo.alt[lang]}
-              widths={[168, 336]}
-              sizes="(max-width: 760px) 96px, 168px"
-              quality="high"
-            />
-          )
-        }
-        <div>
-          <h2 class="name">{profile.name}</h2>
-          {profile.headline && <p class="headline">{profile.headline[lang]}</p>}
-        </div>
-        <p class="lead bio">{profile.bio[lang]}</p>
-      </div>
-      {
-        profile.facts.length > 0 && (
-          <dl class="facts">
-            {profile.facts.map((fact) => (
-              <div>
-                <dt>{fact.label[lang]}</dt>
-                <dd>{fact.value[lang]}</dd>
+<PageLayout
+  title={t('menu.about')}
+  description={t('about.description')}
+  back={{ href: getRelativeLocaleUrl(lang), label: t('back.menu') }}
+>
+  <section class:list={['me', { split: photo }]}>
+    {
+      photo && (
+        <Image
+          class="photo"
+          src={photo.src}
+          alt={photo.alt[lang]}
+          widths={[400, 800, 1200]}
+          sizes="(max-width: 760px) 90vw, 25rem"
+          quality={90}
+          loading="eager"
+        />
+      )
+    }
+    <div>
+      <h2>{name}</h2>
+      {bio.map((paragraph) => <p>{paragraph[lang]}</p>)}
+    </div>
+  </section>
+
+  <section class="rows">
+    <LogoRow label={t('about.companies')} items={companies} speed={90} />
+    {
+      technologies && (
+        <LogoRow
+          label={t('about.technologies')}
+          items={technologies.map((technology) => ({ name: technology, mark: techMarks[technology] }))}
+          speed={63}
+          reverse
+        />
+      )
+    }
+  </section>
+
+  {
+    interests && (
+      <section class="interests">
+        <h2>{t('about.interests')}</h2>
+        <ul>
+          {interests.map((interest) => (
+            <li>
+              <div class="picture">
+                <Image src={interest.image} alt="" widths={[480, 960, 1440]} sizes="(max-width: 760px) 90vw, 40vw" quality={90} />
               </div>
-            ))}
-          </dl>
-        )
-      }
-      {
-        profile.skills && (
-          <section>
-            <h2 class="sec">{t('about.skills')}</h2>
-            <ul class="skills">
-              {profile.skills.map((skill) => (
-                <li>{skill}</li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-      {
-        companies.length > 0 && (
-          <section>
-            <h2 class="sec">{t('about.career')}</h2>
-            <ul class="career">
-              {companies.map((company) => (
-                <li>
-                  <span class="company">{company.data.name}</span>
-                  <span class="role">{company.data.role[lang]}</span>
-                  <span class="when">{formatPeriod(company.data.start, company.data.end, t('time.now'))}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-    </Panel>
-  </MenuScreen>
-</BaseLayout>
+              <h3>{interest.title[lang]}</h3>
+              <p>{interest.text[lang]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</PageLayout>
 
 <style>
-  .who {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px 28px;
-    align-items: start;
+  .me {
+    align-items: center;
+    row-gap: 2rem;
+    padding: 0.5rem var(--gutter) clamp(2.5rem, 8vh, 5rem);
   }
 
-  .who.has-photo {
-    grid-template-columns: 168px minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-
-  .photo {
-    display: block;
-    width: 168px;
+  .me :global(.photo) {
+    width: 100%;
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    grid-row: 1 / span 2;
   }
 
-  .who .headline {
-    margin-top: 6px;
+  .me h2 {
+    margin-bottom: 1.1rem;
+    font-size: 3rem;
+  }
+
+  .me p {
+    max-width: 40rem;
+    margin-bottom: 0.9rem;
+    font-size: 1.25rem;
+  }
+
+  .rows {
+    padding-block: clamp(2rem, 6vh, 3.5rem);
+    border-block: 1px solid var(--line);
+  }
+
+  .interests {
+    padding: clamp(2.5rem, 8vh, 5rem) var(--gutter);
+  }
+
+  .interests h2 {
+    margin-bottom: 1.5rem;
+    font-size: 2.5rem;
+  }
+
+  .interests ul {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .interests li {
+    flex: 1 1 0;
+  }
+
+  :global(html[data-motion='full']) .interests li {
+    transition: flex-grow 0.5s var(--ease);
+  }
+
+  .interests li:hover {
+    flex-grow: 1.6;
+  }
+
+  .picture {
+    height: min(50vh, 26rem);
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+  }
+
+  .picture :global(img) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .interests h3 {
+    margin-bottom: 0.25rem;
+    font: 600 1.375rem/1.2 var(--font-menu);
+    text-transform: none;
+  }
+
+  .interests p {
+    max-width: 34ch;
     color: var(--text-muted);
-  }
-
-  /* Two per row, any number from zero to six, any length: each fact wraps inside its own column. */
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 32px;
-    margin: 0;
-    padding-top: 24px;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .facts dt {
-    font-family: var(--font-menu);
-    font-weight: 500;
-    font-size: 15px;
-    color: var(--text-muted);
-  }
-
-  .facts dd {
-    margin: 2px 0 0;
-    font-size: 16px;
-    line-height: 1.45;
-    overflow-wrap: break-word;
-  }
-
-  /* The chosen technologies: plain text, a comma sentence. */
-  .skills {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 16px;
-    line-height: 1.6;
-  }
-
-  .skills li {
-    display: inline;
-  }
-
-  .skills li:not(:last-child)::after {
-    content: ', ';
-  }
-
-  /* A plain table without rules: company, role, period. */
-  .career {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 6px;
-  }
-
-  .career li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 104px;
-    column-gap: 16px;
-    align-items: baseline;
-    font-size: 16px;
-    line-height: 1.5;
-  }
-
-  .company {
-    font-weight: 500;
-  }
-
-  .when {
-    text-align: right;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  @container panel (max-width: 480px) {
-    .facts {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
+    font-size: 1rem;
+    line-height: var(--leading, 1.45);
   }
 
   @media (max-width: 760px) {
-    .who.has-photo {
-      grid-template-columns: 96px minmax(0, 1fr);
-      grid-template-rows: auto;
-      gap: 16px;
-      align-items: center;
+    .me :global(.photo) {
+      aspect-ratio: 1;
     }
 
-    .photo {
-      width: 96px;
-      grid-row: auto;
+    .interests ul {
+      flex-direction: column;
+      gap: 1.75rem;
     }
 
-    .who .bio {
-      grid-column: 1 / -1;
+    .interests li:hover {
+      flex-grow: 1;
     }
 
-    .facts {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-      padding-top: 20px;
-    }
-
-    .career li {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .role {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      color: var(--text-muted);
-      font-size: 15px;
+    .picture {
+      height: 62vw;
     }
   }
 </style>

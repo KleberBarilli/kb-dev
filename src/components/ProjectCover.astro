@@ -1,66 +1,61 @@
 ---
 /**
- * A project's screenshot. Local files and https URLs both go through Astro's image pipeline
- * (downloaded and optimized at build time), so visitors always get small AVIF/WebP files.
- *
- * A screenshot is evidence, so it keeps its own colors, inside a window we control: a fixed 16:9 frame,
- * cropped from the top, with a hairline border. A light one (`tone: light`) gets a Night veil so it does not
- * outshine the selection bar: 20% in a card, 32% in a sheet, where the picture is much larger.
- * Eager loading: previews swap under the pointer, so a hidden one must be ready when it shows.
+ * What stands for a project in a list and on top of its page: its screens, or its logo while there is no
+ * screenshot, or the problem it solves in large type. Never a placeholder.
  */
 import { Image } from 'astro:assets';
+import { toLang } from '../i18n/ui';
 import type { Project } from '../lib/content';
+import Stage from './Stage.astro';
 
 interface Props {
-  cover: NonNullable<Project['data']['cover']>;
-  alt: string;
-  /** How wide the image is shown, for the browser to pick a size. */
-  sizes: string;
-  /** Where it sits: a short card or a long sheet. */
-  context?: 'card' | 'sheet';
+  project: Project;
+  described?: boolean;
+  eager?: boolean;
+  /** The "Next project" link at the end of a page. Otherwise it is the project's own cover. */
+  next?: boolean;
 }
 
-const { cover, alt, sizes, context = 'card' } = Astro.props;
-const widths = [480, 960, 1440];
+const { project, described, eager, next = false } = Astro.props;
+const { screens, logo, problem, name } = project.data;
+// The page transition looks for these (BaseLayout).
+const mark = next ? { 'data-next': project.id } : { 'data-cover': project.id };
 ---
 
-<div class:list={['shot', `in-${context}`]} data-tone={cover.tone}>
-  {
-    typeof cover.src === 'string' ? (
-      <Image src={cover.src} alt={alt} inferSize widths={widths} sizes={sizes} quality="high" loading="eager" />
-    ) : (
-      <Image src={cover.src} alt={alt} widths={widths} sizes={sizes} quality="high" loading="eager" />
-    )
-  }
-</div>
+{
+  screens ? (
+    <Stage stage={screens.cover} described={described} eager={eager} {...mark} />
+  ) : logo ? (
+    <div class="logo" {...mark}>
+      <Image src={logo} alt={described ? name : ''} widths={[450, 900]} sizes="34rem" quality={90} loading={eager ? 'eager' : 'lazy'} />
+    </div>
+  ) : (
+    <div class="words" {...mark}>
+      <p>{problem[toLang(Astro.currentLocale)]}</p>
+    </div>
+  )
+}
 
 <style>
-  .shot {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    background: var(--inset);
-    border: 1px solid var(--hairline);
-  }
-
-  .shot :global(img) {
-    display: block;
-    width: 100%;
+  .logo,
+  .words {
+    display: grid;
+    align-items: center;
     height: 100%;
-    object-fit: cover;
-    object-position: top center;
   }
 
-  .shot[data-tone='light']::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-    opacity: 0.2;
-    pointer-events: none;
+  .logo {
+    justify-items: center;
   }
 
-  .in-sheet[data-tone='light']::after {
-    opacity: 0.32;
+  .logo :global(img) {
+    width: min(64%, 34rem);
+    height: auto;
+  }
+
+  .words p {
+    max-width: 26ch;
+    font: 500 2rem / var(--leading, 1.25) var(--font-menu);
+    text-wrap: balance;
   }
 </style>

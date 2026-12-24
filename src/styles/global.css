@@ -15,70 +15,303 @@
   --text: var(--color-signal-white);
   --text-muted: var(--color-steel);
   --accent: var(--color-tracer-orange);
-  --selection-bg: var(--color-signal-white);
-  --selection-text: var(--color-night);
+  --selection-bg: var(--text);
+  --selection-text: var(--bg);
+
+  /* Derived from the palette by mixing only, never a new hue. */
+  --line: color-mix(in srgb, var(--text) 14%, transparent);
+  --text-soft: color-mix(in srgb, var(--text-muted) 70%, var(--text));
+  --selection-soft: color-mix(in srgb, var(--bg) 75%, var(--text));
+  --tone-company: color-mix(in srgb, var(--haze) 26%, var(--bg));
+  --tone-footer: color-mix(in srgb, var(--haze) 42%, var(--bg));
 
   /*
    * Font: Saira, chosen by the user on 2026-11-30. The --font-saira-* variables
    * come from the `fonts` config in astro.config.mjs (self-hosted, with fallbacks).
    */
-  --font-display: var(--font-saira-condensed); /* name and big titles, 700 */
-  --font-menu: var(--font-saira-semi-condensed); /* menu items and headings, 500-600 */
+  --font-display: var(--font-saira-condensed); /* name and titles, 700 */
+  --font-menu: var(--font-saira-semi-condensed); /* menu items, buttons and labels, 500-600 */
   --font-body: var(--font-saira); /* reading text, 400-500 */
 
-  /* Derived from the palette (transparency only, never a new hue): the right-hand panels. */
-  --surface: color-mix(in srgb, var(--bg) 86%, transparent);
-  --hairline: color-mix(in srgb, var(--text) 13%, transparent);
-  --inset: color-mix(in srgb, var(--haze) 34%, var(--bg));
+  /*
+   * Layout. One left line for everything. The gutter and the type stop growing at 1280 px,
+   * so a big monitor gets more room, not bigger letters. Sizes are in rem: Settings scales them.
+   */
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --gap: clamp(1.5rem, 4vw, 4.5rem);
+  --side: minmax(0, 25rem);
+  --h1: min(4.5rem, 13vw);
+  --bar: 3.75rem;
+  --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
 
-  /* Height of the key hints bar; sheet screens keep the left column above it. */
-  --hints-h: 54px;
+  /*
+   * Type switches for "Easy reading". --leading and --title-leading have no default here: components write
+   * line-height: var(--leading, <their own value>).
+   */
+  --title-font: var(--font-display);
+  --title-weight: 700;
+  --case: uppercase;
+  --link-line: none;
 
   color-scheme: dark;
 }
 
-html {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
+/* What the visitor chose in Settings. The script in BaseLayout sets these before the first paint. */
+html[data-size='large'] {
+  font-size: 112.5%;
 }
 
+html[data-size='larger'] {
+  font-size: 125%;
+}
+
+html[data-contrast='high'] {
+  --bg: #000;
+  --text-muted: #c6d0da;
+  --line: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+/* Easy reading: sentence case, more room, underlined links. The script also turns motion off. */
+html[data-read='on'] {
+  --h1: min(3.75rem, 11vw);
+  --title-font: var(--font-menu);
+  --title-weight: 600;
+  --title-leading: 1.12;
+  --leading: 1.8;
+  --case: none;
+  --link-line: underline;
+}
+
+html[data-read='on'] body {
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  background: var(--bg);
+  scroll-padding-top: calc(var(--bar) + 1rem);
+}
+
+/* No background here: the page color is on html, so the home scene can sit behind the content. */
 body {
   margin: 0;
+  color: var(--text);
+  font: 400 1.0625rem / var(--leading, 1.55) var(--font-body);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+figure,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
+  text-decoration: none;
 }
 
-/* Key prompts, like a game's button hints: footer hints and panel hints. */
-kbd {
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-weight: 500;
-  color: var(--text);
-  border: 1px solid var(--accent);
-  border-radius: 3px;
-  padding: 0 7px;
-  margin-right: 7px;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--title-font);
+  font-weight: var(--title-weight);
+  line-height: var(--title-leading, 0.95);
+  text-transform: var(--case);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--h1);
+  margin-left: -0.03em; /* the letter, not its side bearing, sits on the left line */
+}
+
+p {
+  text-wrap: pretty;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 4px;
+}
+
+/* Key prompts, like a game's button hints. */
+kbd {
+  padding: 0 7px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  color: var(--text);
+  font: 500 0.875rem/1.5 var(--font-body);
+  white-space: nowrap;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.keys kbd {
+  margin-right: 0.45rem;
+}
+
+/* Touch screens have no keyboard to hint at. */
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Text beside screens: the shared frame of Experience, Side projects, the project page and About. */
+.split {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  gap: 1.5rem var(--gap);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--text);
+  font: 600 1.0625rem/1 var(--font-menu);
+}
+
+.btn.main,
+.btn:hover {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+.btn.main:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  color: var(--accent);
+  font: 500 0.9375rem/1 var(--font-menu);
+}
+
+/* "View project ->" inside a block that is one big link. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  font: 600 1.125rem/1 var(--font-menu);
+}
+
+.go span {
+  text-decoration: var(--link-line);
+  text-underline-offset: 0.35em;
+}
+
+a:is(:hover, :focus-visible) .go span {
+  text-decoration: underline 2px var(--accent);
+}
+
+html[data-motion='full'] .go svg {
+  transition: translate 0.25s var(--ease);
+}
+
+html[data-motion='full'] a:is(:hover, :focus-visible) .go svg {
+  translate: 6px 0;
 }
 
 /*
- * A few things exist in one form per device: a card's name and a contact address are plain text on a
- * desktop (the menu line is the link) and a real link on a phone. Only one form is ever displayed.
+ * Page changes are real navigations with a native view transition: the chosen menu line rises into the page
+ * title and a project's screens fly into its page. BaseLayout turns this on (@view-transition, inline in the
+ * head) and names the two elements. Browsers without support, and visitors who asked for less motion, get a
+ * plain page change.
  */
-@media (min-width: 761px) {
-  .only-phone {
-    display: none !important;
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
+::view-transition-old(cover),
+::view-transition-new(cover) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+::view-transition-old(title),
+::view-transition-new(title) {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --side: minmax(0, 17rem);
   }
 }
 
 @media (max-width: 760px) {
-  .only-desktop {
-    display: none !important;
+  :root {
+    --bar: 3.5rem;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

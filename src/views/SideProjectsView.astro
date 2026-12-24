@@ -1,40 +1,206 @@
 ---
-/** Side projects: the list, with a preview card of the selected project beside it. */
+/** Side projects: text on the left line, screens on the right. Each one stays pinned while the next slides over. */
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import MenuList from '../components/MenuList.astro';
-import MenuScreen from '../components/MenuScreen.astro';
-import ProjectPreview from '../components/ProjectPreview.astro';
+import Go from '../components/Go.astro';
+import ProjectCover from '../components/ProjectCover.astro';
 import { toLang, useTranslations } from '../i18n/ui';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
 import { getSideProjects, projectPeriod } from '../lib/content';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
-const title = t('menu.sideProjects');
 const projects = await getSideProjects();
-
-const items = [
-  ...projects.map((project) => ({
-    href: getRelativeLocaleUrl(lang, `projects/${project.id}`),
-    label: project.data.name,
-    badge: project.data.openSource ? t('badge.openSource') : undefined,
-    meta: projectPeriod(project, t('time.now')),
-  })),
-  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
-];
 ---
 
-<BaseLayout title={`${title} — ${t('site.title')}`} description={t('sideProjects.description')}>
-  <MenuScreen title={title} back>
-    <MenuList label={title} items={items} size="medium" />
+<PageLayout
+  title={t('menu.sideProjects')}
+  description={t('sideProjects.description')}
+  back={{ href: getRelativeLocaleUrl(lang), label: t('back.menu') }}
+>
+  <ul class="stack" data-stack>
     {
-      projects.length > 0 && (
-        <Fragment slot="panel">
-          {projects.map((project, i) => (
-            <ProjectPreview project={project} index={i} active={i === 0} />
-          ))}
-        </Fragment>
-      )
+      projects.map((project, i) => (
+        <li>
+          <a class="split" href={getRelativeLocaleUrl(lang, `projects/${project.id}`)}>
+            <div>
+              <h2>{project.data.name}</h2>
+              <p>{project.data.summary[lang]}</p>
+              <div class="when">
+                {projectPeriod(project, lang)}
+                {project.data.openSource && <span class="badge">{t('badge.openSource')}</span>}
+              </div>
+              <Go>{t('project.view')}</Go>
+            </div>
+            <div class="cover">
+              <ProjectCover project={project} eager={i === 0} />
+            </div>
+          </a>
+        </li>
+      ))
     }
-  </MenuScreen>
-</BaseLayout>
+  </ul>
+</PageLayout>
+
+<style>
+  li {
+    position: sticky;
+    top: var(--bar);
+    height: calc(100vh - var(--bar));
+    height: calc(100svh - var(--bar));
+    min-height: 30rem;
+    background: var(--bg);
+    overflow: clip;
+  }
+
+  /* The first one shares the screen with the page title (its paddings plus its lines, see PageLayout). */
+  li:first-child {
+    --head: calc(clamp(1.5rem, 5vh, 3rem) + var(--h1) * var(--title-leading, 0.95) * var(--title-lines, 1) + clamp(1.25rem, 3.5vh, 2rem));
+
+    height: calc(100vh - var(--bar) - var(--head));
+    height: calc(100svh - var(--bar) - var(--head));
+    min-height: 26rem;
+  }
+
+  a {
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    padding: 1.5rem var(--gutter) 2rem;
+    transform-origin: 50% 0;
+  }
+
+  a:focus-visible {
+    outline-offset: -6px;
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: min(4rem, 12vw);
+  }
+
+  p {
+    font-size: 1.1875rem;
+    line-height: var(--leading, 1.45);
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    color: var(--text-muted);
+    font: 500 1.0625rem/1.4 var(--font-menu);
+  }
+
+  .cover {
+    height: 100%;
+  }
+
+  @media (max-width: 760px) {
+    /* The Portuguese title takes two lines on a phone. */
+    li:first-child:lang(pt) {
+      --title-lines: 2;
+    }
+
+    a {
+      grid-template-rows: minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 1.25rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .cover {
+      order: -1;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      font-size: 1.0625rem;
+    }
+
+    .when {
+      margin-top: 0.6rem;
+    }
+
+    a :global(.go) {
+      margin-top: 1rem;
+    }
+  }
+
+  /* Bigger text or a short window can need more than one screen: then nothing is pinned or cut. */
+  @media (max-height: 34rem) {
+    li,
+    li:first-child {
+      position: static;
+      height: auto;
+      min-height: 0;
+    }
+
+    a {
+      position: static;
+    }
+
+    .cover {
+      height: 24rem;
+    }
+  }
+</style>
+
+<script>
+  import { isPlainKey, motionAllowed, verticalStep } from '../scripts/keys';
+
+  const stack = document.querySelector<HTMLElement>('[data-stack]');
+
+  if (stack) {
+    const items = [...stack.querySelectorAll<HTMLElement>('li')];
+    const links = items.flatMap((item) => [...item.querySelectorAll('a')]);
+    const barHeight = () => document.querySelector<HTMLElement>('[data-bar]')?.offsetHeight ?? 0;
+
+    // The pinned project steps back while the next one covers it.
+    const recede = () => {
+      const bar = barHeight();
+      const motion = motionAllowed();
+      items.forEach((item, i) => {
+        const link = links[i];
+        const next = items[i + 1];
+        if (!link) return;
+        const gap = next ? next.getBoundingClientRect().top - bar : Infinity;
+        const covered = motion ? Math.min(1, Math.max(0, 1 - gap / item.offsetHeight)) : 0;
+        link.style.transform = covered ? `scale(${1 - covered * 0.06})` : '';
+        link.style.opacity = covered ? String(1 - covered * 0.8) : '';
+      });
+    };
+    addEventListener('scroll', recede, { passive: true });
+    addEventListener('resize', recede);
+    recede();
+
+    // A pinned project can be under another one, so the focus scrolls to where the project really starts.
+    const show = (index: number) => {
+      const above = items.slice(0, index).reduce((sum, item) => sum + item.offsetHeight, 0);
+      const top = index ? stack.offsetTop - barHeight() + above : 0;
+      scrollTo({ top, behavior: motionAllowed() ? 'smooth' : 'instant' });
+    };
+    stack.addEventListener('focusin', (event) => {
+      const link = event.target as HTMLAnchorElement;
+      if (link.matches(':focus-visible')) show(links.indexOf(link));
+    });
+
+    // The arrows (or W and S) go from project to project; past the ends they scroll as usual.
+    document.addEventListener('keydown', (event) => {
+      const step = isPlainKey(event) ? verticalStep(event) : 0;
+      if (!step) return;
+      const focused = document.activeElement as HTMLAnchorElement;
+      const index = links.indexOf(focused);
+      const onPage = focused === document.body || focused.id === 'content';
+      if (index < 0 && (!onPage || step < 0 || stack.getBoundingClientRect().bottom < innerHeight * 0.6)) return;
+      const next = links[index + step];
+      if (!next) return;
+      event.preventDefault();
+      next.focus({ preventScroll: true });
+    });
+  }
+</script>

@@ -2,35 +2,62 @@
 # The iOS and Android apps are published by Idealizer LTDA and have their own page (revyou-app.yaml).
 # Stack from the repositories: renoir (web app) and silverhand (API).
 name: Revyou
+order: 1
 year: 2025
 end: null
 stack: [Next.js, React, TypeScript, Tailwind CSS, Java, Spring Boot, MongoDB, Redis, AWS]
 demo: https://www.revyouapp.com
 platforms: [ios, android, web]
-cover:
-  src: ./images/revyou.jpg
-  tone: dark
-  alt:
-    en: The headline "Log. Rate. Remember." over a wall of game, film and series covers
-    pt: Título "Log. Rate. Remember." sobre uma parede de capas de jogos, filmes e séries
-  caption:
-    en: Revyou home page.
-    pt: Página inicial do Revyou.
+screens:
+  cover:
+    images:
+      - { en: ./images/revyou-web-en.webp, pt: ./images/revyou-web-pt.webp }
+      - { en: ./images/revyou-phone-en.webp, pt: ./images/revyou-phone-pt.webp }
+    alt:
+      en: Revyou home page on a computer and on a phone, with the headline "You'll forget. Revyou won't."
+      pt: Página inicial do Revyou no computador e no celular, com o título "Você vai esquecer. O Revyou não."
+  # App Store screens, from the US and Brazilian stores.
+  story:
+    - images:
+        - { en: ./images/revyou-app-1-en.webp, pt: ./images/revyou-app-1-pt.webp }
+      alt:
+        en: App screen with a game, a film, a series and a book, each with its rating
+        pt: Tela do app com um jogo, um filme, uma série e um livro, cada um com sua nota
+    - images:
+        - { en: ./images/revyou-app-4-en.webp, pt: ./images/revyou-app-4-pt.webp }
+        - { en: ./images/revyou-app-3-en.webp, pt: ./images/revyou-app-3-pt.webp }
+      alt:
+        en: App screens with the titles in progress and the details of each title
+        pt: Telas do app com os títulos em andamento e os detalhes de cada título
+    - images:
+        - { en: ./images/revyou-app-2-en.webp, pt: ./images/revyou-app-2-pt.webp }
+      alt:
+        en: App feed with reviews written by friends
+        pt: Feed do app com reviews de amigos
+  more:
+    - src: { en: ./images/revyou-web2-en.webp, pt: ./images/revyou-web2-pt.webp }
+      alt:
+        en: Rows with the games and films trending on the site
+        pt: Fileiras com os jogos e filmes em alta no site
+    - src: { en: ./images/revyou-web3-en.webp, pt: ./images/revyou-web3-pt.webp }
+      alt:
+        en: Rows with the most popular series and books on the site
+        pt: Fileiras com as séries e os livros mais populares no site
 summary:
-  en: A diary for games, films and series, on iOS, Android and the web.
-  pt: Um diário de jogos, filmes e séries, no iOS, no Android e na web.
+  en: A diary for games, films, series and books, on iOS, Android and the web.
+  pt: Um diário de jogos, filmes, séries e livros, no iOS, no Android e na web.
 problem:
-  en: What you played or watched, what you thought of it and when, ends up scattered or forgotten.
-  pt: O que você jogou ou assistiu, o que achou e quando, acaba espalhado ou esquecido.
+  en: What you played, watched or read, what you thought of it and when, ends up scattered or forgotten.
+  pt: O que você jogou, assistiu ou leu, o que achou e quando, acaba espalhado ou esquecido.
 solution:
   en: >-
-    Log each game finished, film watched or series followed with a note, a rating and the date.
+    Log each game finished, film watched, series followed or book read with a note, a rating and the date.
     One account keeps the same library on the phone and in the browser. Game data comes from IGDB
     and series metadata from TheTVDB.
   pt: >-
-    Registre cada jogo zerado, filme visto ou série acompanhada com um texto, uma nota e a data.
+    Registre cada jogo zerado, filme visto, série acompanhada ou livro lido com um texto, uma nota e a data.
     Uma conta só mantém a mesma biblioteca no celular e no navegador. Os dados de jogos vêm do IGDB
     e os de séries, do TheTVDB.
 result:
-  en: Free on the App Store, Google Play and the web. Books are coming next.
-  pt: Gratuito na App Store, no Google Play e na web. Livros são os próximos.
+  en: Free on the App Store, Google Play and the web, with games, films, series and books.
+  pt: Gratuito na App Store, no Google Play e na web, com jogos, filmes, séries e livros.

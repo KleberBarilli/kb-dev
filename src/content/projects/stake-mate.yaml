@@ -1,18 +1,34 @@
 # From stakemateapp.com. Year confirmed by Kleber. Stack from the repositories: stake-mate-v2 (API and bot) and stake-mate-web.
 name: Stake Mate
+order: 4
 year: 2024
 stack: [TypeScript, NestJS, Prisma, Next.js, Tailwind CSS, Telegram Bot API, MCP]
 demo: https://www.stakemateapp.com/
 platforms: [web, telegram]
-cover:
-  src: ./images/stake-mate.jpg
-  tone: dark
-  alt:
-    en: The headline "Calculate your mathematical edge on a bet" beside a sample calculation
-    pt: Título "Calculate your mathematical edge on a bet" ao lado de um cálculo de exemplo
-  caption:
-    en: Stake Mate home page.
-    pt: Página inicial do Stake Mate.
+screens:
+  cover:
+    images:
+      - { en: ./images/stake-mate-web-en.webp, pt: ./images/stake-mate-web-pt.webp }
+      - { en: ./images/stake-mate-phone-en.webp, pt: ./images/stake-mate-phone-pt.webp }
+    alt:
+      en: Stake Mate home page on a computer and on a phone, with a sample calculation
+      pt: Página inicial do Stake Mate no computador e no celular, com um cálculo de exemplo
+  story:
+    - images:
+        - { en: ./images/stake-mate-phone-en.webp, pt: ./images/stake-mate-phone-pt.webp }
+      alt:
+        en: Stake Mate home page on a phone
+        pt: Página inicial do Stake Mate no celular
+    - images:
+        - { en: ./images/stake-mate-web3-en.webp, pt: ./images/stake-mate-web3-pt.webp }
+      alt:
+        en: The odds sent in a single message and the calculated answer
+        pt: As odds enviadas numa mensagem só e a resposta calculada
+    - images:
+        - { en: ./images/stake-mate-web2-en.webp, pt: ./images/stake-mate-web2-pt.webp }
+      alt:
+        en: 'The three steps: choose the market, enter the odds and read the result'
+        pt: 'Os três passos: escolher o mercado, informar as odds e ler o resultado'
 summary:
   en: A Kelly and expected value calculator for people who compare odds before betting.
   pt: Calculadora de Kelly e valor esperado para quem compara odds antes de apostar.

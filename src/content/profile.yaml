@@ -1,38 +1,58 @@
-# Profile: everything the About and Contact screens show.
+# Profile: everything the About and Contact screens, the home bar and the footer show.
 # Every text has an English (en) and a Portuguese (pt) version.
+# Still a sample: the bio is a draft made from facts already on the site. Kleber writes the final text.
 sample: true
 name: Kleber Barilli
 
+# One entry per paragraph.
 bio:
-  en: >-
-    Two or three sentences about who you are, what you build and what you are looking for next.
-    Written by you; this is a placeholder.
-  pt: >-
-    Duas ou três frases sobre quem você é, o que você constrói e o que procura agora.
-    Escritas por você; isto é um texto provisório.
+  - en: I am a developer. Today I work at Idealizer, on PsicoID and the Revyou apps.
+    pt: Sou desenvolvedor. Hoje trabalho no Idealizer, no PsicoID e nos apps do Revyou.
+  - en: >-
+      I started in 2019 with Python and data analysis, moved through Java and went on to back-end work
+      with Node.js. In my own time I make my own products, from the database to the screen.
+    pt: >-
+      Comecei em 2019 com Python e análise de dados, passei por Java e segui no back-end com Node.js.
+      No tempo livre faço meus próprios produtos, do banco de dados à tela.
 
-# Optional. Put the file in src/content/images/ and uncomment:
+# Optional portrait (4:5). Put the file in src/content/images/ and uncomment:
 # photo:
 #   src: ./images/photo.jpg
-#   alt:
-#     en: Kleber Barilli
-#     pt: Kleber Barilli
+#   alt: { en: Kleber Barilli, pt: Kleber Barilli }
 
-facts:
-  - label: { en: Based in, pt: Mora em }
-    value: { en: 'City, Brazil', pt: 'Cidade, Brasil' }
-  - label: { en: Languages, pt: Idiomas }
-    value: { en: 'Portuguese, English', pt: 'Português, inglês' }
-  - label: { en: Focus, pt: Foco }
-    value: { en: 'Back-end, APIs, performance', pt: 'Back-end, APIs, performance' }
-  - label: { en: Open to, pt: Aberto a }
-    value: { en: Remote or hybrid roles, pt: Vagas remotas ou híbridas }
+# Optional "Outside code" section on About: three to five things, each with a photo and one sentence.
+# interests:
+#   - title: { en: '', pt: '' }
+#     text: { en: '', pt: '' }
+#     image: ./images/example.jpg
 
-# Contact links are real. The bio and facts above are still placeholders.
+# The moving row of logos on About, in this order. Each name needs a mark in src/data/marks.ts.
+technologies:
+  - TypeScript
+  - Node.js
+  - NestJS
+  - React Native
+  - Next.js
+  - Java
+  - Spring Boot
+  - Rust
+  - Swift
+  - Kotlin
+  - Apache Kafka
+  - MongoDB
+  - Redis
+  - Prisma
+  - SQLite
+  - AWS
+
+# Contact. Kleber gave the WhatsApp number for the site and knows it is public here.
+whatsapp: '5554999532382'
+# Calendly link for "Book a call". null hides it everywhere until the account exists.
+calendly: null
 email: kleber.barilli73@gmail.com
 linkedin: https://www.linkedin.com/in/kleber-barilli/
 github: https://github.com/KleberBarilli
-# Optional. Leave it out to hide X from the Contact screen.
+# Optional. Leave it out to hide X.
 x: https://x.com/kleber_barilli
 
 # Put the PDF in public/ and set one path for both languages ("/resume.pdf")

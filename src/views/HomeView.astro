@@ -1,23 +1,148 @@
 ---
+/** Home: the name and the main menu as one block, hung from the top left, over the scene. Contacts at the bottom. */
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import ContactIcon from '../components/ContactIcon.astro';
 import IntroSplash from '../components/IntroSplash.astro';
-import MenuList from '../components/MenuList.astro';
-import MenuScreen from '../components/MenuScreen.astro';
+import Menu from '../components/Menu.astro';
+import SceneBackground from '../components/SceneBackground.astro';
+import TopBar from '../components/TopBar.astro';
 import { toLang, useTranslations } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { contactLinks } from '../lib/contact';
 import { sections } from '../navigation';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contacts = await contactLinks(lang);
 const items = sections.map((section) => ({
   href: getRelativeLocaleUrl(lang, section.path),
   label: t(`menu.${section.key}`),
 }));
 ---
 
-<BaseLayout title={t('site.title')} description={t('site.description')}>
+<BaseLayout description={t('site.description')}>
   <IntroSplash />
-  <MenuScreen title={t('site.title')}>
-    <MenuList label={t('menu.label')} items={items} />
-  </MenuScreen>
+  <SceneBackground />
+  <TopBar />
+  <div class="home">
+    <main id="content" tabindex="-1" data-home>
+      <h1>{t('site.title')}</h1>
+      <Menu label={t('menu.label')} items={items} size="home" />
+    </main>
+    <footer>
+      <p class="keys">
+        <span><kbd>↑↓</kbd>{t('keys.navigate')}</span>
+        <span><kbd>Enter</kbd>{t('keys.select')}</span>
+      </p>
+      <ul class="icons" aria-label={t('menu.contact')} data-icons>
+        {
+          contacts.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-label={link.label}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+              >
+                <ContactIcon name={link.key} />
+                <span aria-hidden="true">{link.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </footer>
+  </div>
 </BaseLayout>
+
+<style>
+  .home {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: max(100vh, 36rem);
+    min-height: max(100svh, 36rem);
+    padding: calc(var(--bar) + min(14vh, 7.5rem)) var(--gutter) 1rem;
+  }
+
+  /* The name and the selection bar share one width, so title and list read as a single block. */
+  main {
+    width: max-content;
+    max-width: 100%;
+    outline: none;
+  }
+
+  h1 {
+    margin-bottom: 0.6rem;
+    line-height: var(--title-leading, 0.9);
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .icons {
+    --mark-size: 1.4rem;
+
+    display: flex;
+    margin-left: auto;
+    margin-right: -0.75rem;
+  }
+
+  .icons a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .icons a:is(:hover, :focus-visible) {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .icons span {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.1rem 0.6rem;
+    background: var(--selection-bg);
+    color: var(--selection-text);
+    font: 600 1rem/1.4 var(--font-menu);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .icons a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+
+  /* The names at both ends stay inside the screen. */
+  .icons li:first-child span {
+    left: 0;
+    translate: 0 0;
+  }
+
+  .icons li:last-child span {
+    right: 0;
+    left: auto;
+    translate: 0 0;
+  }
+
+  @media (max-width: 760px) {
+    .keys {
+      display: none;
+    }
+
+    .icons {
+      margin-inline: auto;
+    }
+  }
+</style>

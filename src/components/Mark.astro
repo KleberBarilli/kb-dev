@@ -1,0 +1,21 @@
+---
+/** A contact or technology mark in the color of the text around it. The name beside it does the talking. */
+import type { Mark } from '../data/marks';
+
+interface Props {
+  mark: Mark;
+}
+
+const { mark } = Astro.props;
+---
+
+<svg class="mark" viewBox={mark.viewBox} aria-hidden="true" focusable="false"><path d={mark.path}></path></svg>
+
+<style>
+  .mark {
+    flex: none;
+    width: var(--mark-size, 1.1em);
+    height: var(--mark-size, 1.1em);
+    fill: currentColor;
+  }
+</style>

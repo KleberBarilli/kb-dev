@@ -1,5 +1,6 @@
 # From LinkedIn. The summary is short because the LinkedIn entry has no description yet.
 name: MKOM
+logo: { src: ./images/mkom.webp, height: 3 }
 role:
   en: Back-end developer
   pt: Desenvolvedor back-end

@@ -5,7 +5,7 @@
  * cuts the logo in, and the splash fades into the menu while the scene settles.
  *
  * R-04 rules: about 1.5 s; any key, click or tap skips it; once per browser session; only when the
- * session starts on the home page (BaseLayout marks other entry pages); none under reduced motion;
+ * session starts on the home page (BaseLayout marks other entry pages); none under reduced motion or easy reading;
  * never without JavaScript (the menu is already in the HTML underneath, for people and crawlers).
  *
  * Render it first in <body>: its inline script decides before the menu paints, so nothing flashes.
@@ -19,7 +19,7 @@ const t = useTranslations(toLang(Astro.currentLocale));
 <script is:inline>
   (() => {
     try {
-      if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (sessionStorage.getItem('intro') || document.documentElement.dataset.motion !== 'full') return;
       document.documentElement.dataset.intro = 'play';
     } catch {}
   })();
@@ -41,7 +41,7 @@ const t = useTranslations(toLang(Astro.currentLocale));
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 60;
     place-items: center;
     background: var(--bg);
   }

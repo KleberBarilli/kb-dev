@@ -1,16 +1,18 @@
 ---
 import { Font } from 'astro:assets';
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import { htmlLang, languages, pathWithoutLocale, toLang, type Lang } from '../i18n/ui';
+import { htmlLang, languages, pathWithoutLocale, toLang, useTranslations, type Lang } from '../i18n/ui';
 import '../styles/global.css';
 
 interface Props {
-  title: string;
+  /** The page's own title; the name is added after it. Leave it out on the home page. */
+  title?: string;
   description: string;
 }
 
 const { title, description } = Astro.props;
 const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
 const path = pathWithoutLocale(Astro.url.pathname);
 const hasSite = Astro.site !== undefined;
 const locales = Object.keys(languages) as Lang[];
@@ -21,7 +23,16 @@ const locales = Object.keys(languages) as Lang[];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <!-- Turns on page transitions (global.css). Inline and first on purpose: when it waited for the external
+         stylesheet, the browser sometimes read the page as opted out and cancelled the transition. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <title>{title ? `${title} | ${t('site.title')}` : t('site.title')}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#070b11" />
     <!-- Icons come from design/brand/build_logo.py. No SVG favicon on purpose: browsers would prefer it
@@ -45,9 +56,32 @@ const locales = Object.keys(languages) as Lang[];
       )
     }
     <script is:inline>
-      // Marks that scripts run, so a desktop can show only the selected preview card from the first paint.
-      // Without JavaScript every card stays visible (R-09).
+      // Marks that scripts run, for the few controls that need them.
       document.documentElement.classList.add('js');
+
+      // Visitor settings (Settings screen), applied before the first paint. Motion has no setting of its own:
+      // it follows the system, and easy reading also stops it. Motion is opt-in in the CSS, under
+      // [data-motion='full'], so without JavaScript nothing moves.
+      (() => {
+        const root = document.documentElement;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const apply = () => {
+          let saved = {};
+          try {
+            saved = JSON.parse(localStorage.getItem('settings') || '{}') || {};
+          } catch {}
+          for (const key of ['size', 'contrast', 'read']) {
+            if (typeof saved[key] === 'string') root.dataset[key] = saved[key];
+            else delete root.dataset[key];
+          }
+          root.dataset.motion = reduced.matches || saved.read === 'on' ? 'reduced' : 'full';
+        };
+        apply();
+        reduced.addEventListener('change', apply);
+        addEventListener('settingschange', apply);
+        // A page restored by the back button may be older than the last change.
+        addEventListener('pageshow', (event) => event.persisted && apply());
+      })();
 
       // Language rule R-08 (AGENTS.md). Runs before paint to avoid a flash of the wrong language.
       // A saved choice always wins. Without one, a Portuguese browser on an English page goes to /pt/.
@@ -80,9 +114,63 @@ const locales = Object.keys(languages) as Lang[];
           localStorage.setItem('lang', link.getAttribute('data-lang'));
         } catch {}
       });
+
+      // Page transitions (global.css). Between the menu and a section, the menu line becomes the title.
+      // To and from a project, its screens keep their place in the change. Names are set only for the
+      // transition, because a named element is painted above the rest of the page.
+      (() => {
+        const clean = (url) => new URL(url).pathname.replace(/\/+$/, '');
+        const project = (url) => /\/projects\/([^/]+)/.exec(clean(url))?.[1];
+        const visible = (el) => {
+          const box = el?.getBoundingClientRect();
+          return box && box.bottom > 0 && box.top < innerHeight;
+        };
+        const name = (transition, from, to) => {
+          for (const el of document.querySelectorAll('[style*="view-transition-name"]')) {
+            el.style.viewTransitionName = '';
+          }
+          if (!transition) return;
+          // The browser may cancel it (a quick second click, a page restored by going back). The page still changes.
+          for (const step of [transition.updateCallbackDone, transition.ready, transition.finished]) step?.catch(() => {});
+          if (!from || !to) return;
+          if (document.documentElement.dataset.motion !== 'full') return transition.skipTransition();
+          const here = clean(location.href);
+          const other = clean(here === clean(from) ? to : from);
+          const menu = [...document.querySelectorAll('[data-home] [data-item]')];
+          const line = menu.find((a) => clean(a.href) === other)?.querySelector('span');
+          const slug = project(to) || project(from);
+          const cover =
+            slug && (document.querySelector(`[data-cover="${slug}"]`) || document.querySelector(`[data-next="${slug}"]`));
+          const title = line || (slug ? null : document.querySelector('[data-title]'));
+          if (visible(cover)) cover.style.viewTransitionName = 'cover';
+          else if (visible(title)) title.style.viewTransitionName = 'title';
+        };
+        addEventListener('pageswap', (e) => name(e.viewTransition, location.href, e.activation?.entry?.url));
+        addEventListener('pagereveal', (e) =>
+          name(e.viewTransition, window.navigation?.activation?.from?.url, location.href),
+        );
+      })();
     </script>
   </head>
   <body>
+    <a class="skip" href="#content">{t('skip.content')}</a>
     <slot />
   </body>
 </html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: -5rem;
+    left: var(--gutter);
+    z-index: 50;
+    padding: 0.75rem 1rem;
+    background: var(--selection-bg);
+    color: var(--selection-text);
+    font: 600 1.0625rem/1 var(--font-menu);
+  }
+
+  .skip:focus {
+    top: 0.5rem;
+  }
+</style>

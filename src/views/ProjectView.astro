@@ -1,23 +1,17 @@
 ---
 /**
- * The project page (/projects/<slug>): actions on the left, a sheet on the right that scrolls with the page.
- * Sheet: the summary as the lead; the cover with its caption; then a reading column (My part, The problem,
- * What I did, Result, Technical decisions; the optional ones only when written) beside a rail of facts
- * (Runs on, Stack, Links). Company and period are in the subtitle, so the rail does not repeat them.
- * Only actions that exist are listed: no "View code" without a public repository.
+ * A project, from a company or personal: name, one sentence and its links; the screens; then the problem,
+ * what was done and the result, each beside the screens that show it. Parts without content do not appear.
  */
-import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import Badge from '../components/Badge.astro';
+import Go from '../components/Go.astro';
 import Icon from '../components/Icon.astro';
-import MenuList from '../components/MenuList.astro';
-import MenuScreen from '../components/MenuScreen.astro';
-import Panel from '../components/Panel.astro';
-import Platforms from '../components/Platforms.astro';
 import ProjectCover from '../components/ProjectCover.astro';
+import Stage from '../components/Stage.astro';
 import { toLang, useTranslations } from '../i18n/ui';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { displayUrl, getSiblings, hostOf, projectPeriod, urlParts, type Project } from '../lib/content';
+import PageLayout from '../layouts/PageLayout.astro';
+import { getSiblings, pictureFor, placeOf, platformsOf, projectPeriod, sentenceList, type Project } from '../lib/content';
 
 interface Props {
   project: Project;
@@ -26,227 +20,451 @@ interface Props {
 const { project } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
-const p = project.data;
-const company = p.company ? await getEntry(p.company) : undefined;
+const { name, summary, problem, solution, result, part, decisions, stack, demo, repo, openSource, screens, logo } =
+  project.data;
+
+const parent = project.data.company
+  ? { href: getRelativeLocaleUrl(lang, 'experience'), label: t('menu.experience') }
+  : { href: getRelativeLocaleUrl(lang, 'side-projects'), label: t('menu.sideProjects') };
 const siblings = await getSiblings(project);
-const next =
-  siblings.length > 1 ? siblings[(siblings.findIndex((s) => s.id === project.id) + 1) % siblings.length] : undefined;
-
-const actions = [
-  ...(p.repo ? [{ href: p.repo, label: t('action.viewCode'), meta: hostOf(p.repo), external: true }] : []),
-  ...(p.demo ? [{ href: p.demo, label: t('action.liveDemo'), meta: hostOf(p.demo), external: true }] : []),
-  ...(next ? [{ href: getRelativeLocaleUrl(lang, `projects/${next.id}`), label: t('action.nextProject') }] : []),
-  company
-    ? {
-        href: getRelativeLocaleUrl(lang, `experience/${company.id}`),
-        label: t('action.backTo', { name: company.data.name }),
-        back: true,
-      }
-    : { href: getRelativeLocaleUrl(lang, 'side-projects'), label: t('action.backToSideProjects'), back: true },
+const next = siblings[(siblings.findIndex((p) => p.id === project.id) + 1) % siblings.length];
+const platforms = platformsOf(project, lang);
+const steps = [
+  { title: t('project.problem'), text: problem[lang], stage: screens?.story?.[0] },
+  { title: t('project.solution'), text: solution[lang], stage: screens?.story?.[1] },
+  { title: t('project.result'), text: result[lang], stage: screens?.story?.[2] },
 ];
-
-// The repository shows its path (it names the project); a live site shows its host.
-const links = [
-  ...(p.repo ? [{ href: p.repo, text: displayUrl(p.repo) }] : []),
-  ...(p.demo ? [{ href: p.demo, text: hostOf(p.demo) }] : []),
-];
-const sections = [
-  ...(p.part ? [{ title: t('project.part'), body: [p.part[lang]] }] : []),
-  { title: t('project.problem'), body: [p.problem[lang]] },
-  { title: t('project.solution'), body: [p.solution[lang]] },
-  { title: t('project.result'), body: [p.result[lang]] },
-];
+const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
-<BaseLayout title={`${p.name} — ${t('site.title')}`} description={p.summary[lang]}>
-  <MenuScreen title={p.name} back shape="sheet">
-    <Fragment slot="subtitle">
-      {company ? company.data.name : t('menu.sideProjects')}, {projectPeriod(project, t('time.now'))}
-      {p.openSource && <Badge>{t('badge.openSource')}</Badge>}
-    </Fragment>
-    <MenuList label={t('section.actions')} items={actions} size="medium" />
-    <Panel slot="panel" shape="sheet" tag="article">
-      <p class="lead">{p.summary[lang]}</p>
+<PageLayout title={name} description={summary[lang]} back={parent} heading={false} flush>
+  <div class="hero">
+    <h1>{name}</h1>
+    <div>
+      <p class="lead">{summary[lang]}</p>
+      <p class="where">
+        {projectPeriod(project, lang)}.{platforms && ` ${t('project.runsOn', { platforms })}.`}
+        {openSource && <span class="badge">{t('badge.openSource')}</span>}
+      </p>
       {
-        p.cover && (
-          <figure class="figure">
-            <ProjectCover
-              cover={p.cover}
-              alt={p.cover.alt[lang]}
-              sizes="(max-width: 760px) 88vw, 50vw"
-              context="sheet"
-            />
-            {p.cover.caption && <figcaption>{p.cover.caption[lang]}</figcaption>}
-          </figure>
+        (demo || repo) && (
+          <div class="actions">
+            {demo && (
+              <a class="btn main" href={demo} {...external}>
+                {t('project.open', { place: placeOf(demo) })}
+                <Icon name="external" />
+              </a>
+            )}
+            {repo && (
+              <a class="btn" href={repo} {...external}>
+                {t('project.code')}
+                <Icon name="external" />
+              </a>
+            )}
+          </div>
         )
       }
-      <div class="sheet-body">
-        <div class="reading">
-          {
-            sections.map((section) => (
-              <section>
-                <h2 class="sec">{section.title}</h2>
-                {section.body.map((text) => (
-                  <p>{text}</p>
-                ))}
-              </section>
-            ))
-          }
-          {
-            p.decisions && (
-              <section>
-                <h2 class="sec">{t('project.decisions')}</h2>
-                <ul class="decisions">
-                  {p.decisions.map((decision) => (
-                    <li>
-                      <p>{decision[lang]}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          }
-        </div>
-        {
-          (p.platforms || p.stack || links.length > 0) && (
-            <aside class="rail">
-              <dl class="spec stacked">
-                {p.platforms && (
-                  <div>
-                    <dt>{t('project.runsOn')}</dt>
-                    <dd>
-                      <Platforms platforms={p.platforms} />
-                    </dd>
-                  </div>
-                )}
-                {p.stack && (
-                  <div>
-                    <dt>{t('project.stack')}</dt>
-                    <dd>
-                      <ul class="tokens">
-                        {p.stack.map((name) => (
-                          <li>{name}</li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                )}
-                {links.length > 0 && (
-                  <div>
-                    <dt>{t('project.links')}</dt>
-                    <dd>
-                      {links.map((link) => (
-                        <div>
-                          <a class="ext" href={link.href} target="_blank" rel="noopener noreferrer">
-                            {urlParts(link.text).map((part, i) => (
-                              <>
-                                {i > 0 && <wbr />}
-                                {part}
-                              </>
-                            ))}
-                            <Icon name="external-link" />
-                          </a>
-                        </div>
-                      ))}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </aside>
-          )
-        }
+    </div>
+  </div>
+
+  {
+    (screens || logo) && (
+      <div class="cover">
+        <ProjectCover project={project} described eager />
       </div>
-    </Panel>
-  </MenuScreen>
-</BaseLayout>
+    )
+  }
+
+  <div class={screens?.story ? 'story' : 'plain'}>
+    {
+      steps.map((step) => (
+        <>
+          <section>
+            <h2>{step.title}</h2>
+            <p>{step.text}</p>
+          </section>
+          {step.stage && (
+            <div class="screen">
+              <Stage stage={step.stage} described />
+            </div>
+          )}
+        </>
+      ))
+    }
+  </div>
+
+  {
+    part && (
+      <section class="row split">
+        <h2>{t('project.part')}</h2>
+        <p>{part[lang]}</p>
+      </section>
+    )
+  }
+  {
+    decisions && (
+      <section class="row split">
+        <h2>{t('project.decisions')}</h2>
+        <ul class="decisions">
+          {decisions.map((decision) => (
+            <li>{decision[lang]}</li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    screens?.more && (
+      <section class="more">
+        <header>
+          <h2>{t('project.more')}</h2>
+          <div class="arrows">
+            <button type="button" data-by="-1" aria-label={t('project.previous')}>
+              <Icon name="back" />
+            </button>
+            <button type="button" data-by="1" aria-label={t('project.nextScreen')}>
+              <Icon name="next" />
+            </button>
+          </div>
+        </header>
+        {/* A scrolling row needs to take the focus, so the arrow keys can move it. */}
+        <div class="strip" tabindex="0" role="group" aria-label={t('project.more')} data-strip>
+          {screens.more.map((picture) => (
+            <Image
+              src={pictureFor(picture.src, lang)}
+              alt={picture.alt[lang]}
+              widths={[640, 960, 1440, 2200]}
+              sizes="(max-width: 760px) 86vw, 64rem"
+              quality={90}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    stack && (
+      <section class="row split">
+        <h2>{t('project.madeWith')}</h2>
+        <p class="stack">{sentenceList(stack, lang)}.</p>
+      </section>
+    )
+  }
+
+  {
+    next && next.id !== project.id && (
+      <a class="next split" href={getRelativeLocaleUrl(lang, `projects/${next.id}`)}>
+        <div>
+          <p>{t('project.next')}</p>
+          <h2>{next.data.name}</h2>
+          <Go>{t('project.view')}</Go>
+        </div>
+        <div class="next-cover">
+          <ProjectCover project={next} next />
+        </div>
+      </a>
+    )
+  }
+</PageLayout>
 
 <style>
-  .figure {
-    margin: 0;
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+    align-items: end;
+    gap: 1.5rem var(--gap);
+    padding: clamp(1.5rem, 5vh, 3rem) var(--gutter) clamp(1.5rem, 4vh, 2.5rem);
   }
 
-  .figure figcaption {
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.45;
+  h1 {
+    font-size: min(6.5rem, 15vw);
+    line-height: var(--title-leading, 0.86);
+  }
+
+  .lead {
+    font-size: 1.3125rem;
+    line-height: var(--leading, 1.4);
+  }
+
+  .where {
+    margin-top: 0.6rem;
     color: var(--text-muted);
-    text-wrap: pretty;
   }
 
-  .sheet-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 208px;
-    gap: 40px;
+  .where .badge {
+    margin-left: 0.4rem;
   }
 
-  .reading {
+  .actions {
     display: flex;
-    flex-direction: column;
-    gap: 26px;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
   }
 
+  .cover {
+    height: min(82vh, 60vw, 56rem);
+    margin-inline: var(--gutter);
+  }
+
+  /* The phone drifts a little against the browser window as the page scrolls. */
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .cover :global(.web-phone .phone) {
+      animation: phone-drift linear both;
+      animation-timeline: view(block);
+    }
+  }
+
+  @keyframes phone-drift {
+    from {
+      transform: translateY(3.5cqh);
+    }
+    to {
+      transform: translateY(-3.5cqh);
+    }
+  }
+
+  section h2 {
+    font-size: 2.5rem;
+  }
+
+  .story h2,
+  .plain h2 {
+    margin-bottom: 0.9rem;
+  }
+
+  section p,
   .decisions {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    font-size: 1.1875rem;
+  }
+
+  /* Problem, solution and result: the text scrolls, the screens stay and change. */
+  .story {
     display: grid;
-    gap: 10px;
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(88vh, auto));
+    column-gap: var(--gap);
+    padding: clamp(1.5rem, 6vh, 4rem) var(--gutter);
   }
 
-  .rail {
-    padding-left: 24px;
-    border-left: 1px solid var(--hairline);
+  .story section {
+    grid-column: 1;
+    align-self: center;
+    padding-block: 2.5rem;
   }
 
-  /* One column when the panel is narrow (a tablet, a zoomed desktop) or on a phone: the facts move above the
-     reading, as rows, with the stack as a comma sentence. */
-  @container panel (max-width: 600px) {
-    .sheet-body {
+  .screen {
+    position: sticky;
+    top: calc(var(--bar) + 5vh);
+    grid-column: 2;
+    align-self: start;
+    width: 100%;
+    height: 76vh;
+    margin-top: 6vh;
+    background: var(--bg);
+  }
+
+  .story section:nth-of-type(1) {
+    grid-row: 1;
+  }
+
+  .story section:nth-of-type(2) {
+    grid-row: 2;
+  }
+
+  .story section:nth-of-type(3) {
+    grid-row: 3;
+  }
+
+  .screen:nth-of-type(1) {
+    grid-row: 1 / -1;
+  }
+
+  .screen:nth-of-type(2) {
+    grid-row: 2 / -1;
+  }
+
+  .screen:nth-of-type(3) {
+    grid-row: 3 / -1;
+  }
+
+  .plain {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem var(--gap);
+    padding: clamp(3rem, 9vh, 6rem) var(--gutter);
+  }
+
+  .row {
+    row-gap: 0.75rem;
+    padding: clamp(2rem, 6vh, 3.5rem) var(--gutter);
+    border-top: 1px solid var(--line);
+  }
+
+  .row p,
+  .decisions {
+    max-width: 44rem;
+  }
+
+  .row .stack {
+    font: 500 1.5rem / var(--leading, 1.4) var(--font-menu);
+  }
+
+  .decisions li + li {
+    margin-top: 0.75rem;
+  }
+
+  .more {
+    padding-block: clamp(2rem, 6vh, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .more header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-inline: var(--gutter);
+  }
+
+  .arrows {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  /* The buttons need the script; without it the row still scrolls. */
+  :global(html:not(.js)) .arrows {
+    display: none;
+  }
+
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+  }
+
+  .arrows button:hover {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .strip {
+    display: flex;
+    gap: 1.125rem;
+    padding: 4px var(--gutter) 1rem;
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--haze) transparent;
+    scrollbar-width: thin;
+  }
+
+  .strip:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .strip :global(img) {
+    flex: none;
+    width: auto;
+    max-width: 86vw;
+    height: min(66vh, 40rem);
+    object-fit: cover;
+    object-position: top left;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--line);
+    scroll-snap-align: start;
+  }
+
+  .next {
+    align-items: center;
+    padding: clamp(2rem, 6vh, 3.5rem) var(--gutter);
+    border-top: 1px solid var(--line);
+  }
+
+  .next:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .next p {
+    margin-bottom: 0.6rem;
+    color: var(--text-muted);
+    font: 500 1.0625rem/1.4 var(--font-menu);
+  }
+
+  .next h2 {
+    font-size: min(4rem, 12vw);
+  }
+
+  .next-cover {
+    height: min(26rem, 56vw);
+  }
+
+  @media (max-width: 900px) {
+    .hero,
+    .row {
       grid-template-columns: minmax(0, 1fr);
-      gap: 22px;
     }
 
-    .rail {
-      order: -1;
-      padding: 0 0 20px;
-      border-left: 0;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .tokens li {
-      display: inline;
-    }
-
-    .tokens li:not(:last-child)::after {
-      content: ', ';
+    .hero {
+      align-items: start;
     }
   }
 
   @media (max-width: 760px) {
-    .sheet-body {
+    .cover {
+      height: 74vw;
+    }
+
+    .cover:has(:global(.phones)) {
+      height: 120vw;
+    }
+
+    .story {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .story section {
+      align-self: stretch;
+      padding: 0 0 1.5rem;
+    }
+
+    .screen {
+      position: relative;
+      top: 0;
+      height: 66vw;
+      margin: 0 0 3rem;
+    }
+
+    .screen:has(:global(.phones)) {
+      height: 130vw;
+    }
+
+    .plain {
       grid-template-columns: minmax(0, 1fr);
-      gap: 22px;
     }
 
-    .rail {
+    .next-cover {
       order: -1;
-      padding: 0 0 20px;
-      border-left: 0;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .tokens li {
-      display: inline;
-    }
-
-    .tokens li:not(:last-child)::after {
-      content: ', ';
-    }
-
-    /* A block with a 44 px target. */
-    .ext {
-      display: block;
-      padding-block: 11px;
+      height: 74vw;
     }
   }
 </style>
+
+<script>
+  import { motionAllowed } from '../scripts/keys';
+
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-by]')) {
+    button.addEventListener('click', () => {
+      strip?.scrollBy({
+        left: Number(button.dataset.by) * strip.clientWidth * 0.7,
+        behavior: motionAllowed() ? 'smooth' : 'instant',
+      });
+    });
+  }
+</script>

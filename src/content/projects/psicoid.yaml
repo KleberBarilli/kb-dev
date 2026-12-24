@@ -1,20 +1,19 @@
 # From idealizer.com.br/apps/psicoid. Still evolving ("evolução contínua" on that page), so it has no end year.
 name: PsicoID
 company: idealizer
+order: 1
 year: 2022
 end: null
 stack: [React Native, Expo, TypeScript, Next.js, React, Tailwind CSS, React Query]
 demo: https://psicoid.com.br
 platforms: [ios, android, web]
-cover:
-  src: ./images/psicoid.jpg
-  tone: light
-  alt:
-    en: The headline "A sua rotina clínica inteira num app só" beside a phone showing the day's schedule
-    pt: Título "A sua rotina clínica inteira num app só" ao lado de um celular com a agenda do dia
-  caption:
-    en: PsicoID home page.
-    pt: Página inicial do PsicoID.
+# The product exists only in Portuguese, so both languages share the same screens.
+screens:
+  cover:
+    images: [./images/psicoid-web.webp, ./images/psicoid-phone.webp]
+    alt:
+      en: PsicoID home page on a computer and on a phone, in Portuguese
+      pt: Página inicial do PsicoID no computador e no celular
 summary:
   en: >-
     A platform for psychologists to run their practice: patients book on their own from the app, and

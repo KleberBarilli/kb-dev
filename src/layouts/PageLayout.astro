@@ -1,0 +1,70 @@
+---
+/**
+ * The frame of every inner screen: a bar with the way back, a plain title, the content and the footer.
+ * No side menu: the back arrow (or Esc) is the only navigation above the content.
+ */
+import SiteFooter from '../components/SiteFooter.astro';
+import TopBar from '../components/TopBar.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  /** The browser tab title, before the name. */
+  title: string;
+  description: string;
+  /** Where the back arrow and Esc go. */
+  back: { href: string; label: string };
+  /** Prints the title as the page heading. A project page has its own heading. */
+  heading?: boolean;
+  /** The last block touches the footer, without the usual gap. */
+  flush?: boolean;
+  /** Only the logo line, for Contact, where every channel is already on the page. */
+  slimFooter?: boolean;
+}
+
+const { title, description, back, heading = true, flush = false, slimFooter = false } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <TopBar back={back} />
+  <div class="page">
+    <main id="content" tabindex="-1" class:list={{ flush }}>
+      {
+        heading && (
+          <div class="head" data-head>
+            <h1>
+              <span data-title>{title}</span>
+            </h1>
+          </div>
+        )
+      }
+      <slot />
+    </main>
+    <SiteFooter slim={slimFooter} />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--bar));
+    min-height: calc(100svh - var(--bar));
+  }
+
+  main {
+    margin-bottom: clamp(2rem, 7vh, 4rem);
+    outline: none;
+  }
+
+  main.flush {
+    margin-bottom: 0;
+  }
+
+  .head {
+    padding: clamp(1.5rem, 5vh, 3rem) var(--gutter) clamp(1.25rem, 3.5vh, 2rem);
+  }
+
+  .head span {
+    display: inline-block;
+  }
+</style>

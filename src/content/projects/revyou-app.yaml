@@ -2,24 +2,34 @@
 # The product as a whole is a side project (revyou.yaml). Stack from the repository: kliff.
 name: Revyou app
 company: idealizer
+order: 2
 year: 2025
 end: null
 stack: [React Native, Expo, TypeScript, React Query, NativeWind, Reanimated, Sentry]
 demo: https://apps.apple.com/app/revyouapp/id6759969254
 platforms: [ios, android]
+screens:
+  cover:
+    images:
+      - { en: ./images/revyou-app-1-en.webp, pt: ./images/revyou-app-1-pt.webp }
+      - { en: ./images/revyou-app-2-en.webp, pt: ./images/revyou-app-2-pt.webp }
+      - { en: ./images/revyou-app-4-en.webp, pt: ./images/revyou-app-4-pt.webp }
+    alt:
+      en: 'Three screens of the Revyou app: the four kinds of title, the friends feed and what is in progress'
+      pt: 'Três telas do app do Revyou: os quatro tipos de título, o feed de amigos e o que está em andamento'
 summary:
-  en: The iOS and Android apps of Revyou, a diary for games, films and series.
-  pt: Os apps para iOS e Android do Revyou, um diário de jogos, filmes e séries.
+  en: The iOS and Android apps of Revyou, a diary for games, films, series and books.
+  pt: Os apps para iOS e Android do Revyou, um diário de jogos, filmes, séries e livros.
 problem:
-  en: People want to log what they play and watch from their phone, right when they finish it.
-  pt: As pessoas querem registrar o que jogam e assistem pelo celular, na hora em que terminam.
+  en: People want to log what they play, watch and read from their phone, right when they finish it.
+  pt: As pessoas querem registrar o que jogam, assistem e leem pelo celular, na hora em que terminam.
 solution:
   en: >-
-    One app for both stores, with the same account and library as the web version: each game, film
-    or series gets a note, a rating and the date.
+    One app for both stores, with the same account and library as the web version: each game, film,
+    series or book gets a note, a rating and the date.
   pt: >-
-    Um app para as duas lojas, com a mesma conta e a mesma biblioteca da versão web: cada jogo, filme
-    ou série ganha um texto, uma nota e a data.
+    Um app para as duas lojas, com a mesma conta e a mesma biblioteca da versão web: cada jogo, filme,
+    série ou livro ganha um texto, uma nota e a data.
 result:
   en: Free on the App Store and Google Play.
   pt: Gratuito na App Store e no Google Play.

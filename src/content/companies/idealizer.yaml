@@ -1,5 +1,6 @@
 # From idealizer.com.br. Role confirmed by Kleber. Start year: the first PsicoID repository (July 2022).
 name: Idealizer
+logo: { src: ./images/idealizer.webp, height: 3.7 }
 role:
   en: Developer
   pt: Desenvolvedor

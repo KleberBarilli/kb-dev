@@ -1,0 +1,167 @@
+---
+/** Footer of the inner screens, in its own tone: the direct contacts, the profiles and the pages. */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import KbLogo from '../assets/brand/kb-logo.svg';
+import { toLang, useTranslations } from '../i18n/ui';
+import { contactLinks } from '../lib/contact';
+import { sections } from '../navigation';
+import ContactIcon from './ContactIcon.astro';
+
+interface Props {
+  /** Only the logo line. */
+  slim?: boolean;
+}
+
+const { slim = false } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const links = slim ? [] : await contactLinks(lang);
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<footer>
+  {
+    !slim && (
+      <div class="columns">
+        <div class="talk">
+          <h2>{t('footer.talk')}</h2>
+          <div class="buttons">
+            {links
+              .filter((link) => link.kind === 'talk')
+              .map((link, i) => (
+                <a class:list={['btn', { main: i === 0 }]} href={link.href} {...(link.external && external)}>
+                  <ContactIcon name={link.key} />
+                  {link.label}
+                </a>
+              ))}
+          </div>
+        </div>
+        <div>
+          <h3>{t('footer.profiles')}</h3>
+          <ul>
+            {links
+              .filter((link) => link.kind === 'profile')
+              .map((link) => (
+                <li>
+                  <a href={link.href} {...external}>
+                    <ContactIcon name={link.key} />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+        <nav aria-label={t('footer.pages')}>
+          <h3>{t('footer.pages')}</h3>
+          <ul>
+            {sections.map((section) => (
+              <li>
+                <a href={getRelativeLocaleUrl(lang, section.path)}>
+                  <span>{t(`menu.${section.key}`)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    )
+  }
+  <div class="end">
+    <KbLogo />
+    <span>© {new Date().getFullYear()} {t('site.title')}</span>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: auto;
+    padding: clamp(2.25rem, 6vh, 3.5rem) var(--gutter) 1.5rem;
+    background: var(--tone-footer);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, auto);
+    align-items: start;
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    margin-bottom: clamp(2rem, 6vh, 3rem);
+    padding-bottom: clamp(2rem, 6vh, 3rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 2.5rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .btn {
+    font-size: 1rem;
+  }
+
+  h3 {
+    margin-bottom: 0.35rem;
+    color: var(--text-soft);
+    font: 500 0.9375rem/1.3 var(--font-menu);
+    text-transform: none;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.25rem;
+    font: 600 1.0625rem/1.2 var(--font-menu);
+  }
+
+  li span {
+    text-decoration: var(--link-line);
+    text-underline-offset: 0.4em;
+  }
+
+  li a:hover span {
+    text-decoration: underline 2px var(--accent);
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text-soft);
+    font-size: 0.9375rem;
+  }
+
+  .end :global(svg) {
+    width: auto;
+    height: 1.5rem;
+    color: var(--text);
+  }
+
+  @media (pointer: coarse) {
+    li a {
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .columns {
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
+    }
+
+    .talk {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .columns {
+      justify-content: space-between;
+    }
+  }
+</style>

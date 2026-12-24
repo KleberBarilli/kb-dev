@@ -1,44 +1,246 @@
 ---
 /**
- * Settings: the manual language switch (R-08). Each language link points to this same
- * screen in that language and saves the choice, so the browser-based redirect stops guessing.
+ * Settings: language, text size, contrast and easy reading, one line each, with every option in sight.
+ * Language is a pair of real links to this same page (R-08), so it works without JavaScript. The others are
+ * radio groups saved on this device; BaseLayout applies them on every page before the first paint.
  */
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import MenuList from '../components/MenuList.astro';
-import MenuScreen from '../components/MenuScreen.astro';
-import { languages, toLang, useTranslations, type Lang } from '../i18n/ui';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { htmlLang, languages, toLang, useTranslations, type Lang } from '../i18n/ui';
+import PageLayout from '../layouts/PageLayout.astro';
 import { sectionPath } from '../navigation';
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
-const title = t('menu.settings');
-const items = [
-  // Language names stay in their own language, so anyone can find theirs.
-  ...(Object.entries(languages) as [Lang, string][]).map(([code, name]) => ({
-    href: getRelativeLocaleUrl(code, sectionPath('settings')),
-    label: name,
-    lang: code,
-    current: code === lang,
-    selected: code === lang,
-  })),
-  { href: getRelativeLocaleUrl(lang), label: t('menu.back'), back: true },
+/** The first option of each is the default. */
+const settings = [
+  {
+    key: 'size',
+    label: t('settings.size'),
+    note: t('settings.sizeNote'),
+    options: [
+      { value: 'normal', label: t('settings.normal') },
+      { value: 'large', label: t('settings.large') },
+      { value: 'larger', label: t('settings.larger') },
+    ],
+  },
+  {
+    key: 'contrast',
+    label: t('settings.contrast'),
+    note: t('settings.contrastNote'),
+    options: [
+      { value: 'normal', label: t('settings.normal') },
+      { value: 'high', label: t('settings.high') },
+    ],
+  },
+  {
+    key: 'read',
+    label: t('settings.read'),
+    note: t('settings.readNote'),
+    options: [
+      { value: 'off', label: t('settings.off') },
+      { value: 'on', label: t('settings.on') },
+    ],
+  },
 ];
 ---
 
-<BaseLayout title={`${title} — ${t('site.title')}`} description={t('settings.description')}>
-  <MenuScreen title={title} back>
-    <h2>{t('settings.language')}</h2>
-    <MenuList label={t('settings.language')} items={items} size="small" />
-  </MenuScreen>
-</BaseLayout>
+<PageLayout
+  title={t('menu.settings')}
+  description={t('settings.description')}
+  back={{ href: getRelativeLocaleUrl(lang), label: t('back.menu') }}
+  flush
+>
+  <div class="settings">
+    <div class="lines" data-menu>
+      <div class="line" role="group" aria-labelledby="set-language" aria-describedby="set-language-note" data-item data-on>
+        <div>
+          <b id="set-language">{t('settings.language')}</b>
+          <small id="set-language-note">{t('settings.languageNote')}</small>
+        </div>
+        <div class="options">
+          {
+            (Object.entries(languages) as [Lang, string][]).map(([code, name]) => (
+              <a
+                class="option"
+                href={getRelativeLocaleUrl(code, sectionPath('settings'))}
+                lang={htmlLang[code]}
+                hreflang={htmlLang[code]}
+                data-lang={code}
+                aria-current={code === lang ? 'true' : undefined}
+              >
+                {name}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      {
+        settings.map(({ key, label, note, options }) => (
+          <fieldset class="line needs-script" aria-describedby={`set-${key}`} data-item>
+            <legend class="sr-only">{label}</legend>
+            <div>
+              <b aria-hidden="true">{label}</b>
+              <small id={`set-${key}`}>{note}</small>
+            </div>
+            <div class="options">
+              {options.map((option, i) => (
+                <label class="option">
+                  <input type="radio" name={key} value={option.value} checked={i === 0} autocomplete="off" />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+    </div>
+    <p class="keys">
+      <span><kbd>↑↓</kbd>{t('keys.navigate')}</span>
+      <span><kbd>←→</kbd>{t('keys.change')}</span>
+      <span><kbd>Esc</kbd>{t('keys.back')}</span>
+    </p>
+  </div>
+</PageLayout>
 
 <style>
-  h2 {
-    margin: 0 0 8px 0.45em;
-    font-family: var(--font-menu);
-    font-weight: 500;
-    font-size: 18px;
+  .settings {
+    display: grid;
+    gap: 1.5rem;
+    max-width: calc(46rem + var(--gutter) * 2);
+    padding: 0.5rem var(--gutter) clamp(3rem, 9vh, 6rem);
+  }
+
+  .lines {
+    --pad: 0.75rem;
+
+    margin-inline: calc(var(--pad) * -1);
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0.5rem var(--pad);
+  }
+
+  /* These options are saved and applied by a script, so they only appear when scripts run. */
+  :global(html:not(.js)) .needs-script {
+    display: none;
+  }
+
+  b {
+    display: block;
+    font: 600 1.625rem/1.2 var(--font-menu);
+    letter-spacing: 0.02em;
+    text-transform: var(--case);
+  }
+
+  small {
+    display: block;
     color: var(--text-muted);
+    font-size: 1rem;
+    line-height: var(--leading, 1.35);
+  }
+
+  .options {
+    display: flex;
+    flex: none;
+  }
+
+  .option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    color: var(--text-muted);
+    font: 600 1.0625rem/1 var(--font-menu);
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .option:hover {
+    color: var(--text);
+  }
+
+  .option:is([aria-current], :has(:checked)) {
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+
+  .option:is(:focus-visible, :has(:focus-visible)) {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .line[data-on] {
+    background: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  .line[data-on] :is(small, .option) {
+    color: var(--selection-soft);
+  }
+
+  .line[data-on] .option:hover {
+    color: var(--selection-text);
+  }
+
+  .line[data-on] .option:is([aria-current], :has(:checked)) {
+    background: var(--selection-text);
+    color: var(--selection-bg);
+  }
+
+  @media (max-width: 760px) {
+    .line {
+      flex-direction: column;
+      align-items: flex-start;
+      padding-block: 0.75rem;
+    }
+
+    .options {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .option {
+      padding-inline: 0.7rem;
+    }
   }
 </style>
+
+<script>
+  import '../scripts/menu';
+
+  const read = (): Record<string, string> => {
+    try {
+      return JSON.parse(localStorage.getItem('settings') ?? '{}') ?? {};
+    } catch {
+      return {};
+    }
+  };
+
+  const saved = read();
+  for (const input of document.querySelectorAll<HTMLInputElement>('[data-menu] input')) {
+    if (saved[input.name] === input.value) input.checked = true;
+    input.addEventListener('change', () => {
+      try {
+        localStorage.setItem('settings', JSON.stringify({ ...read(), [input.name]: input.value }));
+      } catch {}
+      dispatchEvent(new Event('settingschange')); // BaseLayout applies it
+    });
+  }
+</script>

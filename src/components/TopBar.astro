@@ -1,0 +1,187 @@
+---
+/**
+ * The bar on top of every screen: the way back, WhatsApp and the EN / PT toggle (R-08).
+ * The home screen has no way back and shows WhatsApp with the other contacts, so only the toggle is left.
+ * The toggle is made of real links to this same page; BaseLayout saves the choice when one is followed.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { htmlLang, languages, pathWithoutLocale, toLang, useTranslations, type Lang } from '../i18n/ui';
+import { contactLinks } from '../lib/contact';
+import ContactIcon from './ContactIcon.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  back?: { href: string; label: string };
+}
+
+const { back } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const path = pathWithoutLocale(Astro.url.pathname);
+const codes = Object.keys(languages) as Lang[];
+const whatsapp = back && (await contactLinks(lang)).find((link) => link.key === 'whatsapp');
+---
+
+<header class:list={['bar', { home: !back }]} data-bar>
+  {
+    back && (
+      <a class="back" href={back.href} data-back>
+        <Icon name="back" />
+        <span class="long">{back.label}</span>
+        <span class="short">{t('back.short')}</span>
+        <kbd aria-hidden="true">Esc</kbd>
+      </a>
+    )
+  }
+  {
+    whatsapp && (
+      <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">
+        <ContactIcon name="whatsapp" />
+        <span>{whatsapp.label}</span>
+      </a>
+    )
+  }
+  <nav class="language" aria-label={t('settings.language')}>
+    {
+      codes.map((code, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true">/</span>}
+          <a
+            href={getRelativeLocaleUrl(code, path)}
+            data-lang={code}
+            hreflang={htmlLang[code]}
+            lang={htmlLang[code]}
+            aria-label={languages[code]}
+            aria-current={code === lang ? 'true' : undefined}
+          >
+            {code.toUpperCase()}
+          </a>
+        </>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: var(--bar);
+    padding-inline: var(--gutter);
+    background: var(--bg);
+    font: 600 1rem/1 var(--font-menu);
+  }
+
+  .home {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
+  }
+
+  .bar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+  }
+
+  .bar a:hover span,
+  .language a:is(:hover, [aria-current]) {
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 0.4em;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .back kbd {
+    margin-left: 0.25rem;
+  }
+
+  html[data-motion='full'] .back :global(svg) {
+    transition: translate 0.2s var(--ease);
+  }
+
+  html[data-motion='full'] .back:hover :global(svg) {
+    translate: -4px 0;
+  }
+
+  .language {
+    display: flex;
+    align-items: center;
+    color: var(--text-muted);
+  }
+
+  .back,
+  .home .language {
+    margin-right: auto;
+  }
+
+  .home .language {
+    margin-inline: auto 0;
+  }
+
+  .language a {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .language a:is(:hover, [aria-current]) {
+    color: var(--text);
+  }
+
+  @media (hover: none) {
+    .back kbd {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .bar {
+      gap: 0.9rem;
+    }
+
+    .back kbd {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .long {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
+  }
+</style>
+
+<script>
+  import { isPlainKey, samePage } from '../scripts/keys';
+
+  const back = document.querySelector<HTMLAnchorElement>('[data-back]');
+
+  if (back) {
+    // When the page behind this one is where the arrow goes, go back in history instead of opening it again:
+    // the browser then restores the scroll position and the item that was in focus.
+    back.addEventListener('click', (event) => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const { navigation } = window;
+      const index = navigation?.currentEntry?.index ?? 0;
+      const previous = navigation?.entries()[index - 1]?.url;
+      if (!previous || !samePage(previous, back.href)) return;
+      event.preventDefault();
+      history.back();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (isPlainKey(event) && event.key === 'Escape') back.click();
+    });
+  }
+</script>

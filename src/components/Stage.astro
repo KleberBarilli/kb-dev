@@ -1,0 +1,139 @@
+---
+/**
+ * Screens of a product, straight on the page color. The arrangement comes from the pictures: a wide one gets a
+ * browser frame, tall ones a phone frame, and one of each overlap. All sizes are relative to the stage, so
+ * the same component fills a list, a cover or a column.
+ */
+import { Image } from 'astro:assets';
+import { toLang } from '../i18n/ui';
+import { pictureFor, type Stage } from '../lib/content';
+
+interface Props {
+  stage: Stage;
+  /** Only where the picture adds something to the text. In a list, the link beside it already has the name. */
+  described?: boolean;
+  /** On the first screen: load right away. */
+  eager?: boolean;
+  [attribute: `data-${string}`]: string | undefined;
+}
+
+const { stage, described = false, eager = false, ...attributes } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const pictures = stage.images.map((image) => pictureFor(image, lang));
+const isWeb = pictures.map((picture) => picture.width > picture.height);
+const kind = isWeb.every(Boolean) ? 'web-only' : isWeb.some(Boolean) ? 'web-phone' : 'phones';
+---
+
+<div class:list={['stage', kind, `n${pictures.length}`]} {...attributes}>
+  {
+    pictures.map((picture, i) => (
+      <Image
+        class={isWeb[i] ? 'web' : 'phone'}
+        src={picture}
+        alt={described && i === 0 ? stage.alt[lang] : ''}
+        widths={isWeb[i] ? [640, 960, 1440, 2200] : [320, 480, 720, 960]}
+        sizes={isWeb[i] ? '(max-width: 760px) 95vw, 65vw' : '(max-width: 760px) 60vw, 26vw'}
+        quality={90}
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .stage {
+    position: relative;
+    height: 100%;
+    background: var(--bg);
+    container-type: size;
+  }
+
+  .stage :global(img) {
+    position: absolute;
+    height: auto;
+    max-width: none;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .stage :global(.web) {
+    aspect-ratio: 1.6;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .stage :global(.phone) {
+    aspect-ratio: 1206 / 2622;
+    width: auto;
+    border: 0.55cqh solid color-mix(in srgb, var(--haze) 30%, var(--bg));
+    border-radius: 13.5% / 6.2%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 32%, transparent);
+  }
+
+  /* One wide screen, centred. */
+  .web-only :global(.web) {
+    --w: min(100cqw, 150cqh);
+
+    width: var(--w);
+    left: calc(50cqw - var(--w) / 2);
+    top: calc(50cqh - var(--w) / 3.2);
+  }
+
+  /* A wide screen with a phone over its right corner. */
+  .web-phone :global(img) {
+    --w: min(95cqw, 136cqh);
+  }
+
+  .web-phone :global(.web) {
+    width: var(--w);
+    left: calc(50cqw - var(--w) * 0.525);
+    top: calc(50cqh - var(--w) * 0.355);
+  }
+
+  .web-phone :global(.phone) {
+    height: calc(var(--w) * 0.56);
+    left: calc(50cqw + var(--w) * 0.267);
+    top: calc(50cqh - var(--w) * 0.205);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--text) 32%, transparent),
+      0 0 0 14px var(--bg);
+  }
+
+  /* One to three phones, side by side at slightly different heights. */
+  .phones :global(img) {
+    --h: min(98cqh, 190cqw);
+
+    height: var(--h);
+    left: 50cqw;
+    top: calc(50cqh - var(--h) / 2);
+    translate: -50% 0;
+  }
+
+  .phones.n2 :global(img) {
+    --h: min(92cqh, 98cqw);
+
+    left: calc(50cqw - var(--h) * 0.26);
+    top: calc(50cqh - var(--h) * 0.54);
+  }
+
+  .phones.n2 :global(img:nth-child(2)) {
+    left: calc(50cqw + var(--h) * 0.26);
+    top: calc(50cqh - var(--h) * 0.46);
+  }
+
+  .phones.n3 :global(img) {
+    --h: min(92cqh, 65cqw);
+
+    left: calc(50cqw - var(--h) * 0.52);
+    top: calc(50cqh - var(--h) * 0.46);
+  }
+
+  .phones.n3 :global(img:nth-child(2)) {
+    left: 50cqw;
+    top: calc(50cqh - var(--h) * 0.54);
+  }
+
+  .phones.n3 :global(img:nth-child(3)) {
+    left: calc(50cqw + var(--h) * 0.52);
+  }
+</style>

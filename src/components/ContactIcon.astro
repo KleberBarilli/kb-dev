@@ -1,0 +1,15 @@
+---
+/** The mark of a contact channel. The résumé is a file, not a brand, so it gets an interface glyph. */
+import { contactMarks } from '../data/marks';
+import type { ContactLink } from '../lib/contact';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+interface Props {
+  name: ContactLink['key'];
+}
+
+const { name } = Astro.props;
+---
+
+{name === 'resume' ? <Icon name="download" /> : <Mark mark={contactMarks[name]} />}

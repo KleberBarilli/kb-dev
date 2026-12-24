@@ -1,5 +1,6 @@
 # From LinkedIn: two roles (Back-end developer, May 2022 to Jan 2023; Node.js developer, Jan to Apr 2023).
 name: QuikDev
+logo: { src: ./images/quikdev.webp, height: 2 }
 role:
   en: Back-end developer (Node.js)
   pt: Desenvolvedor back-end (Node.js)
